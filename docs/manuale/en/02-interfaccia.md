@@ -6,7 +6,7 @@
 
 | No. | Part | What it is for |
 |---|---|---|
-| 1 | Ribbon tabs | *File* and the tabs *Home, Insert, Pages, Project, Lists, Revisions, View, Help* |
+| 1 | Ribbon tabs | *File* and the tabs *Home, Insert, Pages, Project, Lists, Revisions, View, AI, Help* |
 | 2 | Ribbon commands | the commands of the open tab, in groups with their name below |
 | 3 | Model tree | pages, devices, =/+ structure, terminal strips, cables, project parts |
 | 4 | Properties | the data of the selected element, of the page or of the project |
@@ -24,6 +24,12 @@ shortcut is shown in the tooltip of every button. A **double click** on a tab re
 **classic menus**, for those who prefer drop-down menus. *Search for a command…* (⌘K) finds any command by typing
 its name.
 
+When the window is narrow (for example on a monitor below Full HD) the ribbon **adapts by itself**: starting
+from the right, groups first switch to small commands, then to icons only (the name appears in the tooltip),
+and finally become **a button with an arrow** that opens a menu with all the commands of the group. If that is
+not enough, arrows ‹ › appear on the sides and the ribbon scrolls, also with the mouse wheel; the row of tabs
+scrolls with the wheel too. Widening the window brings the groups back.
+
 ![The File tab](../img/en/menu-file.png)
 
 *The File tab: start, recent projects, new, open, save, import, export, print and PDF, settings.*
@@ -34,10 +40,11 @@ its name.
 | *Home* | clipboard, drawing (select, wire, quick wires, terminal row, text), edit (rotate, mirror, align, delete), find (search, fit, previous and next page), check, PDF and print |
 | *Insert* | symbols and macros, connections (wire bus, network bus, cable, cross-section), locations, graphics (text, image, DXF drawing) |
 | *Pages* | new page of every type, automatic pages (lists, cable drawings, pinouts), organize, sheet (title block, format and frame) |
-| *Project* | settings and properties, profiles, numbering of devices and wires, parts, IP networks and addresses, translations, AI assistant |
+| *Project* | settings and properties, profiles, numbering of devices and wires, parts, IP networks and addresses, translations |
 | *Lists* | checks, lists, PLC I/O list, custom lists, views (devices, terminal strips, connectors, cables, distribution, calculations), complete PDF, labels, PLCopen |
 | *Revisions* | revisions, release, changes of the revision, comparison with another project, save as template |
 | *View* | panels, theme, sheet, interface and schematic language, grid, thumbnails, sheet map, radial menu, ribbon style |
+| *AI* | AI assistant, external assistant with pages as text, profiles and accounts, translation with the assistant, guide for AI agents |
 | *Help* | manual, guided tour, shortcuts, guide for AI agents, updates, about, project website |
 
 Confirmations (delete, renumber, leave without saving) are app dialogs and follow the theme; while the symbol or title block editor is open, the Home commands that act on the schematic are disabled, and switching to another view with unsaved changes asks for confirmation.

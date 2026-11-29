@@ -4037,5 +4037,17 @@
   "Canale B oltre i {0} canali della scheda": "Kanal B jenseits der {0} Kanäle der Karte",
   " (nome dall'indirizzo PLC: i fili PLC automatici sono accesi)": " (Name aus der SPS-Adresse: automatische SPS-Drähte sind eingeschaltet)",
   "Elenco cliccabile di pagine e liste all'inizio del PDF, prima della copertina; continua su più pagine se serve": "Anklickbare Liste der Seiten und Listen am Anfang des PDF, vor dem Deckblatt; geht bei Bedarf über mehrere Seiten",
-  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "Das Projekt hat bereits Seiten «Seitenverzeichnis»: diese zusätzliche Seite kommt vor das Deckblatt."
+  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "Das Projekt hat bereits Seiten «Seitenverzeichnis»: diese zusätzliche Seite kommt vor das Deckblatt.",
+  "Agente IA: modifiche applicate al progetto": "KI-Agent: Änderungen auf das Projekt angewendet",
+  "Attivo sulla porta {0}": "Aktiv auf Port {0}",
+  "Claude Code, Codex e gli altri agenti collegati al server MCP di OpenWiring leggono, controllano e modificano il progetto aperto: le modifiche si vedono subito e si tolgono con Annulla. Accetta solo programmi di questo computer che conoscono la chiave scritta in {0}.": "Claude Code, Codex und andere mit dem MCP-Server von OpenWiring verbundene Agenten lesen, prüfen und ändern das geöffnete Projekt: Änderungen sind sofort sichtbar und lassen sich mit Rückgängig entfernen. Angenommen werden nur Programme auf diesem Computer, die den in {0} gespeicherten Schlüssel kennen.",
+  "Controllo da agenti esterni (MCP)": "Steuerung durch externe Agenten (MCP)",
+  "Non attivo: {0}": "Nicht aktiv: {0}",
+  "Per collegare Claude Code, dalla cartella dei sorgenti di OpenWiring:": "Um Claude Code zu verbinden, im Quellordner von OpenWiring:",
+  "Permetti agli agenti IA di lavorare sul progetto aperto": "KI-Agenten am geöffneten Projekt arbeiten lassen",
+  "IA": "KI",
+  "Strumenti IA": "KI-Werkzeuge",
+  "Comandi del gruppo {0}": "Befehle der Gruppe {0}",
+  "Altri comandi a sinistra": "Weitere Befehle links",
+  "Altri comandi a destra": "Weitere Befehle rechts"
 }

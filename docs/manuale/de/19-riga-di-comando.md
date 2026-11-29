@@ -32,9 +32,21 @@ npm run -s cli -- guida > AGENTE_IA.md
 | `verifica` | die Projektprüfungen, auch als JSON für Skripte |
 | `importa-pdf` | baut ein Projekt aus einem Schaltplan als Vektor-PDF neu auf |
 | `guida` | der Leitfaden für Agenten |
+| `mcp` | MCP-Server für KI-Agenten: arbeitet an der geöffneten App, wenn die Agentensteuerung an ist, sonst an einem Projekt im Speicher (`--in projekt.ecad`) |
 
 Vom Programm erzeugte Seiten (SPS-Übersichten, Klemmleistenpläne, Listen, Aufbau, Deckblatt) werden nur als
 Kopfzeile exportiert.
+
+## Agenten am geöffneten Projekt (MCP)
+
+`npm run -s cli -- mcp` startet einen [MCP](https://modelcontextprotocol.io)-Server über stdio. Ist *KI-Agenten
+am geöffneten Projekt arbeiten lassen* eingeschaltet (siehe [Kapitel 17](17-assistente-ia.md)), arbeitet der
+Agent am in der App geöffneten Projekt, sonst an einem Projekt im Speicher (`apri`, `salva` oder
+`mcp --in projekt.ecad`).
+
+Werkzeuge: `stato` (Seiten, aktuelle Seite, Auswahl), `guida`, `catalogo`, `esporta`, `controlla`, `applica`,
+`verifica`, `vai_pagina`, `schermata` (Bild des Fensters), `annulla`, `ripeti`, `salva`, `apri`. Der Ablauf ist
+derselbe wie bei den Befehlen: exportieren → schreiben → prüfen → anwenden → kontrollieren.
 
 ## Das Textformat
 

@@ -62,6 +62,11 @@ contextBridge.exposeInMainWorld('elettro', {
   aiCancel: id => ipcRenderer.invoke('ai-cancel', id),
   encrypt: text => ipcRenderer.invoke('secret-encrypt', text),
   decrypt: data => ipcRenderer.invoke('secret-decrypt', data),
+  // Ponte di controllo per gli agenti IA (server MCP): disattivato finché l'utente non lo accende
+  onAgentRequest: cb => { const h = (e, id, method, params) => cb(id, method, params); ipcRenderer.on('agent-request', h); return () => ipcRenderer.removeListener('agent-request', h); },
+  agentReply: (id, reply) => ipcRenderer.send('agent-reply', id, reply),
+  agentGet: () => ipcRenderer.invoke('agent-get'),
+  agentSet: on => ipcRenderer.invoke('agent-set', on),
   // Colori dei pulsanti di sistema nella barra del titolo integrata (Windows)
   titleBar: colors => ipcRenderer.send('title-bar', colors),
 });

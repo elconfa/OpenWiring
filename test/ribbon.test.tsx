@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Ribbon, ribbonTabs } from '../src/ui/Ribbon';
+import { Ribbon, ribbonTabs, ribbonLevels, groupMenuItems, RIBBON_LEVELS } from '../src/ui/Ribbon';
 import { ICON_NAMES } from '../src/ui/icons';
 import { score, menuEntries, fold } from '../src/ui/CommandPalette';
 import { buildMenus } from '../src/ui/MenuBar';
@@ -15,7 +15,7 @@ import { exampleProject } from '../src/model/example';
 describe('barra multifunzione', () => {
   it('ogni comando ha un\'icona esistente e un nome', () => {
     const tabs = ribbonTabs(useStore.getState());
-    expect(tabs.map(t => t.id)).toEqual(['home', 'insert', 'pages', 'project', 'lists', 'revisions', 'view', 'help']);
+    expect(tabs.map(t => t.id)).toEqual(['home', 'insert', 'pages', 'project', 'lists', 'revisions', 'view', 'ai', 'help']);
     for (const t of tabs) for (const g of t.groups) for (const i of g.items) {
       if (!('icon' in i)) continue;
       expect(ICON_NAMES, `${t.id}/${i.label}`).toContain(i.icon);
@@ -51,6 +51,49 @@ describe('barra multifunzione', () => {
     expect(div.querySelector('.rb-body')).toBeNull();
     await act(async () => { useStore.getState().setRibbonCollapsed(false); useStore.getState().setUiStyle('ribbon'); });
     root.unmount();
+  });
+});
+
+describe('barra più larga della finestra', () => {
+  it('i gruppi si riducono un passo alla volta: prima tutti al livello 1 da destra, poi al 2, poi chiusi', () => {
+    expect(ribbonLevels(3, 0)).toEqual([0, 0, 0]);
+    expect(ribbonLevels(3, 1)).toEqual([0, 0, 1]);
+    expect(ribbonLevels(3, 3)).toEqual([1, 1, 1]);
+    expect(ribbonLevels(3, 4)).toEqual([1, 1, 2]);
+    expect(ribbonLevels(3, 7)).toEqual([2, 2, 3]);
+    expect(ribbonLevels(3, 3 * RIBBON_LEVELS)).toEqual([3, 3, 3]);
+    expect(ribbonLevels(3, 99)).toEqual([3, 3, 3]);
+  });
+
+  it('un gruppo chiuso apre un menu con tutti i suoi comandi', () => {
+    for (const t of ribbonTabs(useStore.getState())) for (const g of t.groups) {
+      const items = groupMenuItems(g);
+      const labels = items.flatMap(i => ('label' in i ? [i.label] : 'header' in i ? [i.header] : []));
+      for (const b of g.items) if ('icon' in b) expect(labels, `${t.id}/${g.name}`).toContain(b.label);
+      expect(items.length === 0 || !('sep' in items[items.length - 1])).toBe(true);
+    }
+  });
+
+  // Stima della larghezza a grandezza piena (con la barra misurata in Chrome lo scarto è sotto il 10%):
+  // nessuna scheda deve superare lo schermo Full HD, così su quei monitor non serve ridurre nulla.
+  it('nessuna scheda è più larga di uno schermo Full HD', () => {
+    for (const t of ribbonTabs(useStore.getState())) {
+      let tot = 0;
+      for (const g of t.groups) {
+        let w = 13;
+        let stack: number[] = [];
+        const flush = () => { if (stack.length) w += Math.min(230, Math.max(...stack) * 6.3 + 30) + 2; stack = []; };
+        for (const i of g.items) {
+          if (!('icon' in i)) { flush(); w += 160; continue; }
+          if (i.big) { flush(); w += 72; continue; }
+          stack.push(i.label.length);
+          if (stack.length === 3) flush();
+        }
+        flush();
+        tot += Math.max(w, g.name.length * 6.5 + 13);
+      }
+      expect(Math.round(tot), `scheda ${t.id}: troppi comandi, spostane alcuni in un'altra scheda`).toBeLessThan(1850);
+    }
   });
 });
 

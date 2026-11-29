@@ -4,7 +4,7 @@
 // comandi); con Ctrl+F1 resta solo la riga delle schede e il contenuto si apre con un clic.
 // La scheda File apre la pagina File (Backstage.tsx); i menu classici restano in MenuBar.tsx.
 import { startTerminalRow } from './terminalRowChooser';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore, type State, type Tool } from '../model/store';
 import * as A from './actions';
@@ -29,6 +29,7 @@ import { SymbolPreview } from './SymbolLibrary';
 import { PaletteButton, ViewTabs, UI_STYLES, type Item } from './MenuBar';
 import { Icon } from './icons';
 import { tipProps } from './RichTooltip';
+import { fitMenu } from './fitMenu';
 import { startTour } from './Tour';
 import { tx, tn, UI_LANGS, uiLang } from '../i18n/ui';
 
@@ -206,12 +207,6 @@ export function ribbonTabs(s: State): RTab[] {
           { icon: 'language', label: tx('Proponi le traduzioni mancanti'), run: () => st().autoTranslate() },
           { icon: 'ai', label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT o Gemini traducono i testi mancanti; restano da verificare') },
         ] },
-        { name: tn('Assistente'), items: [
-          { icon: 'ai', label: tx('Assistente IA'), big: true, cmd: 'ai', run: () => st().setDialog('ai') },
-          { icon: 'ai', label: tx('Modifica con un assistente IA esterno (testo)…'), run: () => st().setDialog('text') },
-          { icon: 'text', label: tx('Pagine in testo (assistenti IA)…'), run: () => st().setDialog('text'), title: tx('Esporta e importa le pagine in un formato testo che un assistente di intelligenza artificiale sa leggere e modificare') },
-          { icon: 'settings', label: tx('Assistenti IA: profili e account…'), run: () => st().setDialog('aiSettings') },
-        ] },
       ],
     },
     {
@@ -282,6 +277,20 @@ export function ribbonTabs(s: State): RTab[] {
           { icon: 'fit', label: tx('Adatta'), big: true, cmd: 'fit', run: A.fitView, disabled: !schema, title: tx('Adatta pagina') },
           { icon: 'prev', label: tx('Pagina precedente'), cmd: 'pagePrev', run: () => A.stepPage(-1) },
           { icon: 'next', label: tx('Pagina successiva'), cmd: 'pageNext', run: () => A.stepPage(1) },
+        ] },
+      ],
+    },
+    {
+      id: 'ai', name: tn('IA'), groups: [
+        { name: tn('Assistente'), items: [
+          { icon: 'ai', label: tx('Assistente IA'), big: true, cmd: 'ai', run: () => st().setDialog('ai') },
+          { icon: 'ai', label: tx('Modifica con un assistente IA esterno (testo)…'), run: () => st().setDialog('text') },
+          { icon: 'text', label: tx('Pagine in testo (assistenti IA)…'), run: () => st().setDialog('text'), title: tx('Esporta e importa le pagine in un formato testo che un assistente di intelligenza artificiale sa leggere e modificare') },
+          { icon: 'settings', label: tx('Assistenti IA: profili e account…'), run: () => st().setDialog('aiSettings') },
+        ] },
+        { name: tn('Strumenti IA'), items: [
+          { icon: 'ai', label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT o Gemini traducono i testi mancanti; restano da verificare') },
+          { icon: 'ai', label: tx('Guida per agenti IA (.md)…'), run: () => void A.saveAgentGuide() },
         ] },
       ],
     },
@@ -379,10 +388,18 @@ function Gallery() {
   );
 }
 
-/** Menu a discesa di un comando della barra (stesse voci dei menu classici) */
-function DropMenu({ items, onClose }: { items: Item[]; onClose: () => void }) {
+/** Menu a discesa di un comando della barra (stesse voci dei menu classici). Sta sopra a tutto
+ *  (posizione fissa sotto il pulsante), così non lo taglia la barra quando scorre. */
+function DropMenu({ items, anchor, onClose }: { items: Item[]; anchor: HTMLElement | null; onClose: () => void }) {
+  const place = (el: HTMLDivElement | null) => {
+    if (!el || !anchor) return;
+    const r = anchor.getBoundingClientRect();
+    el.style.left = `${Math.round(r.left)}px`;
+    el.style.top = `${Math.round(r.bottom)}px`;
+    fitMenu(el);
+  };
   return (
-    <div className="menu-drop rb-drop" role="menu" onMouseDown={e => e.stopPropagation()}>
+    <div className="menu-drop rb-drop" role="menu" ref={place} onMouseDown={e => e.stopPropagation()}>
       {items.map((it, k) => 'sep' in it ? <div key={k} className="menu-sep" />
         : 'header' in it ? <div key={k} className="menu-header">{it.header}</div>
         : (
@@ -398,11 +415,49 @@ function DropMenu({ items, onClose }: { items: Item[]; onClose: () => void }) {
   );
 }
 
-function Button({ b, compact, onRun, menuOpen, setMenu }: {
-  b: RButton; compact: boolean; onRun: () => void; menuOpen: boolean; setMenu: (open: boolean) => void;
+/**
+ * Riduzione dei gruppi quando la barra non ci sta nella finestra (come Office):
+ * 0 = completo, 1 = i comandi grandi diventano piccoli, 2 = solo icone, 3 = un pulsante con il menu del gruppo.
+ * Si riduce un passo alla volta: prima tutti i gruppi al livello 1 (da destra), poi al 2, poi al 3.
+ */
+export const RIBBON_LEVELS = 3;
+export function ribbonLevels(groups: number, step: number): number[] {
+  const out = Array<number>(groups).fill(0);
+  let k = 0;
+  for (let level = 1; level <= RIBBON_LEVELS; level++) {
+    for (let g = groups - 1; g >= 0; g--) {
+      if (k++ >= step) return out;
+      out[g] = level;
+    }
+  }
+  return out;
+}
+
+/** Voci del menu di un gruppo chiuso in un pulsante: i comandi, con i loro sottomenu sotto un titolo */
+export function groupMenuItems(g: RGroup): Item[] {
+  const out: Item[] = [];
+  for (const it of g.items) {
+    if (!isButton(it)) continue;
+    const key = it.cmd ? keyLabel(it.cmd) || undefined : undefined;
+    if (it.run) out.push({ label: it.label, run: it.run, disabled: it.disabled, checked: it.active, title: it.title, key });
+    if (it.menu && !it.run && it.disabled) { out.push({ label: it.label, run: () => undefined, disabled: true, title: it.title }); continue; }
+    if (it.menu && !it.disabled) {
+      const sub = it.menu();
+      if (!sub.length) { if (!it.run) out.push({ label: it.label, run: () => undefined, disabled: true, title: it.title }); continue; }
+      if (out.length && !('sep' in out[out.length - 1])) out.push({ sep: true });
+      out.push({ header: it.label }, ...sub, { sep: true });
+    }
+  }
+  while (out.length && 'sep' in out[out.length - 1]) out.pop();
+  return out;
+}
+
+function Button({ b, compact, level = 0, onRun, menuOpen, setMenu }: {
+  b: RButton; compact: boolean; level?: number; onRun: () => void; menuOpen: boolean; setMenu: (open: boolean) => void;
 }) {
-  const big = !!b.big;
-  const showLabel = big || !compact;
+  const cell = useRef<HTMLSpanElement>(null);
+  const big = !!b.big && level < 1;
+  const showLabel = level < 2 && (big || !compact || !!b.big);
   const tip = tipProps(b.label, b.title, b.cmd ? keyLabel(b.cmd) : undefined, b.icon);
   const cls = `rb-btn ${big ? 'big' : 'small'}${b.active ? ' active' : ''}${b.menu ? ' has-menu' : ''}`;
   const click = () => {
@@ -410,8 +465,8 @@ function Button({ b, compact, onRun, menuOpen, setMenu }: {
     b.run?.(); onRun();
   };
   return (
-    <span className="rb-cell">
-      <button className={cls} disabled={b.disabled} {...tip} aria-pressed={b.active} aria-haspopup={b.menu ? 'menu' : undefined} aria-expanded={b.menu ? menuOpen : undefined}
+    <span className="rb-cell" ref={cell}>
+      <button className={cls} disabled={b.disabled} {...tip} aria-label={showLabel ? undefined : b.label} aria-pressed={b.active} aria-haspopup={b.menu ? 'menu' : undefined} aria-expanded={b.menu ? menuOpen : undefined}
         onMouseDown={e => { if (b.menu) e.stopPropagation(); }} onClick={click}>
         <Icon name={b.icon} size={big && !compact ? 30 : 18} />
         {showLabel && <span className="rb-label">{b.label}{b.menu && !b.run && <Icon name="chevronDown" size={10} className="rb-caret" />}</span>}
@@ -421,19 +476,38 @@ function Button({ b, compact, onRun, menuOpen, setMenu }: {
         <button className="rb-split" disabled={b.disabled} title={tx('Altre scelte')} aria-haspopup="menu" aria-expanded={menuOpen}
           onMouseDown={e => e.stopPropagation()} onClick={() => setMenu(!menuOpen)}><Icon name="chevronDown" size={10} /></button>
       )}
-      {menuOpen && b.menu && <DropMenu items={b.menu()} onClose={() => { setMenu(false); onRun(); }} />}
+      {menuOpen && b.menu && <DropMenu items={b.menu()} anchor={cell.current} onClose={() => { setMenu(false); onRun(); }} />}
     </span>
   );
 }
 
-/** Comandi piccoli impilati a tre a tre (nella forma completa) */
-function layoutItems(items: RItem[], compact: boolean): (RItem | RButton[])[] {
+/** Gruppo chiuso in un solo pulsante (finestra stretta): il clic apre il menu con i suoi comandi */
+function GroupButton({ g, compact, onRun, menuOpen, setMenu }: {
+  g: RGroup; compact: boolean; onRun: () => void; menuOpen: boolean; setMenu: (open: boolean) => void;
+}) {
+  const cell = useRef<HTMLSpanElement>(null);
+  const icon = g.items.find(isButton)?.icon ?? 'list';
+  const name = tx(g.name);
+  return (
+    <span className="rb-cell" ref={cell}>
+      <button className="rb-btn big rb-groupbtn" title={tx('Comandi del gruppo {0}', name)} aria-haspopup="menu" aria-expanded={menuOpen}
+        onMouseDown={e => e.stopPropagation()} onClick={() => setMenu(!menuOpen)}>
+        <Icon name={icon} size={compact ? 18 : 30} />
+        <span className="rb-label">{name}<Icon name="chevronDown" size={10} className="rb-caret" /></span>
+      </button>
+      {menuOpen && <DropMenu items={groupMenuItems(g)} anchor={cell.current} onClose={() => { setMenu(false); onRun(); }} />}
+    </span>
+  );
+}
+
+/** Comandi piccoli impilati a tre a tre (nella forma completa); dal livello 1 anche i grandi */
+function layoutItems(items: RItem[], compact: boolean, level = 0): (RItem | RButton[])[] {
   if (compact) return items;
   const out: (RItem | RButton[])[] = [];
   let stack: RButton[] = [];
   const flush = () => { if (stack.length) out.push(stack); stack = []; };
   for (const it of items) {
-    if (isButton(it) && !it.big) { stack.push(it); if (stack.length === 3) flush(); }
+    if (isButton(it) && (!it.big || level >= 1)) { stack.push(it); if (stack.length === 3) flush(); }
     else { flush(); out.push(it); }
   }
   flush();
@@ -460,6 +534,37 @@ export function Ribbon() {
   const tabs = ribbonTabs(s);
   const tab = tabs.find(t => t.id === tabId) ?? tabs[0];
   const showBody = !collapsed || floating;
+
+  // Barra più larga della finestra: i gruppi si riducono un passo alla volta (ribbonLevels) finché ci
+  // stanno; se non basta nemmeno con tutti i gruppi chiusi, la barra scorre con le frecce ai lati.
+  const groupsRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [fit, setFit] = useState({ key: '', step: 0 });
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const fitKey = `${tab.id}|${tab.groups.length}|${compact}|${s.uiLang}|${width}|${showBody}`;
+  const maxStep = tab.groups.length * RIBBON_LEVELS;
+  const levels = ribbonLevels(tab.groups.length, fit.key === fitKey ? fit.step : 0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setWidth(Math.round(el.clientWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const updateEdges = () => {
+    const el = groupsRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 1, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setEdges(e => (e.left === left && e.right === right ? e : { left, right }));
+  };
+  useLayoutEffect(() => {
+    const el = groupsRef.current;
+    if (!el) return;
+    if (fit.key !== fitKey) { setFit({ key: fitKey, step: 0 }); return; }
+    if (el.scrollWidth > el.clientWidth + 1 && fit.step < maxStep) { setFit({ key: fitKey, step: fit.step + 1 }); return; }
+    updateEdges();
+  });
+  const scrollBy = (dir: number) => groupsRef.current?.scrollBy({ left: dir * Math.max(120, (groupsRef.current?.clientWidth ?? 0) * 0.6), behavior: 'smooth' });
 
   // Clic fuori: si chiudono il menu a discesa e la barra aperta sopra lo schema
   useEffect(() => {
@@ -488,11 +593,11 @@ export function Ribbon() {
           <button title={hint(tx('Ripeti'), 'redo')} disabled={!s.future.length} onClick={() => st().redo()}><Icon name="redo" size={16} /></button>
         </div>
         <button className="rb-file" onClick={() => st().setDialog('backstage')} title={tx('Progetti recenti, nuovo, apri, salva, importa, esporta')}>{tx('File')}</button>
-        <div className="rb-tabs" role="tablist">
+        <div className="rb-tabs" role="tablist" onWheel={e => { const el = e.currentTarget; if (el.scrollWidth > el.clientWidth) el.scrollLeft += e.deltaY || e.deltaX; }}>
           {tabs.map(t => (
             <div key={t.id} className={t.ctx ? 'rb-tabwrap ctx' : 'rb-tabwrap'}>
               <button role="tab" aria-selected={t.id === tab.id} className={`rb-tab${t.id === tab.id && showBody ? ' on' : ''}${t.ctx ? ' ctx' : ''}`}
-                onClick={() => choose(t.id)} onDoubleClick={() => { st().setRibbonCollapsed(!collapsed); setFloating(false); }}
+                onClick={e => { choose(t.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }} onDoubleClick={() => { st().setRibbonCollapsed(!collapsed); setFloating(false); }}
                 title={tx('Doppio clic: riduci o mostra la barra')}>{tx(t.name)}{t.ctx && <small className="rb-ctx-title">{t.ctx}</small>}</button>
             </div>
           ))}
@@ -503,27 +608,45 @@ export function Ribbon() {
       </div>
       {showBody && (
         <div className={`rb-body${floating ? ' floating' : ''}${tab.ctx ? ' ctx' : ''}`} role="tabpanel" aria-label={tx(tab.name)}>
-          {tab.groups.map(g => (
-            <div key={g.name} className="rb-group">
-              <div className="rb-items">
-                {layoutItems(g.items, compact).map((it, k) => {
-                  const key = `${g.name}/${k}`;
-                  if (Array.isArray(it)) {
-                    return (
-                      <div key={key} className="rb-stack">
-                        {it.map((b, j) => <Button key={j} b={b} compact={compact} onRun={afterRun} menuOpen={menu === `${key}/${j}`} setMenu={o => setMenu(o ? `${key}/${j}` : null)} />)}
-                      </div>
-                    );
-                  }
-                  if ('gallery' in it) return compact ? null : <Gallery key={key} />;
-                  if ('custom' in it) return <span key={key}>{it.custom}</span>;
-                  return <Button key={key} b={it} compact={compact} onRun={afterRun} menuOpen={menu === key} setMenu={o => setMenu(o ? key : null)} />;
-                })}
-              </div>
-              {!compact && <div className="rb-glabel">{tx(g.name)}</div>}
-            </div>
-          ))}
-          <div className="tb-spacer" />
+          <div className="rb-groups" ref={groupsRef} onScroll={updateEdges}
+            onWheel={e => { const el = groupsRef.current; if (el && el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY; }}>
+            {tab.groups.map((g, gi) => {
+              const level = levels[gi] ?? 0;
+              if (level >= 3) {
+                const key = `${g.name}/*`;
+                return (
+                  <div key={g.name} className="rb-group closed">
+                    <div className="rb-items">
+                      <GroupButton g={g} compact={compact} onRun={afterRun} menuOpen={menu === key} setMenu={o => setMenu(o ? key : null)} />
+                    </div>
+                    {!compact && <div className="rb-glabel">&nbsp;</div>}
+                  </div>
+                );
+              }
+              return (
+                <div key={g.name} className="rb-group">
+                  <div className="rb-items">
+                    {layoutItems(g.items, compact, level).map((it, k) => {
+                      const key = `${g.name}/${k}`;
+                      if (Array.isArray(it)) {
+                        return (
+                          <div key={key} className="rb-stack">
+                            {it.map((b, j) => <Button key={j} b={b} compact={compact} level={level} onRun={afterRun} menuOpen={menu === `${key}/${j}`} setMenu={o => setMenu(o ? `${key}/${j}` : null)} />)}
+                          </div>
+                        );
+                      }
+                      if ('gallery' in it) return compact || level >= 2 ? null : <Gallery key={key} />;
+                      if ('custom' in it) return <span key={key}>{it.custom}</span>;
+                      return <Button key={key} b={it} compact={compact} level={level} onRun={afterRun} menuOpen={menu === key} setMenu={o => setMenu(o ? key : null)} />;
+                    })}
+                  </div>
+                  {!compact && <div className="rb-glabel">{tx(g.name)}</div>}
+                </div>
+              );
+            })}
+          </div>
+          {edges.left && <button className="rb-scroll left" title={tx('Altri comandi a sinistra')} onClick={() => scrollBy(-1)}><Icon name="chevronLeft" size={14} /></button>}
+          {edges.right && <button className="rb-scroll right" title={tx('Altri comandi a destra')} onClick={() => scrollBy(1)}><Icon name="chevronRight" size={14} /></button>}
           <button className="rb-collapse" onClick={() => { st().setRibbonCollapsed(!collapsed); setFloating(false); }}
             title={hint(collapsed ? tx('Tieni la barra aperta') : tx('Riduci la barra alle schede'), 'ribbon')}>
             <Icon name={collapsed ? 'chevronDown' : 'chevronUp'} size={14} />

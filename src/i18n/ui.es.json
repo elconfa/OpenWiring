@@ -4037,5 +4037,17 @@
   "Canale B oltre i {0} canali della scheda": "Canal B más allá de los {0} canales de la tarjeta",
   " (nome dall'indirizzo PLC: i fili PLC automatici sono accesi)": " (nombre desde la dirección PLC: los hilos PLC automáticos están activados)",
   "Elenco cliccabile di pagine e liste all'inizio del PDF, prima della copertina; continua su più pagine se serve": "Lista clicable de páginas y listas al inicio del PDF, antes de la portada; continúa en varias páginas si hace falta",
-  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "El proyecto ya tiene las páginas «Índice de páginas»: esta página adicional va antes de la portada."
+  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "El proyecto ya tiene las páginas «Índice de páginas»: esta página adicional va antes de la portada.",
+  "Agente IA: modifiche applicate al progetto": "Agente IA: cambios aplicados al proyecto",
+  "Attivo sulla porta {0}": "Activo en el puerto {0}",
+  "Claude Code, Codex e gli altri agenti collegati al server MCP di OpenWiring leggono, controllano e modificano il progetto aperto: le modifiche si vedono subito e si tolgono con Annulla. Accetta solo programmi di questo computer che conoscono la chiave scritta in {0}.": "Claude Code, Codex y los demás agentes conectados al servidor MCP de OpenWiring leen, comprueban y modifican el proyecto abierto: los cambios se ven al instante y se quitan con Deshacer. Solo se aceptan programas de este ordenador que conocen la clave escrita en {0}.",
+  "Controllo da agenti esterni (MCP)": "Control por agentes externos (MCP)",
+  "Non attivo: {0}": "No activo: {0}",
+  "Per collegare Claude Code, dalla cartella dei sorgenti di OpenWiring:": "Para conectar Claude Code, desde la carpeta de fuentes de OpenWiring:",
+  "Permetti agli agenti IA di lavorare sul progetto aperto": "Permitir que los agentes IA trabajen en el proyecto abierto",
+  "IA": "IA",
+  "Strumenti IA": "Herramientas IA",
+  "Comandi del gruppo {0}": "Comandos del grupo {0}",
+  "Altri comandi a sinistra": "Más comandos a la izquierda",
+  "Altri comandi a destra": "Más comandos a la derecha"
 }

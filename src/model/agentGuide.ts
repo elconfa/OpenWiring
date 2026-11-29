@@ -34,7 +34,7 @@ Rispondi sempre in **italiano** (con gli accenti corretti) e segui le convenzion
 ## 1. Come si lavora
 
 ### A. In chat (l'utente fa da tramite)
-1. L'utente, in OpenWiring, apre *Progetto ▸ Pagine in testo (assistenti IA)…* (scheda Progetto della barra
+1. L'utente, in OpenWiring, apre *IA ▸ Pagine in testo (assistenti IA)…* (scheda IA della barra
    multifunzione; con i menu classici *File ▸ Pagine in testo*), preme **Esporta in testo** e
    ti incolla il testo (di solito con il catalogo dei simboli) insieme alla richiesta.
 2. Tu rispondi con le **pagine complete** da sostituire o aggiungere, in **un unico blocco di codice**.
@@ -58,6 +58,18 @@ Aggiungi \`--json\` per un'uscita leggibile da programma. \`controlla\` e \`veri
 ci sono errori. **Ciclo di lavoro**: scrivi il testo → \`controlla\` → correggi finché non ci sono errori
 né avvisi che non sai spiegare → \`applica\` → \`verifica\`. Non consegnare mai un testo che non hai
 controllato, se hai il terminale.
+
+### C. Agente con il server MCP (sull'app aperta)
+\`npm run -s cli -- mcp\` è un server [MCP](https://modelcontextprotocol.io) su stdio. Se nell'app il
+controllo da agenti è acceso (*Assistenti IA ▸ Controllo da agenti esterni*) lavora sul **progetto aperto**:
+l'utente vede le modifiche dal vivo e le toglie con Annulla. Altrimenti lavora su un progetto in memoria
+(\`apri\`, \`salva\`; oppure \`mcp --in progetto.ecad\`). Claude Code:
+\`claude mcp add openwiring -- node "$PWD/dist-cli/openwiring.mjs" mcp\` (dopo \`npm run cli\`).
+
+Strumenti: \`stato\` (pagine, pagina corrente, selezione dell'utente), \`guida\`, \`catalogo\`, \`esporta\`,
+\`controlla\`, \`applica\`, \`verifica\`, \`vai_pagina\`, \`schermata\` (immagine della finestra), \`annulla\`,
+\`ripeti\`, \`salva\`, \`apri\`. Il ciclo di lavoro è lo stesso: \`esporta\` → scrivi → \`controlla\` →
+\`applica\` → \`verifica\` → \`schermata\` per guardare il risultato. Salva solo se l'utente lo chiede.
 
 ---
 

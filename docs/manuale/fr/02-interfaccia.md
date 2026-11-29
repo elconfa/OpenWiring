@@ -6,7 +6,7 @@
 
 | N° | Partie | À quoi elle sert |
 |---|---|---|
-| 1 | Onglets du ruban | *Fichier* et les onglets *Accueil, Insertion, Pages, Projet, Listes, Révisions, Affichage, Aide* |
+| 1 | Onglets du ruban | *Fichier* et les onglets *Accueil, Insertion, Pages, Projet, Listes, Révisions, Affichage, IA, Aide* |
 | 2 | Commandes du ruban | les commandes de l'onglet ouvert, en groupes avec leur nom en dessous |
 | 3 | Arborescence du modèle | pages, appareils, structure =/+, borniers, câbles, articles du projet |
 | 4 | Propriétés | les données de l'élément sélectionné, de la page ou du projet |
@@ -24,6 +24,13 @@ le ruban aux noms des onglets (un clic le rouvre pour une commande) ; *Affichage
 choisit entre ruban, ruban compact et **menus classiques**, pour qui préfère les menus déroulants.
 *Rechercher une commande…* (⌘K) trouve n'importe quelle commande en tapant son nom.
 
+Quand la fenêtre est étroite (par exemple sur un écran inférieur au Full HD), le ruban **s'adapte tout
+seul** : en partant de la droite, les groupes passent d'abord aux petites commandes, puis aux seules icônes
+(le nom apparaît dans l'info-bulle), et deviennent enfin **un bouton avec une flèche** qui ouvre un menu avec
+toutes les commandes du groupe. Si cela ne suffit pas, des flèches ‹ › apparaissent sur les côtés et le ruban
+défile, aussi avec la molette ; la ligne des onglets défile aussi avec la molette. En élargissant la fenêtre,
+les groupes reviennent comme avant.
+
 ![L'onglet Fichier](../img/en/menu-file.png)
 
 *L'onglet Fichier : démarrage, projets récents, nouveau, ouvrir, enregistrer, importer, exporter, imprimer et PDF, paramètres.*
@@ -34,10 +41,11 @@ choisit entre ruban, ruban compact et **menus classiques**, pour qui préfère l
 | *Accueil* | presse-papiers, dessin (sélection, fil, fils rapides, rangée de bornes, texte), édition (rotation, miroir, aligner, supprimer), rechercher (recherche, ajuster, page précédente et suivante), vérification, PDF et impression |
 | *Insertion* | symboles et macros, liaisons (faisceau de fils, bus réseau, câble, section), emplacements, graphisme (texte, image, dessin DXF) |
 | *Pages* | nouvelle page de chaque type, pages automatiques (listes, dessins de câbles, brochages), organiser, feuille (cartouche, format et cadre) |
-| *Projet* | paramètres et propriétés, profils, numérotation des appareils et des fils, articles, réseaux IP et adresses, traductions, assistant IA |
+| *Projet* | paramètres et propriétés, profils, numérotation des appareils et des fils, articles, réseaux IP et adresses, traductions |
 | *Listes* | vérifications, listes, liste E/S API, listes personnalisées, vues (appareils, borniers, connecteurs, câbles, répartiteurs, calculs), PDF complet, étiquettes, PLCopen |
 | *Révisions* | révisions, publication, modifications de la révision, comparaison avec un autre projet, enregistrer comme modèle |
 | *Affichage* | panneaux, thème, feuille, langue de l'interface et des schémas, grille, miniatures, plan de la feuille, menu radial, style du ruban |
+| *IA* | assistant IA, assistant externe avec les pages en texte, profils et comptes, traduction avec l'assistant, guide pour agents IA |
 | *Aide* | manuel, visite guidée, raccourcis, guide pour agents IA, mises à jour, à propos, site du projet |
 
 Les confirmations (supprimer, renuméroter, quitter sans enregistrer) sont des fenêtres de l'application et suivent le thème ; l'éditeur de symboles ou de cartouche ouvert, les commandes d'Accueil qui agissent sur le schéma sont désactivées, et passer à une autre vue avec des modifications non enregistrées demande confirmation.

@@ -4037,5 +4037,17 @@
   "Canale B oltre i {0} canali della scheda": "Channel B beyond the card's {0} channels",
   " (nome dall'indirizzo PLC: i fili PLC automatici sono accesi)": " (name from the PLC address: automatic PLC wires are on)",
   "Elenco cliccabile di pagine e liste all'inizio del PDF, prima della copertina; continua su più pagine se serve": "Clickable list of pages and lists at the start of the PDF, before the cover; continues on more pages if needed",
-  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "The project already has «Page index» pages: this extra page goes before the cover."
+  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "The project already has «Page index» pages: this extra page goes before the cover.",
+  "Agente IA: modifiche applicate al progetto": "AI agent: changes applied to the project",
+  "Attivo sulla porta {0}": "Active on port {0}",
+  "Claude Code, Codex e gli altri agenti collegati al server MCP di OpenWiring leggono, controllano e modificano il progetto aperto: le modifiche si vedono subito e si tolgono con Annulla. Accetta solo programmi di questo computer che conoscono la chiave scritta in {0}.": "Claude Code, Codex and other agents connected to the OpenWiring MCP server read, check and edit the open project: changes show up at once and can be removed with Undo. Only programs on this computer that know the key written in {0} are accepted.",
+  "Controllo da agenti esterni (MCP)": "Control by external agents (MCP)",
+  "Non attivo: {0}": "Not active: {0}",
+  "Per collegare Claude Code, dalla cartella dei sorgenti di OpenWiring:": "To connect Claude Code, from the OpenWiring source folder:",
+  "Permetti agli agenti IA di lavorare sul progetto aperto": "Let AI agents work on the open project",
+  "IA": "AI",
+  "Strumenti IA": "AI tools",
+  "Comandi del gruppo {0}": "{0} group commands",
+  "Altri comandi a sinistra": "More commands to the left",
+  "Altri comandi a destra": "More commands to the right"
 }

@@ -32,9 +32,21 @@ npm run -s cli -- guida > AGENTE_IA.md
 | `verifica` | las comprobaciones del proyecto, también en JSON para los scripts |
 | `importa-pdf` | reconstruye un proyecto a partir de un esquema en PDF vectorial |
 | `guida` | la guía para agentes |
+| `mcp` | servidor MCP para agentes IA: trabaja en la aplicación abierta si el control por agentes está activado, si no en un proyecto en memoria (`--in proyecto.ecad`) |
 
 Las páginas generadas por el programa (vistas generales PLC, esquemas de regletas, listas, disposición,
 portada) se exportan solo como encabezado.
+
+## Agentes en el proyecto abierto (MCP)
+
+`npm run -s cli -- mcp` inicia un servidor [MCP](https://modelcontextprotocol.io) en stdio. Con *Permitir que
+los agentes IA trabajen en el proyecto abierto* activado (ver el [capítulo 17](17-assistente-ia.md)) el agente
+trabaja en el proyecto abierto en la aplicación; si no, en un proyecto en memoria (`apri`, `salva`, o
+`mcp --in proyecto.ecad`).
+
+Herramientas: `stato` (páginas, página actual, selección), `guida`, `catalogo`, `esporta`, `controlla`,
+`applica`, `verifica`, `vai_pagina`, `schermata` (imagen de la ventana), `annulla`, `ripeti`, `salva`, `apri`.
+El ciclo es el mismo que con los comandos: exportar → escribir → controlar → aplicar → verificar.
 
 ## El formato de texto
 

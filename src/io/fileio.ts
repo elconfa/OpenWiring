@@ -8,6 +8,8 @@ export type FolderKind = 'projects' | 'import' | 'export';
 /** big: archivio troppo grande per leggerlo in memoria (data vuoto, si estrae con edzOpen) */
 export interface OpenedFile { name: string; path?: string; data: Uint8Array; size?: number; big?: boolean }
 
+export interface AgentControlState { enabled: boolean; listening: boolean; port: number | null; file: string; error?: string }
+
 interface ElettroBridge {
   openFile(filters: Filter[], multi: boolean): Promise<OpenedFile[]>;
   readProject?(file: string): Promise<OpenedFile | null>;
@@ -59,6 +61,12 @@ interface ElettroBridge {
   encrypt?(text: string): Promise<string | null>;
   decrypt?(data: string): Promise<string | null>;
   titleBar?(colors: { color: string; symbol: string; height: number }): void;
+  /** Ponte di controllo per gli agenti IA (server MCP): richieste dal processo principale e risposte */
+  onAgentRequest?(cb: (id: number, method: string, params: Record<string, unknown> | undefined) => void): () => void;
+  agentReply?(id: number, reply: { ok: boolean; result?: unknown; error?: string }): void;
+  /** Stato del ponte: attivo, porta, file con porta e chiave per il server MCP */
+  agentGet?(): Promise<AgentControlState>;
+  agentSet?(on: boolean): Promise<AgentControlState>;
 }
 
 declare global { interface Window { elettro?: ElettroBridge } }

@@ -10,7 +10,7 @@ tus cuentas. Responde en el idioma de la interfaz.
 
 ## Abrir el asistente
 
-*Proyecto ▸ Asistente IA…* o **⌘I** abre el panel a la derecha; el esquema sigue visible y se puede trabajar
+*IA ▸ Asistente IA…* o **⌘I** abre el panel a la derecha; el esquema sigue visible y se puede trabajar
 mientras el asistente responde.
 
 Arriba se elige:
@@ -56,7 +56,7 @@ nuevo añade una página.
 
 ## Perfiles y cuentas
 
-*Proyecto ▸ Asistentes IA: perfiles y cuentas…* (o ⚙ en el panel).
+*IA ▸ Asistentes IA: perfiles y cuentas…* (o ⚙ en el panel).
 
 ![Los perfiles](../img/en/profili-ia.png)
 
@@ -99,7 +99,7 @@ escritorio la clave está **cifrada** por el sistema operativo y queda solo en e
 
 ## Traducir el diccionario
 
-*Proyecto ▸ Traducir con el asistente IA* (o *Traducir con IA* en la pestaña Traducciones) envía al asistente
+*IA ▸ Traducir con el asistente IA* (también en *Proyecto ▸ Idiomas*) (o *Traducir con IA* en la pestaña Traducciones) envía al asistente
 activo los textos del proyecto sin traducción, y los traducidos palabra por palabra, y pide inglés y alemán
 con la terminología del sector. Las traducciones entran en el diccionario como **pendientes de revisar** (ver
 [capítulo 16](16-lingue.md)).
@@ -136,6 +136,23 @@ pagina 7 "Ventilazione quadro" luogo=Q1
 
 La sintaxis completa está en la **guía para agentes** (*Ayuda ▸ Guía para agentes IA (.md)…*), ver el
 [capítulo 19](19-riga-di-comando.md).
+
+## Agentes externos en el proyecto abierto (MCP)
+
+Un agente con terminal (Claude Code, Codex…) puede trabajar **directamente en el proyecto abierto** a través
+del servidor [MCP](https://modelcontextprotocol.io) de OpenWiring:
+
+1. En *IA ▸ Asistentes IA: perfiles y cuentas…* marca **Permitir que los agentes IA trabajen en el proyecto
+   abierto** (sección *Control por agentes externos (MCP)*). Viene desactivado; activado, muestra el puerto en
+   el que escucha.
+2. Conecta el agente al servidor una sola vez, desde la carpeta de las fuentes de OpenWiring (después de
+   `npm run cli`): `claude mcp add openwiring -- node "$PWD/dist-cli/openwiring.mjs" mcp`.
+3. Pide al agente lo que quieras: lee páginas, escribe, controla, aplica y verifica. Los cambios se ven al
+   instante en el esquema y se quitan con **⌘Z**; el agente también puede mirar una captura de la ventana.
+   Solo guarda si se lo pides.
+
+Solo pueden conectarse los programas de este ordenador que conocen la clave escrita en el archivo indicado en
+la ventana. Las herramientas del servidor están en el [capítulo 19](19-riga-di-comando.md#agentes-en-el-proyecto-abierto-mcp).
 
 ## Privacidad
 

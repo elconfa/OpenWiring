@@ -4037,5 +4037,17 @@
   "Canale B oltre i {0} canali della scheda": "Канал B за пределами {0} каналов платы",
   " (nome dall'indirizzo PLC: i fili PLC automatici sono accesi)": " (имя по адресу ПЛК: автоматические провода ПЛК включены)",
   "Elenco cliccabile di pagine e liste all'inizio del PDF, prima della copertina; continua su più pagine se serve": "Кликабельный список страниц и перечней в начале PDF, перед титульным листом; при необходимости продолжается на нескольких страницах",
-  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "В проекте уже есть страницы «Указатель страниц»: эта дополнительная страница идёт перед титульным листом."
+  "Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.": "В проекте уже есть страницы «Указатель страниц»: эта дополнительная страница идёт перед титульным листом.",
+  "Agente IA: modifiche applicate al progetto": "ИИ-агент: изменения применены к проекту",
+  "Attivo sulla porta {0}": "Активен на порту {0}",
+  "Claude Code, Codex e gli altri agenti collegati al server MCP di OpenWiring leggono, controllano e modificano il progetto aperto: le modifiche si vedono subito e si tolgono con Annulla. Accetta solo programmi di questo computer che conoscono la chiave scritta in {0}.": "Claude Code, Codex и другие агенты, подключённые к MCP-серверу OpenWiring, читают, проверяют и изменяют открытый проект: изменения видны сразу и отменяются командой «Отменить». Принимаются только программы на этом компьютере, знающие ключ из {0}.",
+  "Controllo da agenti esterni (MCP)": "Управление внешними агентами (MCP)",
+  "Non attivo: {0}": "Не активен: {0}",
+  "Per collegare Claude Code, dalla cartella dei sorgenti di OpenWiring:": "Чтобы подключить Claude Code, из папки исходников OpenWiring:",
+  "Permetti agli agenti IA di lavorare sul progetto aperto": "Разрешить ИИ-агентам работать с открытым проектом",
+  "IA": "ИИ",
+  "Strumenti IA": "Инструменты ИИ",
+  "Comandi del gruppo {0}": "Команды группы {0}",
+  "Altri comandi a sinistra": "Другие команды слева",
+  "Altri comandi a destra": "Другие команды справа"
 }

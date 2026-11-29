@@ -10,7 +10,7 @@ Der KI-Assistent ist ein Kollege, den Sie in Ihrer Sprache bitten können, Teile
 
 ## Den Assistenten öffnen
 
-*Projekt ▸ KI-Assistent…* oder **⌘I** öffnet den Bereich rechts; der Schaltplan bleibt sichtbar, und man kann
+*KI ▸ KI-Assistent…* oder **⌘I** öffnet den Bereich rechts; der Schaltplan bleibt sichtbar, und man kann
 weiterarbeiten, während der Assistent antwortet.
 
 Oben wählt man:
@@ -55,7 +55,7 @@ diese; eine neue Nummer fügt eine Seite hinzu.
 
 ## Profile und Konten
 
-*Projekt ▸ KI-Assistenten: Profile und Konten…* (oder ⚙ im Bereich).
+*KI ▸ KI-Assistenten: Profile und Konten…* (oder ⚙ im Bereich).
 
 ![Die Profile](../img/en/profili-ia.png)
 
@@ -98,7 +98,7 @@ Desktop-App wird der Schlüssel vom Betriebssystem **verschlüsselt** und bleibt
 
 ## Das Wörterbuch übersetzen
 
-*Projekt ▸ Mit dem KI-Assistenten übersetzen* (oder *Mit KI übersetzen* im Reiter Übersetzungen) schickt dem
+*KI ▸ Mit dem KI-Assistenten übersetzen* (auch unter *Projekt ▸ Sprachen*) (oder *Mit KI übersetzen* im Reiter Übersetzungen) schickt dem
 aktiven Assistenten die Projekttexte ohne Übersetzung sowie die Wort für Wort übersetzten und bittet um
 Englisch und Deutsch mit der Fachterminologie. Die Übersetzungen kommen als **zu prüfen** ins Wörterbuch
 (siehe [Kapitel 16](16-lingue.md)).
@@ -135,6 +135,23 @@ pagina 7 "Ventilazione quadro" luogo=Q1
 
 Die vollständige Syntax steht im **Leitfaden für Agenten** (*Hilfe ▸ Leitfaden für KI-Agenten (.md)…*),
 siehe [Kapitel 19](19-riga-di-comando.md).
+
+## Externe Agenten am geöffneten Projekt (MCP)
+
+Ein Agent mit Terminal (Claude Code, Codex…) kann über den [MCP](https://modelcontextprotocol.io)-Server von
+OpenWiring **direkt am geöffneten Projekt** arbeiten:
+
+1. Unter *KI ▸ KI-Assistenten: Profile und Konten…* **KI-Agenten am geöffneten Projekt arbeiten lassen**
+   ankreuzen (Abschnitt *Steuerung durch externe Agenten (MCP)*). Standardmäßig ist es aus; eingeschaltet wird
+   der Port angezeigt.
+2. Den Agenten einmalig mit dem Server verbinden, aus dem Quellordner von OpenWiring (nach `npm run cli`):
+   `claude mcp add openwiring -- node "$PWD/dist-cli/openwiring.mjs" mcp`.
+3. Dem Agenten sagen, was zu tun ist: er liest Seiten, schreibt, prüft, wendet an und kontrolliert. Die
+   Änderungen sind sofort im Schaltplan sichtbar und lassen sich mit **⌘Z** zurücknehmen; der Agent kann auch
+   ein Bildschirmfoto des Fensters ansehen. Gespeichert wird nur auf Wunsch.
+
+Verbinden können sich nur Programme dieses Computers, die den Schlüssel aus der im Fenster genannten Datei
+kennen. Die Werkzeuge des Servers stehen in [Kapitel 19](19-riga-di-comando.md#agenten-am-geöffneten-projekt-mcp).
 
 ## Datenschutz
 

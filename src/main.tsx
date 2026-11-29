@@ -6,9 +6,12 @@ import { useStore } from './model/store';
 import { installModalDrag } from './ui/dragModals';
 import { installSuggestLists } from './ui/suggestLists';
 import { tx } from './i18n/ui';
+import { installAgentBridge } from './ui/agentBridge';
 import './styles.css';
 
 setSevenZipWasmUrl(wasmUrl);
+// Ponte per gli agenti IA esterni (server MCP): risponde solo se l'utente l'ha acceso
+installAgentBridge();
 installModalDrag(document);
 installSuggestLists(document);
 // Errori non gestiti (azioni asincrone fuori da un try): finiscono nella Vista report invece di sparire

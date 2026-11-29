@@ -6,7 +6,7 @@
 
 | Nr. | Bereich | Wozu er dient |
 |---|---|---|
-| 1 | Registerkarten des Menübands | *Datei* und die Registerkarten *Start, Einfügen, Seiten, Projekt, Listen, Revisionen, Ansicht, Hilfe* |
+| 1 | Registerkarten des Menübands | *Datei* und die Registerkarten *Start, Einfügen, Seiten, Projekt, Listen, Revisionen, Ansicht, KI, Hilfe* |
 | 2 | Befehle des Menübands | die Befehle der offenen Registerkarte, in Gruppen mit dem Namen darunter |
 | 3 | Modellbaum | Seiten, Geräte, Struktur =/+, Klemmleisten, Kabel, Projektartikel |
 | 4 | Eigenschaften | die Daten des ausgewählten Elements, der Seite oder des Projekts |
@@ -24,6 +24,13 @@ Menüband auf die Kartennamen (ein Klick öffnet es wieder für einen Befehl); *
 zwischen Menüband, kompaktem Menüband und **klassischen Menüs** für alle, die Aufklappmenüs bevorzugen.
 *Befehl suchen…* (⌘K) findet jeden Befehl über seinen Namen.
 
+Ist das Fenster schmal (zum Beispiel auf einem Bildschirm unter Full HD), **passt sich das Menüband von selbst
+an**: von rechts beginnend wechseln die Gruppen zuerst zu kleinen Befehlen, dann zu reinen Symbolen (der Name
+erscheint im Tooltip) und werden schließlich zu **einer Schaltfläche mit Pfeil**, die ein Menü mit allen
+Befehlen der Gruppe öffnet. Reicht das nicht, erscheinen seitlich die Pfeile ‹ › und das Menüband lässt sich
+verschieben, auch mit dem Mausrad; auch die Reihe der Registerkarten scrollt mit dem Mausrad. Wird das Fenster
+breiter, kehren die Gruppen zurück.
+
 ![Die Registerkarte Datei](../img/en/menu-file.png)
 
 *Die Registerkarte Datei: Start, zuletzt verwendete Projekte, neu, öffnen, speichern, importieren, exportieren, drucken und PDF, Einstellungen.*
@@ -34,10 +41,11 @@ zwischen Menüband, kompaktem Menüband und **klassischen Menüs** für alle, di
 | *Start* | Zwischenablage, Zeichnen (Auswahl, Draht, Schnelldrähte, Klemmenreihe, Text), Bearbeiten (drehen, spiegeln, ausrichten, löschen), Suchen (Suche, einpassen, vorherige und nächste Seite), Prüfung, PDF und Druck |
 | *Einfügen* | Symbole und Makros, Verbindungen (Drahtbündel, Netzwerkbus, Kabel, Querschnitt), Orte, Grafik (Text, Bild, DXF-Zeichnung) |
 | *Seiten* | neue Seite jeder Art, automatische Seiten (Listen, Kabelzeichnungen, Steckerbelegungen), organisieren, Blatt (Schriftfeld, Format und Rahmen) |
-| *Projekt* | Einstellungen und Eigenschaften, Profile, Nummerierung von Betriebsmitteln und Drähten, Artikel, IP-Netze und Adressen, Übersetzungen, KI-Assistent |
+| *Projekt* | Einstellungen und Eigenschaften, Profile, Nummerierung von Betriebsmitteln und Drähten, Artikel, IP-Netze und Adressen, Übersetzungen |
 | *Listen* | Prüfungen, Listen, SPS-E/A-Liste, eigene Listen, Ansichten (Betriebsmittel, Klemmleisten, Stecker, Kabel, Verteiler, Berechnungen), vollständiges PDF, Beschriftungen, PLCopen |
 | *Revisionen* | Revisionen, Freigabe, Änderungen der Revision, Vergleich mit einem anderen Projekt, als Vorlage speichern |
 | *Ansicht* | Fenster, Design, Blatt, Sprache der Oberfläche und der Schaltpläne, Raster, Miniaturen, Blattübersicht, Radialmenü, Stil des Menübands |
+| *KI* | KI-Assistent, externer Assistent mit Seiten als Text, Profile und Konten, Übersetzung mit dem Assistenten, Leitfaden für KI-Agenten |
 | *Hilfe* | Handbuch, geführte Tour, Tastenkürzel, Anleitung für KI-Agenten, Updates, Info, Projektwebsite |
 
 Bestätigungen (löschen, neu nummerieren, ohne Speichern verlassen) sind Fenster der App und folgen dem Design; bei geöffnetem Symbol- oder Schriftfeld-Editor sind die Home-Befehle für den Schaltplan deaktiviert, und der Wechsel in eine andere Ansicht mit ungespeicherten Änderungen fragt nach.

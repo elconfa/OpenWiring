@@ -6,6 +6,7 @@ import { useAi } from './aiState';
 import { PROVIDERS, cliAvailable, withKey, aiAsk, listModels, checkCli, loginCommand, type AiProfile, type AiProvider, type AiMode } from '../io/ai';
 import { uid } from '../model/geometry';
 import { tx } from '../i18n/ui';
+import { AgentControl } from './AgentControl';
 
 export function AiSettings() {
   const open = useStore(s => s.dialog === 'aiSettings');
@@ -142,6 +143,7 @@ export function AiSettings() {
             </div>
           )}
         </div>
+        <AgentControl />
         <div className="modal-actions">
           <button onClick={() => { void store(); close(); }}>{tx('Chiudi')}</button>
         </div>

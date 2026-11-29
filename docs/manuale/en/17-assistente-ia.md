@@ -10,7 +10,7 @@ using your accounts. It answers in the language of the interface.
 
 ## Opening the assistant
 
-*Project ▸ AI assistant…* or **⌘I** opens the panel on the right; the schematic stays visible and you can
+*AI ▸ AI assistant…* or **⌘I** opens the panel on the right; the schematic stays visible and you can
 work while the assistant answers.
 
 At the top you choose:
@@ -55,7 +55,7 @@ a page.
 
 ## Profiles and accounts
 
-*Project ▸ AI assistants: profiles and accounts…* (or ⚙ in the panel).
+*AI ▸ AI assistants: profiles and accounts…* (or ⚙ in the panel).
 
 ![The profiles](../img/en/profili-ia.png)
 
@@ -98,7 +98,7 @@ is **encrypted** by the operating system and stays only on that computer.
 
 ## Translating the dictionary
 
-*Project ▸ Translate with the AI assistant* (or *Translate with AI* in the Translations tab) sends to the
+*AI ▸ Translate with the AI assistant* (also in *Project ▸ Languages*) (or *Translate with AI* in the Translations tab) sends to the
 active assistant the project texts without a translation, and those translated word by word, and asks for
 English and German with the industry terminology. The translations enter the dictionary as **to be checked**
 (see [chapter 16](16-lingue.md)).
@@ -135,6 +135,22 @@ pagina 7 "Ventilazione quadro" luogo=Q1
 
 The complete syntax is in the **agent guide** (*Help ▸ Guide for AI agents (.md)…*), see
 [chapter 19](19-riga-di-comando.md).
+
+## External agents on the open project (MCP)
+
+An agent with a terminal (Claude Code, Codex…) can work **directly on the open project** through the
+OpenWiring [MCP](https://modelcontextprotocol.io) server:
+
+1. In *AI ▸ AI assistants: profiles and accounts…* tick **Let AI agents work on the open project** (section
+   *Control by external agents (MCP)*). It is off by default; when on, it shows the port it is listening on.
+2. Connect the agent to the server once, from the OpenWiring source folder (after `npm run cli`):
+   `claude mcp add openwiring -- node "$PWD/dist-cli/openwiring.mjs" mcp`.
+3. Ask the agent what you want: it reads pages, writes, checks, applies and verifies. Changes appear at once
+   on the schematic and are removed with **⌘Z**; the agent can also look at a screenshot of the window. It
+   saves only if you ask.
+
+Only programs on this computer that know the key written in the file shown in the window can connect. The
+server tools are in [chapter 19](19-riga-di-comando.md#agents-on-the-open-project-mcp).
 
 ## Privacy
 

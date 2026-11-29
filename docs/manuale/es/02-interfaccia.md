@@ -6,7 +6,7 @@
 
 | N.º | Parte | Para qué sirve |
 |---|---|---|
-| 1 | Pestañas de la cinta | *Archivo* y las pestañas *Inicio, Insertar, Páginas, Proyecto, Listas, Revisiones, Ver, Ayuda* |
+| 1 | Pestañas de la cinta | *Archivo* y las pestañas *Inicio, Insertar, Páginas, Proyecto, Listas, Revisiones, Ver, IA, Ayuda* |
 | 2 | Comandos de la cinta | los comandos de la pestaña abierta, en grupos con su nombre debajo |
 | 3 | Árbol del modelo | páginas, dispositivos, estructura =/+, regletas, cables, artículos del proyecto |
 | 4 | Propiedades | los datos del elemento seleccionado, de la página o del proyecto |
@@ -24,6 +24,13 @@ las pestañas (un clic la vuelve a abrir para un comando); *Ver ▸ Barra de com
 cinta compacta y **menús clásicos**, para quien prefiere los menús desplegables. *Buscar un comando…* (⌘K)
 encuentra cualquier comando escribiendo su nombre.
 
+Cuando la ventana es estrecha (por ejemplo en un monitor inferior a Full HD) la cinta **se adapta sola**:
+empezando por la derecha, los grupos pasan primero a comandos pequeños, luego a solo iconos (el nombre aparece
+en la información emergente) y por último se convierten en **un botón con una flecha** que abre un menú con
+todos los comandos del grupo. Si no basta, aparecen las flechas ‹ › a los lados y la cinta se desplaza, también
+con la rueda del ratón; la fila de pestañas también se desplaza con la rueda. Al ensanchar la ventana los
+grupos vuelven a ser como antes.
+
 ![La pestaña Archivo](../img/en/menu-file.png)
 
 *La pestaña Archivo: inicio, proyectos recientes, nuevo, abrir, guardar, importar, exportar, imprimir y PDF, ajustes.*
@@ -34,10 +41,11 @@ encuentra cualquier comando escribiendo su nombre.
 | *Inicio* | portapapeles, dibujo (seleccionar, cable, cables rápidos, fila de bornes, texto), edición (girar, simetría, alinear, eliminar), buscar (búsqueda, ajustar, página anterior y siguiente), verificación, PDF e impresión |
 | *Insertar* | símbolos y macros, conexiones (haz de cables, bus de red, manguera, sección), ubicaciones, gráficos (texto, imagen, dibujo DXF) |
 | *Páginas* | nueva página de cada tipo, páginas automáticas (listas, dibujos de mangueras, asignación de pines), organizar, hoja (cajetín, formato y marco) |
-| *Proyecto* | ajustes y propiedades, perfiles, numeración de dispositivos y cables, artículos, redes IP y direcciones, traducciones, asistente IA |
+| *Proyecto* | ajustes y propiedades, perfiles, numeración de dispositivos y cables, artículos, redes IP y direcciones, traducciones |
 | *Listas* | verificaciones, listas, lista E/S PLC, listas personalizadas, vistas (dispositivos, regleteros, conectores, mangueras, distribuidores, cálculos), PDF completo, etiquetas, PLCopen |
 | *Revisiones* | revisiones, publicación, cambios de la revisión, comparación con otro proyecto, guardar como plantilla |
 | *Ver* | paneles, tema, hoja, idioma de la interfaz y de los esquemas, cuadrícula, miniaturas, mapa de la hoja, menú radial, estilo de la cinta |
+| *IA* | asistente IA, asistente externo con las páginas en texto, perfiles y cuentas, traducción con el asistente, guía para agentes IA |
 | *Ayuda* | manual, recorrido guiado, atajos, guía para agentes IA, actualizaciones, información, sitio del proyecto |
 
 Las confirmaciones (eliminar, renumerar, salir sin guardar) son ventanas de la aplicación y siguen el tema; con el editor de símbolos o de cajetín abierto, los comandos de Inicio que actúan sobre el esquema están desactivados, y cambiar a otra vista con cambios sin guardar pide confirmación.

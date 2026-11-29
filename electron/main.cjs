@@ -5,6 +5,7 @@ const symlib = require('./symlib.cjs');
 const partdocs = require('./partdocs.cjs');
 const partsdb = require('./partsdb.cjs');
 const edzbig = require('./edzbig.cjs');
+const agent = require('./agent.cjs');
 const { migrateUserData } = require('./paths.cjs');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
@@ -23,6 +24,9 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'ecad-foto', privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ]);
 
+// Finestra principale (non i riquadri staccati): riceve le richieste del ponte per gli agenti IA
+let mainWin = null;
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1500, height: 950, title: 'OpenWiring',
@@ -31,6 +35,8 @@ function createWindow() {
     ...(WIN ? { titleBarStyle: 'hidden', titleBarOverlay: { color: '#f8f9fb', symbolColor: '#1b1f24', height: 32 }, backgroundColor: '#eef0f3' } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
+  mainWin = win;
+  win.on('closed', () => { if (mainWin === win) mainWin = null; });
   if (DEV) win.loadURL('http://localhost:5179');
   else win.loadURL('app://elettrocad/index.html');
   const external = ({ url }) => { if (/^https?:|^mailto:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; };
@@ -357,6 +363,7 @@ ipcMain.handle('save-folder', async (ev, folderName, files) => {
 });
 
 ai.register(ipcMain, net, safeStorage);
+agent.register(ipcMain, app, () => mainWin);
 symlib.register(ipcMain, app, dialog, shell, BrowserWindow);
 // Cartella dei cartigli personali (Documenti/OpenWiring/Cartigli, un file .ectb per cartiglio)
 // Schede tecniche degli articoli: i percorsi relativi si risolvono in questa cartella (open-path, read-doc)

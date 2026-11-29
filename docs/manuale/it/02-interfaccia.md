@@ -6,7 +6,7 @@
 
 | N. | Parte | A cosa serve |
 |---|---|---|
-| 1 | Barra multifunzione: schede | *File* e le schede *Home, Inserisci, Pagine, Progetto, Liste, Revisioni, Visualizza, Aiuto* |
+| 1 | Barra multifunzione: schede | *File* e le schede *Home, Inserisci, Pagine, Progetto, Liste, Revisioni, Visualizza, IA, Aiuto* |
 | 2 | Barra multifunzione: comandi | i comandi della scheda aperta, divisi in gruppi con il nome sotto |
 | 3 | Albero del modello | pagine, dispositivi, struttura =/+, morsettiere, cavi, articoli del progetto |
 | 4 | Proprietà | i dati dell'elemento selezionato, della pagina o del progetto |
@@ -24,6 +24,12 @@ nomi delle schede (un clic la riapre per un comando); *Visualizza ▸ Barra dei 
 barra multifunzione, barra multifunzione compatta e **menu classici**, per chi preferisce i menu a tendina.
 *Cerca un comando…* (⌘K) trova qualsiasi comando scrivendone il nome.
 
+Con la finestra stretta (per esempio su un monitor non Full HD) la barra **si adatta da sola**: partendo da
+destra, i gruppi passano prima ai comandi piccoli, poi alle sole icone (il nome compare nel suggerimento) e
+infine diventano **un pulsante con la freccia** che apre il menu con tutti i comandi del gruppo. Se non basta,
+compaiono le frecce ‹ › ai lati e la barra scorre, anche con la rotella; anche la riga delle schede scorre
+con la rotella. Allargando la finestra i gruppi tornano come prima.
+
 ![La scheda File](../img/it/menu-file.png)
 
 *La scheda File: avvio, progetti recenti, nuovo, apri, salva, importa, esporta, stampa e PDF, impostazioni.*
@@ -34,10 +40,11 @@ barra multifunzione, barra multifunzione compatta e **menu classici**, per chi p
 | *Home* | appunti, disegno (seleziona, filo, fili rapidi, morsetti in fila, testo), modifica (ruota, specchia, allinea, elimina), trova (cerca, adatta, pagina precedente e successiva), verifica, PDF e stampa |
 | *Inserisci* | simboli e macro, collegamenti (bus fili, bus di rete, cavo, sezione), luoghi, grafica (testo, immagine, disegno DXF) |
 | *Pagine* | nuova pagina di ogni tipo, pagine automatiche (liste, disegni dei cavi, piedinature), organizza, foglio (cartiglio, formato e cornice) |
-| *Progetto* | impostazioni e proprietà, profili, numerazione di dispositivi e fili, articoli, reti IP e indirizzi, traduzioni, assistente IA |
+| *Progetto* | impostazioni e proprietà, profili, numerazione di dispositivi e fili, articoli, reti IP e indirizzi, traduzioni |
 | *Liste* | controlli, liste, lista I/O PLC, liste personalizzate, viste (dispositivi, morsettiere, connettori, cavi, ripartitori, calcoli), PDF completo, etichette, PLCopen |
 | *Revisioni* | revisioni, rilascio, modifiche della revisione, confronto con un altro progetto, salva come modello |
 | *Visualizza* | riquadri, tema, foglio, lingua dell'interfaccia e degli schemi, griglia, miniature, mappa del foglio, menu a raggiera, stile della barra |
+| *IA* | assistente IA, assistente esterno con le pagine in testo, profili e account, traduzione con l'assistente, guida per agenti IA |
 | *Aiuto* | manuale, giro guidato, scorciatoie, guida per agenti IA, aggiornamenti, informazioni, sito del progetto |
 
 Le conferme (eliminare, rinumerare, uscire senza salvare) sono finestre dell'app e seguono il tema; con l'editor dei simboli o del cartiglio aperto i comandi di Home che agiscono sullo schema sono spenti, e passando a un'altra vista con modifiche non salvate l'app chiede conferma.

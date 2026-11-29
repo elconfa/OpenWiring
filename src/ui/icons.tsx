@@ -121,6 +121,8 @@ const ICONS: Record<string, ReactNode> = {
   star: P('M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z'),
   chevronDown: P('M6 9l6 6 6-6'),
   chevronUp: P('M6 15l6-6 6 6'),
+  chevronLeft: P('M15 6l-6 6 6 6'),
+  chevronRight: P('M9 6l6 6-6 6'),
   close: P('M6 6l12 12 M18 6 6 18'),
   more: <>{dot(6, 12, 1.5)}{dot(12, 12, 1.5)}{dot(18, 12, 1.5)}</>,
 };

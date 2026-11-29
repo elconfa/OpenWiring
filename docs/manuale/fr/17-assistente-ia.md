@@ -10,7 +10,7 @@ L'assistant IA est un collègue à qui demander, dans votre langue, d'**explique
 
 ## Ouvrir l'assistant
 
-*Projet ▸ Assistant IA…* ou **⌘I** ouvre le panneau à droite ; le schéma reste visible et on peut travailler
+*IA ▸ Assistant IA…* ou **⌘I** ouvre le panneau à droite ; le schéma reste visible et on peut travailler
 pendant que l'assistant répond.
 
 En haut on choisit :
@@ -56,7 +56,7 @@ nouveau numéro ajoute une page.
 
 ## Profils et comptes
 
-*Projet ▸ Assistants IA : profils et comptes…* (ou ⚙ dans le panneau).
+*IA ▸ Assistants IA : profils et comptes…* (ou ⚙ dans le panneau).
 
 ![Les profils](../img/en/profili-ia.png)
 
@@ -99,7 +99,7 @@ bureau la clé est **chiffrée** par le système d'exploitation et reste uniquem
 
 ## Traduire le dictionnaire
 
-*Projet ▸ Traduire avec l'assistant IA* (ou *Traduire avec l'IA* dans l'onglet Traductions) envoie à
+*IA ▸ Traduire avec l'assistant IA* (aussi dans *Projet ▸ Langues*) (ou *Traduire avec l'IA* dans l'onglet Traductions) envoie à
 l'assistant actif les textes du projet sans traduction, ainsi que ceux traduits mot à mot, et demande
 l'anglais et l'allemand avec la terminologie du secteur. Les traductions entrent dans le dictionnaire comme
 **à vérifier** (voir [chapitre 16](16-lingue.md)).
@@ -136,6 +136,23 @@ pagina 7 "Ventilazione quadro" luogo=Q1
 
 La syntaxe complète se trouve dans le **guide pour agents** (*Aide ▸ Guide pour agents IA (.md)…*), voir le
 [chapitre 19](19-riga-di-comando.md).
+
+## Agents externes sur le projet ouvert (MCP)
+
+Un agent disposant d'un terminal (Claude Code, Codex…) peut travailler **directement sur le projet ouvert**
+grâce au serveur [MCP](https://modelcontextprotocol.io) d'OpenWiring :
+
+1. Dans *IA ▸ Assistants IA : profils et comptes…*, cochez **Permettre aux agents IA de travailler sur le
+   projet ouvert** (section *Contrôle par des agents externes (MCP)*). C'est désactivé par défaut ; activé, le
+   port d'écoute est affiché.
+2. Reliez l'agent au serveur une seule fois, depuis le dossier des sources d'OpenWiring (après `npm run cli`) :
+   `claude mcp add openwiring -- node "$PWD/dist-cli/openwiring.mjs" mcp`.
+3. Demandez à l'agent ce que vous voulez : il lit les pages, écrit, contrôle, applique et vérifie. Les
+   modifications apparaissent tout de suite sur le schéma et s'annulent avec **⌘Z** ; l'agent peut aussi
+   regarder une capture de la fenêtre. Il n'enregistre que si vous le demandez.
+
+Seuls les programmes de cet ordinateur qui connaissent la clé écrite dans le fichier indiqué dans la fenêtre
+peuvent se connecter. Les outils du serveur sont décrits au [chapitre 19](19-riga-di-comando.md#agents-sur-le-projet-ouvert-mcp).
 
 ## Confidentialité
 

@@ -12,6 +12,7 @@ import { agentGuide } from '../src/model/agentGuide';
 import { emptyProject } from '../src/model/project';
 import { parseProject, serializeProject } from '../src/io/fileio';
 import type { Project, SymbolDef } from '../src/model/types';
+import { version as PKG_VERSION } from '../package.json';
 
 const HELP = `OpenWiring — riga di comando
 
@@ -23,6 +24,8 @@ const HELP = `OpenWiring — riga di comando
   banco <file.edz|.zip|cartella>… [-o cartella]           banco di prova dell'import EDZ: rapporto.html e rapporto.json
   catalogo [--tutti]                                     simboli (anche la libreria dell'utente) e tipi di scheda PLC
   guida                                                  guida per agenti di intelligenza artificiale (Markdown)
+  mcp [--in progetto.ecad] [--headless]                  server MCP su stdio per agenti IA (Claude Code, Codex…): lavora sull'app
+                                                         aperta se il controllo da agenti è acceso, altrimenti su un progetto in memoria
 
   --json              uscita in JSON · codice di uscita 1 se ci sono errori
   --simboli <cartella> libreria dei simboli dell'utente (un file .ecsym per simbolo, sottocartelle = gruppi);
@@ -32,7 +35,7 @@ const HELP = `OpenWiring — riga di comando
 const args = process.argv.slice(2);
 const json = args.includes('--json');
 const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const pos = args.filter((a, i) => !a.startsWith('-') && !['--pagine', '-o', '--simboli'].includes(args[i - 1] ?? ''));
+const pos = args.filter((a, i) => !a.startsWith('-') && !['--pagine', '-o', '--simboli', '--in'].includes(args[i - 1] ?? ''));
 const [cmd, a1, a2] = pos;
 
 function load(path: string | undefined, allowNew = false): Project {
@@ -158,6 +161,7 @@ function main(): number | Promise<number> {
   switch (cmd) {
     case 'importa-pdf': return importPdf();
     case 'banco': return bench();
+    case 'mcp': return import('./mcp').then(m => m.runMcp({ library: loadLibrary, inFile: flag('--in'), headless: args.includes('--headless') }, PKG_VERSION));
   }
   const lib = loadLibrary();
   switch (cmd) {
