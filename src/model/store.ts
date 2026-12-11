@@ -1175,7 +1175,7 @@ export const useStore = create<State>((set, get) => {
         const chosen = name?.trim() || proposePageName(p, after);
         // La pagina nuova resta nel quadro (sezione) della pagina da cui si parte
         const panelId = after ? p.pages.find(x => x.id === after)?.panelId : undefined;
-        p.pages.splice(idx, 0, { id, name: chosen, title: 'Schema', type: 'multiline', elements: [], ...(panelId ? { panelId } : {}) });
+        p.pages.splice(idx, 0, { id, name: chosen, title: tx('Schema'), type: 'multiline', elements: [], ...(panelId ? { panelId } : {}) });
         // Numero scelto a mano: la pagina va al suo posto nell'ordine dei numeri
         if (name?.trim()) p.pages = placeByNumber(p.pages, id);
       });

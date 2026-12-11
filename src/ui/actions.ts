@@ -47,6 +47,9 @@ const confirmDiscard = async () => !(st().viewing?.back.dirty ?? st().dirty) || 
 export async function newProject() {
   if (!(await confirmDiscard())) return;
   const p = emptyProject();
+  // Nome del progetto e titolo della prima pagina nella lingua dell'interfaccia
+  p.info.name = tx('Nuovo progetto');
+  p.pages[0].title = tx('Schema');
   // Profilo di impostazioni per i progetti nuovi (Impostazioni ▸ Profili)
   const prof = st().profiles.find(x => x.isDefault);
   if (prof) applyProfile(p, prof);
