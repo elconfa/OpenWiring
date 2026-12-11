@@ -24,13 +24,14 @@ export const ISSUE_MAX_CHARS = 60000;
 
 export interface CommunityEntry {
   id: string; path: string; preview: string; name: string; category: string; func: string;
+  keywords?: string[]; maker?: string; series?: string;
   letter: string; role: string; pins: number; description: string; author: string; license: string;
   /** Impronta del contenuto */
   h: string;
   updated?: string;
 }
 
-const NOT_CONTENT = new Set(['id', 'category', 'community', 'aliases', 'textDef', 'format', 'version', 'replaces', 'source']);
+const NOT_CONTENT = new Set(['id', 'category', 'community', 'aliases', 'textDef', 'format', 'version', 'replaces', 'source', 'modified']);
 
 function stable(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
@@ -143,7 +144,7 @@ export function repoDir(category: string): string {
 
 /** Simbolo da inviare: senza i dati locali, con funzione, autore e (per gli aggiornamenti propri) l'id della comunità */
 export async function sharedSymbol(s: SymbolDef, author: string): Promise<Record<string, unknown>> {
-  const { category: _c, textDef: _t, community, aliases: _a, replaces: _r, source, id: _id, ...rest } = s;
+  const { category: _c, textDef: _t, community, aliases: _a, replaces: _r, source, id: _id, modified: _m, ...rest } = s;
   const sym: Record<string, unknown> = { ...rest, func: s.func && s.func !== 'altro' ? s.func : guessFunction(s) };
   if (source && source !== COMMUNITY_SOURCE) sym.source = source;
   // Aggiornamento di un proprio simbolo già nella comunità: stesso id; un simbolo di altri modificato è nuovo

@@ -215,6 +215,13 @@ export interface SymbolDef {
    * libreria, impronta del contenuto quando è stato installato o collegato, autore e licenza
    */
   community?: { id: string; h: string; author?: string; license?: string; github?: string };
+  /** Parole chiave libere per cercare il simbolo (es. "M12", "24 V", "safety") */
+  keywords?: string[];
+  /** Produttore e serie, solo per i simboli di un produttore (es. il frontale di una scheda PLC) */
+  maker?: string;
+  series?: string;
+  /** Ultima modifica nell'editor (ISO), per ordinare la libreria */
+  modified?: string;
   /** Posizione dei testi sullo schema scelta per ogni rotazione (assente = automatica) */
   orientTexts?: Partial<Record<0 | 90 | 180 | 270, Partial<Record<TextMoveKey, TextPlace>>>>;
 }

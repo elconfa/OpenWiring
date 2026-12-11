@@ -26,6 +26,7 @@ import { saveFile } from '../io/fileio';
 import type { SymLayer } from '../model/types';
 import { type Item, type Clip, withGroups, groupItems, explodeItems, lockItems, lockedItems, isLocked, alignItems, distributeItems, alignUnitCount, mirrorItems, sameItem, itemsBounds, itemsInBox, moveItems, rotateItems, scaleItems, deleteItems, copyItems, clipOrigin, rotateClip, pasteClip, symbolAsGraphic, gripsOf, moveGrip, rotateDir, midGripsOf, insertVertex, removeVertex, nearestSide } from '../model/symbolEdit';
 import { DXF_OWN } from '../model/community';
+import { linkedParts } from '../model/symbolSearch';
 import { tx, tn } from '../i18n/ui';
 import { functionById, guessFunction } from '../model/symbolFunctions';
 import { pickFunction } from './FunctionPicker';
@@ -258,6 +259,8 @@ export function SymbolEditor() {
   const [pinDir, setPinDir] = useState<PinDir | null>(null);
   const [vb, setVb] = useState(isTb ? { x: -5, y: -10, w: TB_AREA.w + 10, h: TB_AREA.h + 20 } : { x: -30, y: -20, w: 60, h: 50 });
   const [dirty, setDirty] = useState(false);
+  // Articoli della libreria (per «Articoli collegati» e per i produttori proposti)
+  const partsLib = useStore(s => s.library);
   // Chi esce dall'editor (schede Schema / Altre viste) deve sapere se ci sono modifiche non salvate
   useEffect(() => { setEditorDirty(dirty); return () => setEditorDirty(false); }, [dirty]);
   /** CAD: aggancio ai punti del disegno (F3), livello attivo, misura, offset */
@@ -1219,6 +1222,25 @@ export function SymbolEditor() {
     setDirty(false);
     st().openCommunity('share', s.id);
   };
+  /** Articolo nuovo già collegato al simbolo (codice, produttore, descrizione) */
+  const newLinkedPart = async () => {
+    if (!sym.id || !st().symbolLibrary.some(x => x.id === sym.id)) { st().logMsg(tx('Salva prima il simbolo nella libreria'), 'warn'); return; }
+    const makers = [...new Set(partsLib.map(p => p.manufacturer?.trim()).filter((x): x is string => !!x))].sort();
+    const r = await ask(tx('Nuovo articolo collegato a «{0}»', sym.name), [
+      { label: tx('Codice articolo'), placeholder: tx('es. 3RT2015-1BB41') },
+      { label: tx('Produttore'), value: sym.maker ?? '', suggestions: makers },
+      { label: tx('Descrizione'), value: sym.description ?? '' },
+    ]);
+    const partNr = r?.[0]?.trim();
+    if (!r || !partNr) return;
+    if (partsLib.some(p => p.partNr === partNr)) {
+      st().savePart(partNr, { symbolId: sym.id });
+      st().logMsg(tx('Articolo {0} già presente: ora usa questo simbolo', partNr));
+      return;
+    }
+    st().addPartsToLibrary([{ partNr, manufacturer: r[1].trim() || undefined, descr1: r[2].trim() || undefined, symbolId: sym.id, functionTemplates: [], attrs: {}, source: tx('Editor dei simboli') }], '');
+    st().logMsg(tx('Articolo {0} creato e collegato al simbolo', partNr));
+  };
   const saveAs = async () => {
     const name = (await askText(tx('Nome del nuovo simbolo'), tx('{0} (copia)', sym.name)))?.trim();
     if (!name) return;
@@ -1674,6 +1696,15 @@ export function SymbolEditor() {
                 </td></tr>
               )}
               <tr><td className="prop-name">{tx('Descrizione')}</td><td className="prop-value"><input value={sym.description ?? ''} onChange={e => update({ description: e.target.value || undefined })} /></td></tr>
+              <tr><td className="prop-name" title={tx('Parole libere per trovare il simbolo, separate da virgole (es. M12, 24 V, safety)')}>{tx('Parole chiave')}</td><td className="prop-value">
+                <input value={(sym.keywords ?? []).join(', ')} placeholder={tx('es. M12, 24 V, safety')}
+                  onChange={e => { const k = e.target.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 20); update({ keywords: k.length ? k : undefined }); }} />
+              </td></tr>
+              <tr><td className="prop-name" title={tx('Solo per i simboli di un produttore (es. il frontale di una scheda PLC): nella libreria si filtrano e si raggruppano per produttore')}>{tx('Produttore')}</td><td className="prop-value">
+                <input value={sym.maker ?? ''} list="sym-makers" onChange={e => update({ maker: e.target.value || undefined })} />
+                <datalist id="sym-makers">{[...new Set([...st().symbolLibrary.map(x => x.maker), ...partsLib.map(p => p.manufacturer)].filter((x): x is string => !!x?.trim()))].sort().map(m => <option key={m} value={m} />)}</datalist>
+              </td></tr>
+              <tr><td className="prop-name">{tx('Serie')}</td><td className="prop-value"><input value={sym.series ?? ''} placeholder={tx('es. PLCnext, SIRIUS')} onChange={e => update({ series: e.target.value || undefined })} /></td></tr>
               {(sym.source === 'DXF' || sym.source === DXF_OWN) && (
                 <tr><td className="prop-name" title={tx('Solo i disegni tuoi si possono condividere nella libreria della comunità')}>{tx('Provenienza')}</td><td className="prop-value">
                   <select value={sym.source} onChange={e => update({ source: e.target.value })}>
@@ -1701,6 +1732,18 @@ export function SymbolEditor() {
               {sel.some(it => isLocked(sym, it)) && <tr><td colSpan={2} className="small warn-text">{tx('Bloccato: non si sposta e non si modifica. «Sblocca» per cambiarlo.')}</td></tr>}
               {canExplode && <tr><td colSpan={2} className="small muted">{tx('Gruppo: si sposta e si allinea intero. «Esplodi» per modificare gli elementi uno per uno.')}</td></tr>}
               {!isTb && sym.id && <tr><td className="prop-name">{tx('Usato nello schema')}</td><td className="prop-value">{usedBy(sym.id)}</td></tr>}
+              {!isTb && (() => {
+                // Articoli che usano questo simbolo: i codici dei produttori stanno sugli articoli, non sul simbolo
+                const linked = linkedParts(sym, partsLib);
+                return <>
+                  <tr className="prop-group"><td colSpan={2}>{tx('Articoli collegati ({0})', linked.length)}</td></tr>
+                  {linked.slice(0, 8).map(p => (
+                    <tr key={p.partNr}><td className="prop-name" title={p.partNr}>{p.partNr}</td><td className="prop-value small" title={[p.manufacturer, p.typeNr, p.descr1].filter(Boolean).join(' · ')}>{[p.manufacturer, p.descr1].filter(Boolean).join(' · ') || '—'}</td></tr>
+                  ))}
+                  {linked.length > 8 && <tr><td colSpan={2} className="small muted">{tx('… altri {0}: si vedono nella vista Articoli', linked.length - 8)}</td></tr>}
+                  <tr><td colSpan={2}><button className="mini" onClick={() => void newLinkedPart()} disabled={!sym.id} title={tx('Crea un articolo (codice, produttore, descrizione) che usa questo simbolo')}>{tx('Nuovo articolo collegato…')}</button></td></tr>
+                </>;
+              })()}
               {selPrim && one?.kind === 'prim' && (
                 <>
                   <tr className="prop-group"><td colSpan={2}>{selPrim.t === 'rect' && selPrim.logo ? tx('Area del logo') : tx(PRIM_NAMES[selPrim.t])}</td></tr>

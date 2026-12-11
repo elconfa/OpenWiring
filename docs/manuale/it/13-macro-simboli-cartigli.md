@@ -62,6 +62,24 @@ libreria si usa la versione modificata. *Torna al simbolo di base* (nell'editor)
 libreria. La scatola nera modificata di un articolo EPLAN resta il simbolo
 di quell'articolo. Usandolo in un progetto, il simbolo viene copiato nel file `.ecad`.
 
+## Trovare i simboli in una libreria grande
+
+- **Ricerca**: oltre a nome, cartella e funzione cerca nella descrizione, nel numero IEC 60617, nelle
+  *Parole chiave*, in produttore e serie, e negli **articoli collegati**. Scrivendo `3RT2015` o `Siemens`
+  si trova il simbolo usato da quegli articoli.
+- **Filtri**: *Funzione* e *Produttore* (scritto sul simbolo o, se manca, quello degli articoli
+  collegati) lavorano insieme alla ricerca. La radice **Per produttore** dell'albero raggruppa i
+  simboli per produttore e serie.
+- **Ordine**: *Per cartelle* (di serie), *Usati di recente*, *Più usati nel progetto*, *Modificati di
+  recente*, *Mai usati nel progetto*.
+- **Nell'editor del simbolo**: *Parole chiave* (separate da virgole), *Produttore* e *Serie*, da usare
+  solo per i simboli di un produttore (per esempio il frontale di una scheda PLC). I codici dei
+  produttori stanno sugli articoli: il riquadro **Articoli collegati** elenca quelli che usano il
+  simbolo e *Nuovo articolo collegato…* ne crea uno con codice, produttore e descrizione.
+- **Controlla la libreria…** (menu della *Libreria personale* o finestra della comunità): elenca i
+  simboli senza funzione, senza punti di connessione, senza descrizione o doppi. *Assegna le funzioni
+  proposte* le completa in blocco, *Unifica i doppi…* li riunisce, *Modifica* apre l'editor.
+
 ## Simboli della comunità
 
 La libreria [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) raccoglie i simboli

@@ -177,6 +177,8 @@ aside.right { border-left: 1px solid var(--border); background: var(--panel); }
 .lib-tabs button.active { border-bottom-color: var(--accent); background: var(--panel); font-weight: 600; }
 .search { margin: 6px; width: calc(100% - 12px); }
 .lib-func { margin: 0 6px 6px; width: calc(100% - 12px); }
+.lib-filters { display: flex; gap: 6px; margin: 0 6px 6px; }
+.lib-filters select { flex: 1 1 0; min-width: 0; }
 .lib-scroll { overflow-y: auto; overflow-x: hidden; flex: 1; padding: 0 6px 8px; }
 .lib-scroll h4 { margin: 10px 2px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .sym-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
@@ -1070,3 +1072,7 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 .community-account { margin-left: 22px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .modal.community label.community-decl { display: flex; flex-direction: row; gap: 8px; align-items: flex-start; font-size: 13px; }
 .modal.community label.community-decl input { margin-top: 3px; flex: none; }
+
+/* Controlla la libreria */
+.library-check-list { overflow: auto; max-height: 56vh; }
+.library-check-list td { vertical-align: middle; }

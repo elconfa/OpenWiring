@@ -58,6 +58,7 @@ import { ReportPagesDialog } from './ui/ReportPagesDialog';
 import { NetAddressDialog } from './ui/NetAddressDialog';
 import { VoltagesDialog } from './ui/VoltagesDialog';
 import { CommunityDialog } from './ui/CommunityDialog';
+import { LibraryCheckDialog } from './ui/LibraryCheckDialog';
 import { projectReports } from './model/reports';
 import { reportPagesOutdated } from './model/templates';
 import { SettingsDialog } from './ui/SettingsDialog';
@@ -435,6 +436,7 @@ export function App() {
       <NetAddressDialog />
       <VoltagesDialog />
       <CommunityDialog />
+      <LibraryCheckDialog />
       <RevisionsDialog />
       <ReleaseDialog />
       <ListStyleDialog />

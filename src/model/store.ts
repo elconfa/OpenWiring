@@ -117,7 +117,7 @@ export interface OpenProject {
   pageId: string;
 }
 
-export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | 'community' | null;
+export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | 'community' | 'libraryCheck' | null;
 
 /** Oggetto a cui va il valore di una proprietà definita dall'utente */
 export type UserPropTarget = { kind: 'device'; instId: string } | { kind: 'page'; pageId: string } | { kind: 'project' } | { kind: 'wire'; wireId: string } | { kind: 'part'; partNr: string };
@@ -2991,6 +2991,7 @@ export const useStore = create<State>((set, get) => {
       const s = structuredClone(sym);
       // La riga "simbolodef" del formato testo non descrive più il simbolo modificato
       delete s.textDef;
+      s.modified = new Date().toISOString();
       const from = s.id;
       // I simboli di base non si sovrascrivono: la copia personale prende il loro posto nel progetto
       const builtin = BUILTIN_IDS.has(from);

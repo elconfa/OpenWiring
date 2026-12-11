@@ -18,6 +18,8 @@ import { SymbolTreeView, symbolRowKey, type TreeRoot, type MenuItem } from './Sy
 import { isDeletedSymbol, libraryIndex, symbolPrint, DELETED_CATEGORY } from '../model/symbolSync';
 import { assignFunctionsAsk, moveSymbolsAsk, deleteSymbolsAsk, openUnifySymbols, checkProjectSymbols, libraryCategories } from './LibrarySync';
 import { pickBranch } from './BranchPicker';
+import { partsBySymbol, symbolSearchText, symbolMakers, orderSymbols, usedCount, type SymbolOrder } from '../model/symbolSearch';
+import { recentSymbols } from './ActiveBar';
 
 export function SymbolPreview({ sym, size = 44 }: { sym: SymbolDef; size?: number }) {
   const b = primBounds(sym.prims);
@@ -133,30 +135,37 @@ export function SymbolLibrary() {
   const ql = dq.trim().toLowerCase();
   // Tendina delle funzioni: '' = tutte; lavora insieme alla ricerca
   const [fn, setFn] = useState('');
-  const filtering = !!ql || !!fn;
-  /** Il simbolo passa la ricerca (testo) e la funzione scelta */
-  const hit = (x: SymbolDef, text: string) => (!ql || text.toLowerCase().includes(ql)) && (!fn || symFunc(x) === fn);
+  // Produttore scelto ('' = tutti) e ordine dell'elenco ('tree' = per cartelle)
+  const [mk, setMk] = useState('');
+  const [order, setOrder] = useState<SymbolOrder>('tree');
+  const filtering = !!ql || !!fn || !!mk;
+  // Articoli collegati ai simboli: si cerca anche nei loro codici e produttori
+  const linked = useMemo(() => partsBySymbol(library), [library]);
+  /** Il simbolo passa la ricerca (testo), la funzione e il produttore scelti */
+  const hit = (x: SymbolDef, text: string) => (!ql || text.toLowerCase().includes(ql)) && (!fn || symFunc(x) === fn) && (!mk || symbolMakers(x, linked).includes(mk));
+  /** Testo in cui si cerca: nome (anche tradotto), funzione, descrizione, IEC, parole chiave, produttore, articoli */
+  const symText = (x: SymbolDef) => symbolSearchText(x, linked, `${tx(x.name)} ${funcText(x)}`);
   // Rami aperti e chiusi durante una ricerca o un filtro (di serie tutti aperti); ripartono a ogni ricerca
   const [searchOpen, setSearchOpen] = useState<Record<string, boolean>>({});
   useEffect(() => { setSearchOpen({}); }, [ql, fn]);
   const userFunctions = useStore(s => s.userFunctions);
-  const syms = BUILTIN_SYMBOLS.filter(s => !s.hidden).filter(s => hit(s, `${s.name} ${tx(s.name)} ${s.letter} ${s.category}`));
+  const syms = BUILTIN_SYMBOLS.filter(s => !s.hidden).filter(s => hit(s, symText(s)));
   // Simboli di base modificati: la copia personale prende il loro posto
   const overrides = useMemo(() => new Map(symbolLibrary.filter(x => x.replaces).map(x => [x.replaces!, x])), [symbolLibrary]);
   const imported = useMemo(() => symbolTree(symbolLibrary.filter(x => !(x.replaces && BUILTIN_SYMBOLS.some(b => b.id === x.replaces)) && !isDeletedSymbol(x))
-    .filter(x => hit(x, `${x.name} ${x.letter} ${x.category} ${funcText(x)}`))), [symbolLibrary, ql, fn]);
+    .filter(x => hit(x, symText(x)))), [symbolLibrary, ql, fn, mk, linked]);
   // Simboli eliminati (cartella «Eliminare»): si vedono a parte e non si inseriscono
   const deleted = useMemo(() => {
-    const t = symbolTree(symbolLibrary.filter(x => isDeletedSymbol(x) && hit(x, `${x.name} ${x.letter} ${x.category} ${funcText(x)}`)));
+    const t = symbolTree(symbolLibrary.filter(x => isDeletedSymbol(x) && hit(x, symText(x))));
     return { name: '', path: '#tree/del', items: t.flatMap(n => n.items), children: t.flatMap(n => n.children) } as TreeNode;
-  }, [symbolLibrary, ql, fn]);
+  }, [symbolLibrary, ql, fn, mk, linked]);
   const findInLibrary = useMemo(() => libraryIndex(symbolLibrary), [symbolLibrary]);
   // Simboli di base: un gruppo con le loro categorie
   const base = useMemo<TreeNode>(() => ({
     name: tx('Simboli di base'), path: '#base', items: [],
     children: SYMBOL_CATEGORIES.map(cat => ({ name: cat, path: `#base/${cat}`, items: syms.filter(x => x.category === cat), children: [] })).filter(n => n.items.length),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [ql, fn]);
+  }), [ql, fn, mk, linked]);
   // Con una ricerca i gruppi partono aperti, ma si possono chiudere e riaprire
   const isOpen = (path: string, def: boolean) => filtering ? searchOpen[path] ?? true : (pref.open[path] ?? (def || path.startsWith('#base/')));
   const toggle = (path: string, def: boolean) => filtering
@@ -187,7 +196,7 @@ export function SymbolLibrary() {
   };
   // Preferiti: simboli di base, della libreria personale o copiati nel progetto
   const favorites = useMemo(() => favIds.map(id => getSymbol(id, { customSymbols } as Parameters<typeof getSymbol>[1])).filter((x): x is SymbolDef => !!x)
-    .filter(x => hit(x, `${x.name} ${tx(x.name)} ${x.letter} ${x.category} ${funcText(x)}`)), [favIds, customSymbols, symbolLibrary, ql, fn]);
+    .filter(x => hit(x, symText(x))), [favIds, customSymbols, symbolLibrary, ql, fn, mk, linked]);
   // Tutti gli articoli trovati (per «Elimina elencati…»); se ne mostrano i primi 200
   const found = useMemo(() => library.filter(p => !ql ||
     `${p.partNr} ${p.typeNr ?? ''} ${p.descr1 ?? ''} ${p.manufacturer ?? ''}`.toLowerCase().includes(ql)), [library, ql]);
@@ -199,6 +208,21 @@ export function SymbolLibrary() {
     for (const pg of projectPages) for (const e of pg.elements) if (e.kind === 'symbol') m.set(e.symbolId, (m.get(e.symbolId) ?? 0) + 1);
     return m;
   }, [projectPages]);
+  // Simboli inseribili (di base con le copie personali al loro posto, e della libreria personale)
+  const usable = useMemo(() => [
+    ...BUILTIN_SYMBOLS.filter(b => !b.hidden).map(b => overrides.get(b.id) ?? b),
+    ...symbolLibrary.filter(x => !isDeletedSymbol(x) && !(x.replaces && BUILTIN_SYMBOLS.some(b => b.id === x.replaces))),
+  ], [symbolLibrary, overrides]);
+  // «Per produttore»: produttore e serie del simbolo, altrimenti i produttori degli articoli collegati
+  const byMaker = useMemo<TreeNode[]>(() => symbolTree(usable.filter(x => hit(x, symText(x))).flatMap(x =>
+    symbolMakers(x, linked).map(m => ({ ...x, category: x.maker && x.series ? `${m} / ${x.series}` : m })))),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [usable, linked, ql, fn, mk]);
+  const makerOptions = useMemo(() => [...new Set(usable.flatMap(x => symbolMakers(x, linked)))].sort((a, b) => a.localeCompare(b)), [usable, linked]);
+  // Elenco in ordine (usati di recente, più usati, modificati, mai usati) al posto delle cartelle
+  const ordered = useMemo(() => (order === 'tree' ? [] : orderSymbols(usable.filter(x => hit(x, symText(x))), order, { recent: recentSymbols(), used })),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [usable, order, used, ql, fn, mk, linked]);
   const roots = useMemo<TreeRoot[]>(() => {
     const baseItem = (b: SymbolDef) => {
       const x = overrides.get(b.id) ?? b;
@@ -206,7 +230,7 @@ export function SymbolLibrary() {
       return { s: x, label, title: `${label}${x.letter ? ` (-${x.letter})` : ''}${x !== b ? ` · ${tx('modificato')}` : ''}` };
     };
     const projSyms = customSymbols.filter(x => !x.hidden && !x.id.startsWith('dist:'))
-      .filter(x => hit(x, `${x.name} ${x.letter} ${x.category} ${funcText(x)}`));
+      .filter(x => hit(x, symText(x)));
     const folder = symbolDir ? symbolDir.split(/[\\/]/).filter(Boolean).pop() : undefined;
     return [
       { label: tx('Preferiti'), icon: 'star', node: { name: '', path: '#tree/fav', items: favorites, children: [] } },
@@ -217,6 +241,7 @@ export function SymbolLibrary() {
         item: (x: SymbolDef) => ({ s: x, label: x.name, title: `${x.name}${x.letter ? ` (-${x.letter})` : ''}${x.source ? ` · ${x.source}` : ''}` }),
         actions: [
           ...(symbolDir ? [{ label: tx('Apri la cartella dei simboli'), run: () => void window.elettro?.symlibOpen?.() }, { label: tx('Usa un\'altra cartella…'), run: () => void chooseSymbolFolder() }] : []),
+          { label: tx('Controlla la libreria…'), run: () => st().setDialog('libraryCheck') },
           { label: tx('Unifica i simboli doppi…'), run: openUnifySymbols },
           { label: tx('Assegna le funzioni ai simboli…'), run: () => void assignFunctionsAsk() },
         ],
@@ -229,6 +254,11 @@ export function SymbolLibrary() {
           { label: tx('Elimina il ramo…'), run: () => void deleteSymbolsAsk(symbolsOf(n)) },
         ],
       },
+      ...(byMaker.length ? [{
+        label: tx('Per produttore'), icon: 'part',
+        node: { name: '', path: '#tree/maker', items: [], children: byMaker },
+        item: (x: SymbolDef) => ({ s: x, label: x.name === tx(x.name) ? x.name : tx(x.name), title: `${x.name}${x.letter ? ` (-${x.letter})` : ''}${x.description ? ` · ${x.description}` : ''}` }),
+      }] : []),
       {
         label: tx('Progetto «{0}»', projectName), icon: 'page',
         node: { name: '', path: '#tree/proj', items: [], children: symbolTree(projSyms) },
@@ -259,7 +289,7 @@ export function SymbolLibrary() {
       }] : []),
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [favorites, base, imported, deleted, customSymbols, used, symbolDir, projectName, ql, fn, overrides, findInLibrary]);
+  }, [favorites, base, imported, deleted, customSymbols, used, symbolDir, projectName, ql, fn, mk, linked, overrides, findInLibrary, byMaker]);
 
   // Simbolo da mostrare (tasto destro su un componente dello schema ▸ Mostra nella libreria)
   const revealReq = useStore(s => s.revealSymbol);
@@ -333,6 +363,23 @@ export function SymbolLibrary() {
           {fnOptions.map(({ g, list }) => <optgroup key={g} label={tx(g)}>{list.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</optgroup>)}
         </select>
       )}
+      {tab === 'symbols' && (
+        <div className="lib-filters">
+          {makerOptions.length > 0 && (
+            <select value={mk} onChange={e => setMk(e.target.value)} title={tx('Mostra solo i simboli di un produttore (scritto sul simbolo o negli articoli collegati)')}>
+              <option value="">{tx('Produttore: tutti')}</option>
+              {makerOptions.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+          )}
+          <select value={order} onChange={e => setOrder(e.target.value as SymbolOrder)} title={tx('Come mostrare i simboli')}>
+            <option value="tree">{tx('Per cartelle')}</option>
+            <option value="recent">{tx('Usati di recente')}</option>
+            <option value="used">{tx('Più usati nel progetto')}</option>
+            <option value="modified">{tx('Modificati di recente')}</option>
+            <option value="unused">{tx('Mai usati nel progetto')}</option>
+          </select>
+        </div>
+      )}
       {tab === 'symbols' ? (
         <div className="lib-scroll">
           <div className="lib-import">
@@ -353,7 +400,17 @@ export function SymbolLibrary() {
             {filtering && <button className="mini" onClick={() => setBranches(true)} title={tx('Apri tutti i rami trovati')}>{tx('Espandi')}</button>}
             <button className="mini" onClick={() => setBranches(false)} title={treeView ? tx('Chiudi tutte le cartelle') : tx('Chiudi tutti i gruppi')}>{tx('Comprimi')}</button>
           </div>
-          {treeView && <SymbolTreeView roots={roots} q={dq} filtered={!!fn} isOpen={isOpenTree} toggle={toggleTree} reveal={reveal} />}
+          {order !== 'tree' && (
+            <SymbolTreeView q={dq} filtered isOpen={() => true} toggle={() => {}} roots={[{
+              label: `${({ recent: tx('Usati di recente'), used: tx('Più usati nel progetto'), modified: tx('Modificati di recente'), unused: tx('Mai usati nel progetto') })[order]} (${ordered.length})`, icon: 'list',
+              node: { name: '', path: '#tree/order', items: ordered, children: [] },
+              item: (x: SymbolDef) => {
+                const n = usedCount(x, used);
+                return { s: x, label: x.name === tx(x.name) ? x.name : tx(x.name), title: `${x.name}${x.category ? ` · ${x.category}` : ''}`, note: order === 'used' ? `×${n}` : order === 'modified' && x.modified ? x.modified.slice(0, 10) : undefined };
+              },
+            }]} />
+          )}
+          {order === 'tree' && treeView && <SymbolTreeView roots={roots} q={dq} filtered={!!fn || !!mk} isOpen={isOpenTree} toggle={toggleTree} reveal={reveal} />}
           {!treeView && symbolDir && (
             <div className="lib-folder small">
               <span className="muted" title={symbolDir}>{tx('Cartella dei simboli:')} {symbolDir.split(/[\\/]/).slice(-2).join('/')}</span>
@@ -361,7 +418,7 @@ export function SymbolLibrary() {
               <button className="mini" title={tx('Usa un\'altra cartella (es. condivisa in rete tra più installazioni)')} onClick={() => void chooseSymbolFolder()}>{tx('Cambia…')}</button>
             </div>
           )}
-          {!treeView && <>
+          {order === 'tree' && !treeView && <>
           <section className="lib-favorites">
             <h4>★ {tx('Preferiti')}</h4>
             {favorites.length

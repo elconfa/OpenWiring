@@ -62,6 +62,25 @@ Bibliothek erhält man dann die geänderte Version. *Zurück zum Grundsymbol* (i
 in der Bibliothek wieder her. Die geänderte Blackbox eines EPLAN-Artikels bleibt das Symbol
 dieses Artikels. Wird es in einem Projekt verwendet, wird das Symbol in die `.ecad`-Datei kopiert.
 
+## Symbole in einer großen Bibliothek finden
+
+- **Suche**: neben Name, Ordner und Funktion durchsucht sie Beschreibung, IEC-60617-Nummer,
+  *Schlüsselwörter*, Hersteller und Serie sowie die **verknüpften Artikel**. Mit `3RT2015` oder
+  `Siemens` findet man das Symbol, das diese Artikel verwenden.
+- **Filter**: *Funktion* und *Hersteller* (am Symbol angegeben oder, falls nicht, der der verknüpften
+  Artikel) wirken zusammen mit der Suche. Die Wurzel **Nach Hersteller** im Baum gruppiert die Symbole
+  nach Hersteller und Serie.
+- **Reihenfolge**: *Nach Ordnern* (Standard), *Zuletzt verwendet*, *Im Projekt am häufigsten
+  verwendet*, *Kürzlich geändert*, *Im Projekt nie verwendet*.
+- **Im Symboleditor**: *Schlüsselwörter* (durch Kommas getrennt), *Hersteller* und *Serie*, nur für
+  herstellerspezifische Symbole (z. B. die Front einer SPS-Karte). Herstellercodes gehören zu den
+  Artikeln: der Bereich **Verknüpfte Artikel** listet die Artikel, die das Symbol verwenden, und *Neuer
+  verknüpfter Artikel…* erstellt einen mit Code, Hersteller und Beschreibung.
+- **Bibliothek prüfen…** (Menü der *Persönlichen Bibliothek* oder Community-Fenster): listet Symbole
+  ohne Funktion, Anschlusspunkte oder Beschreibung sowie Duplikate. *Vorgeschlagene Funktionen
+  zuweisen* ergänzt sie auf einmal, *Duplikate vereinheitlichen…* führt sie zusammen, *Bearbeiten*
+  öffnet den Editor.
+
 ## Community-Symbole
 
 Die Bibliothek [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) sammelt die von den

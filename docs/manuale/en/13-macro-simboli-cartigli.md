@@ -61,6 +61,24 @@ library gives the modified version. *Back to the basic symbol* (in the editor) p
 the library. The modified black box of an EPLAN part remains the symbol of that part.
 When used in a project, the symbol is copied into the `.ecad` file.
 
+## Finding symbols in a large library
+
+- **Search**: besides name, folder and function it searches the description, the IEC 60617 number, the
+  *Keywords*, manufacturer and series, and the **linked parts**. Typing `3RT2015` or `Siemens` finds
+  the symbol used by those parts.
+- **Filters**: *Function* and *Manufacturer* (written on the symbol or, if missing, that of the linked
+  parts) work together with the search. The **By manufacturer** root of the tree groups the symbols by
+  manufacturer and series.
+- **Order**: *By folder* (default), *Recently used*, *Most used in the project*, *Recently modified*,
+  *Never used in the project*.
+- **In the symbol editor**: *Keywords* (separated by commas), *Manufacturer* and *Series*, to be used
+  only for manufacturer-specific symbols (for example the front of a PLC card). Manufacturer codes
+  belong on parts: the **Linked parts** box lists those that use the symbol and *New linked part…*
+  creates one with code, manufacturer and description.
+- **Check the library…** (menu of the *Personal library* or community window): lists the symbols
+  without function, connection points or description, and duplicates. *Assign the suggested functions*
+  completes them in one go, *Unify duplicates…* merges them, *Edit* opens the editor.
+
 ## Community symbols
 
 The [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) library collects the symbols

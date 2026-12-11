@@ -16,7 +16,7 @@ export const deletedCategory = (category: string) => (category.trim() ? `${DELET
 export const originalCategory = (category: string) => category.trim().replace(DELETED_RE, '');
 
 /** Dati che non cambiano l'aspetto né i collegamenti del simbolo */
-const IGNORED = new Set(['id', 'name', 'category', 'source', 'replaces', 'textDef', 'hidden', 'aliases', 'description']);
+const IGNORED = new Set(['id', 'name', 'category', 'source', 'replaces', 'textDef', 'hidden', 'aliases', 'description', 'keywords', 'maker', 'series', 'modified', 'community']);
 
 const canon = (v: unknown): unknown => {
   if (Array.isArray(v)) return v.map(canon);

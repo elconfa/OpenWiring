@@ -62,6 +62,24 @@ nuevo de la biblioteca se obtiene la versión modificada. *Volver al símbolo b�
 el original a la biblioteca. La caja negra modificada de un artículo EPLAN sigue siendo el
 símbolo de ese artículo. Al usarlo en un proyecto, el símbolo se copia en el archivo `.ecad`.
 
+## Encontrar símbolos en una biblioteca grande
+
+- **Búsqueda**: además del nombre, la carpeta y la función busca en la descripción, el número IEC 60617,
+  las *Palabras clave*, el fabricante y la serie, y en los **artículos vinculados**. Escribiendo
+  `3RT2015` o `Siemens` se encuentra el símbolo que usan esos artículos.
+- **Filtros**: *Función* y *Fabricante* (indicado en el símbolo o, si falta, el de los artículos
+  vinculados) funcionan junto con la búsqueda. La raíz **Por fabricante** del árbol agrupa los símbolos
+  por fabricante y serie.
+- **Orden**: *Por carpetas* (predeterminado), *Usados recientemente*, *Más usados en el proyecto*,
+  *Modificados recientemente*, *Nunca usados en el proyecto*.
+- **En el editor de símbolos**: *Palabras clave* (separadas por comas), *Fabricante* y *Serie*, solo para
+  símbolos de un fabricante (por ejemplo el frontal de una tarjeta PLC). Los códigos de los fabricantes
+  van en los artículos: el recuadro **Artículos vinculados** muestra los que usan el símbolo y *Nuevo
+  artículo vinculado…* crea uno con código, fabricante y descripción.
+- **Revisar la biblioteca…** (menú de la *Biblioteca personal* o ventana de la comunidad): muestra los
+  símbolos sin función, sin puntos de conexión, sin descripción o duplicados. *Asignar las funciones
+  propuestas* los completa de una vez, *Unificar duplicados…* los reúne, *Editar* abre el editor.
+
 ## Símbolos de la comunidad
 
 La biblioteca [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) reúne los símbolos

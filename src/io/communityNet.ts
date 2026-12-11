@@ -10,7 +10,7 @@ import { tx } from '../i18n/ui';
  * Client ID dell'applicazione OAuth «OpenWiring» registrata su GitHub con il device flow attivo (non è
  * un segreto). Vuoto = invio con l'account non disponibile, resta quello dal browser.
  */
-export const GITHUB_CLIENT_ID = '';
+export const GITHUB_CLIENT_ID = 'Ov23li1MqbmEGBfEXAA3';
 const TOKEN_KEY = 'communityGithubToken';
 let memoryToken: string | undefined;
 

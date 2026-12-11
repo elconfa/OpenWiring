@@ -55,10 +55,13 @@ function GetTab({ index, library }: { index: CommunityEntry[]; library: SymbolDe
   const [rows, setRows] = useState<{ entry: CommunityEntry; state: RemoteState }[] | null>(null);
   const [all, setAll] = useState(false);
   const [q, setQ] = useState('');
+  const [mk, setMk] = useState('');
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState('');
   useEffect(() => { void remoteStates(index, library).then(setRows); }, [index, library]);
-  const shown = useMemo(() => (rows ?? []).filter(r => (all || r.state !== 'installed') && `${r.entry.name} ${r.entry.category} ${r.entry.author} ${r.entry.description}`.toLowerCase().includes(q.toLowerCase())), [rows, all, q]);
+  const shown = useMemo(() => (rows ?? []).filter(r => (all || r.state !== 'installed') && (!mk || r.entry.maker === mk)
+    && `${r.entry.name} ${r.entry.category} ${r.entry.author} ${r.entry.description} ${r.entry.func} ${(r.entry.keywords ?? []).join(' ')} ${r.entry.maker ?? ''} ${r.entry.series ?? ''}`.toLowerCase().includes(q.toLowerCase())), [rows, all, q, mk]);
+  const makers = useMemo(() => [...new Set(index.map(e => e.maker).filter((x): x is string => !!x))].sort(), [index]);
   if (!rows) return <p className="muted">{tx('Confronto con la tua libreria…')}</p>;
   const toggle = (id: string) => setSel(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const install = async () => {
@@ -81,6 +84,12 @@ function GetTab({ index, library }: { index: CommunityEntry[]; library: SymbolDe
     <>
       <div className="community-bar">
         <input type="search" placeholder={tx('Cerca')} value={q} onChange={e => setQ(e.target.value)} />
+        {makers.length > 0 && (
+          <select value={mk} onChange={e => setMk(e.target.value)}>
+            <option value="">{tx('Produttore: tutti')}</option>
+            {makers.map(m => <option key={m} value={m}>{m}</option>)}
+          </select>
+        )}
         <label className="small"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {tx('Mostra anche quelli già installati')}</label>
         <span className="muted small">{tx('{0} simboli nella comunità, {1} nuovi o aggiornati per te', rows.length, fresh)}</span>
       </div>
@@ -89,7 +98,7 @@ function GetTab({ index, library }: { index: CommunityEntry[]; library: SymbolDe
           <label key={e.id} className={`community-item${sel.has(e.id) ? ' on' : ''}`} title={e.description || e.name}>
             <input type="checkbox" checked={sel.has(e.id)} disabled={state === 'installed'} onChange={() => toggle(e.id)} />
             <img src={COMMUNITY_SITE + e.preview} alt="" width={56} height={56} loading="lazy" />
-            <span><b>{e.name}</b><span className="muted small">{e.category} · {e.author}</span><span className={`badge ${state}`}>{tx(STATE_LABEL[state])}</span></span>
+            <span><b>{e.name}</b><span className="muted small">{e.category} · {e.author}</span>{e.maker && <span className="muted small">{[e.maker, e.series].filter(Boolean).join(' · ')}</span>}<span className={`badge ${state}`}>{tx(STATE_LABEL[state])}</span></span>
           </label>
         ))}
         {!shown.length && <p className="muted">{rows.length ? tx('Hai già tutti i simboli della comunità.') : tx('La libreria della comunità è ancora vuota: condividi i tuoi simboli!')}</p>}
@@ -164,7 +173,7 @@ function ShareTab({ index, library, pick }: { index: CommunityEntry[]; library: 
   };
   return (
     <>
-      <p className="muted small">{tx('Simboli creati o modificati da te che non sono ancora nella comunità. Quelli importati (EPLAN, produttori, QElectroTech, PDF, DXF) non si possono condividere.')}{shared ? ` ${tx('{0} dei tuoi simboli sono già nella comunità.', shared)}` : ''}</p>
+      <p className="muted small">{tx('Simboli creati o modificati da te che non sono ancora nella comunità. Quelli importati (EPLAN, produttori, QElectroTech, PDF, DXF) non si possono condividere.')}{shared ? ` ${tx('{0} dei tuoi simboli sono già nella comunità.', shared)}` : ''} <button className="mini" onClick={() => st().setDialog('libraryCheck')} title={tx('Simboli senza funzione, senza punti di connessione, senza descrizione o doppi')}>{tx('Controlla la libreria…')}</button></p>
       <div className="community-list">
         {list.map(({ sym, state, block }) => (
           <label key={sym.id} className={`community-item${block ? ' blocked' : ''}${sel.has(sym.id) ? ' on' : ''}`} title={block ?? sym.name}>

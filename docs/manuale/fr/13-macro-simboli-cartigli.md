@@ -65,6 +65,25 @@ dans la bibliothèque, on obtient la version modifiée. *Revenir au symbole de b
 l'original dans la bibliothèque. La boîte noire modifiée d'un article EPLAN reste le symbole de cet
 article. Utilisé dans un projet, le symbole est copié dans le fichier `.ecad`.
 
+## Retrouver les symboles dans une grande bibliothèque
+
+- **Recherche** : en plus du nom, du dossier et de la fonction, elle cherche dans la description, le
+  numéro IEC 60617, les *Mots-clés*, le fabricant et la série, et dans les **articles liés**. En tapant
+  `3RT2015` ou `Siemens` on trouve le symbole utilisé par ces articles.
+- **Filtres** : *Fonction* et *Fabricant* (indiqué sur le symbole ou, à défaut, celui des articles liés)
+  fonctionnent avec la recherche. La racine **Par fabricant** de l'arbre regroupe les symboles par
+  fabricant et série.
+- **Ordre** : *Par dossiers* (par défaut), *Utilisés récemment*, *Les plus utilisés dans le projet*,
+  *Modifiés récemment*, *Jamais utilisés dans le projet*.
+- **Dans l'éditeur de symbole** : *Mots-clés* (séparés par des virgules), *Fabricant* et *Série*, à
+  n'utiliser que pour les symboles d'un fabricant (par exemple la face avant d'une carte PLC). Les codes
+  des fabricants vont sur les articles : le cadre **Articles liés** liste ceux qui utilisent le symbole
+  et *Nouvel article lié…* en crée un avec code, fabricant et description.
+- **Contrôler la bibliothèque…** (menu de la *Bibliothèque personnelle* ou fenêtre de la communauté) :
+  liste les symboles sans fonction, sans points de connexion, sans description ou en double. *Attribuer
+  les fonctions proposées* les complète en une fois, *Unifier les doublons…* les regroupe, *Édition*
+  ouvre l'éditeur.
+
 ## Symboles de la communauté
 
 La bibliothèque [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) rassemble les
