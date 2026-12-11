@@ -17,9 +17,14 @@ import type { Part, SymbolDef, TitleBlockTemplate } from '../model/types';
 import { tx, tn } from '../i18n/ui';
 
 const openUrl = (u: string) => { window.open(u, '_blank', 'noopener'); };
+/** Simboli personali con il loro id nella comunità (già condivisi o collegati), per confrontare gli articoli */
+const symbolMapOf = (ls: Awaited<ReturnType<typeof localStates>>) => new Map(ls.flatMap(r => {
+  const id = r.state === 'shared' && r.entry ? r.entry.id : r.sym.community?.id;
+  return id ? [[r.sym.id, id] as [string, string]] : [];
+}));
 const STATE_LABEL: Record<string, string> = {
   new: tn('nuovo'), update: tn('aggiornato'), installed: tn('installato'), conflict: tn('aggiornato (hai una copia modificata)'),
-  present: tn('già nella tua libreria (stesso codice)'), modified: tn('modificato'), shared: tn('già nella comunità'),
+  present: tn('già nella tua libreria (stesso codice)'), modified: tn('modificato'), shared: tn('già nella comunità'), pending: tn('inviato, in attesa di approvazione'),
 };
 const KIND_LABEL: Record<ItemKind, string> = { symbols: tn('Simboli'), titleblocks: tn('Cartigli'), parts: tn('Articoli') };
 const KINDS: ItemKind[] = ['symbols', 'titleblocks', 'parts'];
@@ -95,7 +100,7 @@ function GetTab({ index, kind }: { index: LibraryIndex; kind: ItemKind }) {
     else if (kind === 'titleblocks') void remoteTitleBlocks(index.titleblocks, tbLibrary).then(l => setRows(l.map(({ entry: e, state }) => ({
       key: e.id, state, title: e.name, sub: e.author, img: COMMUNITY_SITE + e.preview, search: `${e.name} ${e.author}`,
     }))));
-    else void remoteParts(index.parts, parts).then(l => setRows(l.map(({ entry: e, state }) => ({
+    else void localStates(symbolLibrary, index.symbols).then(ls => remoteParts(index.parts, parts, symbolMapOf(ls))).then(l => setRows(l.map(({ entry: e, state }) => ({
       key: e.id, state, title: e.partNr, sub: [e.manufacturer, e.descr1].filter(Boolean).join(' · '), extra: e.author,
       img: e.preview ? COMMUNITY_SITE + e.preview : undefined, maker: e.manufacturer || undefined, search: `${e.partNr} ${e.manufacturer} ${e.typeNr} ${e.descr1} ${e.productGroup} ${e.author}`,
     }))));
@@ -179,7 +184,15 @@ function ShareTab({ index, kind, pick }: { index: LibraryIndex; kind: ItemKind; 
   const cancel = useRef(false);
   useEffect(() => {
     void (async () => {
-      const [s, t, p] = await Promise.all([localStates(symbolLibrary, index.symbols), localTitleBlocks(tbLibrary, index.titleblocks), localParts(parts, index.parts)]);
+      const s = await localStates(symbolLibrary, index.symbols);
+      const [t, p] = await Promise.all([localTitleBlocks(tbLibrary, index.titleblocks), localParts(parts, index.parts, symbolMapOf(s))]);
+      // Elementi propri già nella comunità ma non ancora collegati: si collegano, così una modifica futura è un aggiornamento
+      const links = {
+        symbols: s.flatMap(r => (r.link ? [[r.sym.id, r.link] as [string, typeof r.link]] : [])),
+        titleblocks: t.flatMap(r => (r.link ? [[r.item.id, r.link] as [string, typeof r.link]] : [])),
+        parts: p.flatMap(r => (r.link ? [[r.item.partNr, r.link] as [string, typeof r.link]] : [])),
+      };
+      if (links.symbols.length || links.titleblocks.length || links.parts.length) { useStore.getState().linkCommunity(links); return; }
       setRows({
         symbols: s.map(r => ({ key: r.sym.id, state: r.state, title: r.sym.name, sub: r.sym.category, node: <SymbolPreview sym={r.sym} size={56} />, search: '', blocked: r.block })),
         titleblocks: t.map(r => ({
@@ -222,6 +235,7 @@ function ShareTab({ index, kind, pick }: { index: LibraryIndex; kind: ItemKind; 
     void kvSet('communityMode', mode);
     try {
       const items = await shareItems(selection(), author, { symbolLibrary, index });
+      const link = () => st().linkCommunity(items.links);
       const extra = [...(items.added.length ? [tx('Aggiunti i simboli collegati agli articoli: {0}', items.added.map(s => s.name).join(', '))] : []), ...items.notes];
       const names = [...items.symbols, ...items.titleblocks, ...items.parts].map(x => String(x.name ?? x.partNr));
       if (mode === 'browser') {
@@ -234,9 +248,11 @@ function ShareTab({ index, kind, pick }: { index: LibraryIndex; kind: ItemKind; 
         const p = { list: sharePayloadParts(items), names, i: 0 };
         setChunks(p);
         await copyAndOpen(p);
+        link();
         if (extra.length) setStatus(s => `${s} ${extra.join(' · ')}`);
       } else {
         const url = await sendPullRequest(gh => repoFiles(items, gh, index), author, setStatus);
+        link();
         setStatus([tx('Pull request creata: {0}. Gli elementi entrano nella libreria dopo il controllo.', url), ...extra].join(' · '));
         openUrl(url);
       }

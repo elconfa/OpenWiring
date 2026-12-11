@@ -73,20 +73,29 @@ export function shareBlock(s: SymbolDef): string | undefined {
   return undefined;
 }
 
-export type LocalState = 'new' | 'modified' | 'shared';
+/** pending: inviato (collegato) ma non ancora nella libreria: in attesa di approvazione, o il modulo non è stato spedito */
+export type LocalState = 'new' | 'modified' | 'shared' | 'pending';
 
 /** Simboli della libreria personale con il loro stato rispetto alla comunità */
-export async function localStates(library: SymbolDef[], index: CommunityEntry[]): Promise<{ sym: SymbolDef; state: LocalState; h: string; entry?: CommunityEntry; block?: string }[]> {
+/**
+ * Simboli della libreria personale con il loro stato rispetto alla comunità. Un simbolo collegato (inviato
+ * o installato: community) e poi modificato qui è «modified» e si invia come aggiornamento dello stesso id;
+ * link: collegamento da salvare per un simbolo proprio trovato nella comunità ma non ancora collegato.
+ */
+export async function localStates(library: SymbolDef[], index: CommunityEntry[]): Promise<{ sym: SymbolDef; state: LocalState; h: string; entry?: CommunityEntry; block?: string; link?: NonNullable<SymbolDef['community']> }[]> {
   const byHash = new Map(index.map(e => [e.h, e]));
   const byId = new Map(index.map(e => [e.id, e]));
   const out = [];
   for (const sym of library) {
     if (sym.category.startsWith('Eliminare') || sym.category.startsWith('Deleted')) continue;
-    const h = await canonicalHash(sym);
-    const same = byHash.get(h) ?? byHash.get(await shareHash(sym));
-    const entry = (sym.community && byId.get(sym.community.id)) ?? same;
-    const state: LocalState = same ? 'shared' : sym.community && h === sym.community.h ? 'shared' : sym.community ? 'modified' : 'new';
-    out.push({ sym, state, h, entry, block: state === 'shared' ? undefined : shareBlock(sym) });
+    const h = await canonicalHash(sym), cur = await shareHash(sym);
+    const same = byHash.get(h) ?? byHash.get(cur);
+    const c = sym.community;
+    const entry = (c && byId.get(c.id)) ?? same;
+    const unchanged = !!c && [h, cur].includes(c.lh ?? c.h);
+    const state: LocalState = same ? 'shared' : unchanged ? (byId.has(c!.id) ? 'shared' : 'pending') : c ? 'modified' : 'new';
+    const link = same && !c ? { id: same.id, h: same.h, author: same.author, lh: cur } : undefined;
+    out.push({ sym, state, h, entry, block: state === 'shared' ? undefined : shareBlock(sym), ...(link ? { link } : {}) });
   }
   return out;
 }
@@ -105,8 +114,9 @@ export async function remoteStates(index: CommunityEntry[], library: SymbolDef[]
     const local = byId.get(entry.id);
     if (!local) { out.push({ entry, state: (hashes.has(entry.h) ? 'installed' : 'new') as RemoteState }); continue; }
     if (local.community!.h === entry.h) { out.push({ entry, state: 'installed' as RemoteState, local }); continue; }
-    const localH = await canonicalHash(local);
-    out.push({ entry, state: (localH === entry.h ? 'installed' : localH === local.community!.h ? 'update' : 'conflict') as RemoteState, local });
+    const localH = await canonicalHash(local), cur = await shareHash(local);
+    const base = local.community!.lh ?? local.community!.h;
+    out.push({ entry, state: (localH === entry.h || cur === entry.h ? 'installed' : localH === base || cur === base ? 'update' : 'conflict') as RemoteState, local });
   }
   return out;
 }

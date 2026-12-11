@@ -114,6 +114,11 @@ and choose how to send:
 Every submission is checked automatically (format, licence, duplicates) and joins the library only after
 the maintainer's approval.
 
+**Later changes.** A submitted item stays linked to its copy in the library: until it is approved it shows
+as *sent, waiting for approval*; if you then modify it, it shows as *modified* and is sent as an **update**
+of the same item, not as a new one. The same holds for items installed from the community and modified by
+you; if the author is someone else, your version is added as a new item.
+
 **What can be shared.**
 - **Symbols** you drew. Those imported from EPLAN or manufacturer catalogues (EDZ, EPLAN Data Portal,
   DXF), from QElectroTech or from PDF schematics cannot be sent: the app shows them in grey with the

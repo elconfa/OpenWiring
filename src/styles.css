@@ -1080,3 +1080,4 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 .modal.community .tabs-row > button.kind.on { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
 .community-list.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .community-item.wide { grid-template-columns: auto 120px minmax(0, 1fr); }
+.community-item .badge.pending { background: #ddf4ff; color: #0969da; }

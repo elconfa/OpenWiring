@@ -116,6 +116,12 @@ elección se mantiene al cambiar de tipo y se envía todo junto. Escribe el nomb
 Cada envío se revisa automáticamente (formato, licencia, duplicados) y entra en la biblioteca solo tras la
 aprobación del responsable.
 
+**Cambios posteriores.** Un elemento enviado queda vinculado a su copia en la biblioteca: hasta que se
+aprueba aparece como *enviado, pendiente de aprobación*; si luego lo modificas aparece como *modificado* y
+se envía como **actualización** del mismo elemento, no como uno nuevo. Lo mismo vale para los elementos
+instalados desde la comunidad y modificados por ti; si el autor es otro, tu versión entra como elemento
+nuevo.
+
 **Qué se puede compartir.**
 - **Símbolos** dibujados por ti. Los importados de EPLAN o de catálogos de fabricantes (EDZ, EPLAN Data
   Portal, DXF), de QElectroTech o de esquemas PDF no se pueden enviar: la aplicación los muestra en gris

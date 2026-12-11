@@ -118,6 +118,12 @@ ein, kreuze die **Erklärung** an und wähle, wie du sendest:
 Jede Einsendung wird automatisch geprüft (Format, Lizenz, Duplikate) und kommt erst nach der Freigabe
 durch den Verantwortlichen in die Bibliothek.
 
+**Spätere Änderungen.** Ein gesendetes Element bleibt mit seiner Kopie in der Bibliothek verknüpft: bis zur
+Freigabe erscheint es als *gesendet, wartet auf Freigabe*; änderst du es danach, erscheint es als
+*geändert* und wird als **Aktualisierung** desselben Elements gesendet, nicht als neues. Das gilt auch für
+aus der Community installierte und von dir geänderte Elemente; ist der Autor jemand anderes, kommt deine
+Version als neues Element hinzu.
+
 **Was geteilt werden kann.**
 - **Symbole**, die du gezeichnet hast. Aus EPLAN oder Herstellerkatalogen (EDZ, EPLAN Data Portal, DXF),
   aus QElectroTech oder aus PDF-Schaltplänen importierte Symbole können nicht gesendet werden: die App

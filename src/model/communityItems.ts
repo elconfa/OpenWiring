@@ -103,50 +103,70 @@ export async function remoteTitleBlocks(index: TitleBlockEntry[], local: TitleBl
     if (!l) return { entry, state: (hashes.has(entry.h) ? 'installed' : 'new') as ItemState };
     if (l.community!.h === entry.h) return { entry, state: 'installed' as ItemState };
     const h = await hashOf(sharedTitleBlock(l, ''));
-    return { entry, state: (h === entry.h ? 'installed' : h === l.community!.h ? 'update' : 'conflict') as ItemState };
+    return { entry, state: (h === entry.h ? 'installed' : h === (l.community!.lh ?? l.community!.h) ? 'update' : 'conflict') as ItemState };
   }));
 }
 
+/** Simbolo collegato come sarà nella comunità (simbolo personale → id della comunità, se c'è) */
+export type SymbolMap = Map<string, string>;
+const mapSym = (id: string | undefined, m?: SymbolMap) => (id ? m?.get(id) ?? id : undefined);
+
 /** Articoli della comunità rispetto alla libreria: un codice già presente non si sovrascrive («present») */
-export async function remoteParts(index: PartEntry[], local: Part[]): Promise<{ entry: PartEntry; state: ItemState }[]> {
+export async function remoteParts(index: PartEntry[], local: Part[], symbolMap?: SymbolMap): Promise<{ entry: PartEntry; state: ItemState }[]> {
   const byNr = new Map(local.map(p => [p.partNr.trim().toLowerCase(), p]));
   return Promise.all(index.map(async entry => {
     const l = byNr.get(entry.partNr.trim().toLowerCase());
     if (!l) return { entry, state: 'new' as ItemState };
     if (l.community?.id !== entry.id) return { entry, state: 'present' as ItemState };
     if (l.community.h === entry.h) return { entry, state: 'installed' as ItemState };
-    const h = await hashOf(sharedPart(l, '', l.symbolId));
-    return { entry, state: (h === entry.h ? 'installed' : h === l.community.h ? 'update' : 'conflict') as ItemState };
+    const h = await hashOf(sharedPart(l, '', mapSym(l.symbolId, symbolMap)));
+    return { entry, state: (h === entry.h ? 'installed' : h === (l.community.lh ?? l.community.h) ? 'update' : 'conflict') as ItemState };
   }));
 }
 
-export type ShareState = 'new' | 'modified' | 'shared';
+export type ShareState = 'new' | 'modified' | 'shared' | 'pending';
 
+type Link = { id: string; h: string; author?: string; lh?: string };
+
+/** I propri cartigli rispetto alla comunità; link: collegamento da salvare se è già nella comunità ma non collegato */
 export async function localTitleBlocks(local: TitleBlockTemplate[], index: TitleBlockEntry[]) {
-  const byHash = new Set(index.map(e => e.h));
+  const byHash = new Map(index.map(e => [e.h, e]));
   return Promise.all(local.filter(t => !t.builtin).map(async t => {
     const h = await hashOf(sharedTitleBlock(t, ''));
-    const state: ShareState = byHash.has(h) || (t.community && t.community.h === h) ? 'shared' : t.community ? 'modified' : 'new';
-    return { item: t, state, block: state === 'shared' ? undefined : titleBlockBlock(t), warn: fixedTexts(t) };
+    const same = byHash.get(h), c = t.community;
+    const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c ? 'modified' : 'new';
+    const link: Link | undefined = same && !c ? { id: same.id, h: same.h, author: same.author, lh: h } : undefined;
+    return { item: t, state, block: state === 'shared' ? undefined : titleBlockBlock(t), warn: fixedTexts(t), link };
   }));
 }
 
-export async function localParts(local: Part[], index: PartEntry[]) {
-  const byHash = new Set(index.map(e => e.h));
+/**
+ * I propri articoli rispetto alla comunità (symbolMap: simboli personali già nella comunità, per confrontare
+ * l'articolo come sarebbe inviato). Un articolo collegato e poi modificato è «modified» e si invia come
+ * aggiornamento; link: collegamento da salvare se è già nella comunità ma non collegato.
+ */
+export async function localParts(local: Part[], index: PartEntry[], symbolMap?: SymbolMap) {
+  const byHash = new Map(index.map(e => [e.h, e]));
   const byNr = new Map(index.map(e => [`${e.manufacturer.trim().toLowerCase()}|${e.partNr.trim().toLowerCase()}`, e]));
   return Promise.all(local.map(async p => {
-    const h = await hashOf(sharedPart(p, '', p.symbolId));
-    const same = byNr.get(`${(p.manufacturer ?? '').trim().toLowerCase()}|${p.partNr.trim().toLowerCase()}`);
-    const state: ShareState = byHash.has(h) || (p.community && p.community.h === h) ? 'shared' : p.community ? 'modified' : 'new';
-    const block = state === 'shared' ? undefined : partBlock(p) ?? (same && same.id !== p.community?.id ? tx('nella comunità c\'è già un articolo con questo produttore e codice') : undefined);
-    return { item: p, state, block };
+    const h = await hashOf(sharedPart(p, '', mapSym(p.symbolId, symbolMap)));
+    const key = byNr.get(`${(p.manufacturer ?? '').trim().toLowerCase()}|${p.partNr.trim().toLowerCase()}`);
+    const same = byHash.get(h), c = p.community;
+    const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c ? 'modified' : 'new';
+    const block = state === 'shared' ? undefined : partBlock(p) ?? (key && key.id !== c?.id ? tx('nella comunità c\'è già un articolo con questo produttore e codice') : undefined);
+    const link: Link | undefined = same && !c ? { id: same.id, h: same.h, author: same.author, lh: h } : undefined;
+    return { item: p, state, block, link };
   }));
 }
 
 // --- Invio unico ---
 
 export interface ShareSelection { symbols: SymbolDef[]; titleblocks: TitleBlockTemplate[]; parts: Part[] }
-export interface ShareItems { symbols: Record<string, unknown>[]; titleblocks: Record<string, unknown>[]; parts: Record<string, unknown>[]; added: SymbolDef[]; notes: string[] }
+export interface ShareItems {
+  symbols: Record<string, unknown>[]; titleblocks: Record<string, unknown>[]; parts: Record<string, unknown>[]; added: SymbolDef[]; notes: string[];
+  /** Collegamenti da salvare dopo l'invio (id locale o codice articolo → id nella comunità): le modifiche successive diventano aggiornamenti */
+  links: { symbols: [string, Link][]; titleblocks: [string, Link][]; parts: [string, Link][] };
+}
 
 /**
  * Elementi da inviare: simboli, cartigli e articoli scelti; i simboli personali collegati agli articoli
@@ -176,10 +196,19 @@ export async function shareItems(sel: ShareSelection, author: string, ctx: { sym
     }
     partsOut.push(sharedPart(p, author, sid));
   }
+  const linkOf = async (x: Record<string, unknown>): Promise<Link> => {
+    const h = await canonicalHash(x);
+    return { id: typeof x.id === 'string' ? x.id : `comm:${h}`, h, lh: h, author: author.trim() };
+  };
+  const symbolsOut = await Promise.all(symbols.map(async s => ({ ...(await sharedSymbol(s, author)), category: shareCategory(s) })));
+  const tbOut = sel.titleblocks.map(t => sharedTitleBlock(t, author));
   return {
-    symbols: await Promise.all(symbols.map(async s => ({ ...(await sharedSymbol(s, author)), category: shareCategory(s) }))),
-    titleblocks: sel.titleblocks.map(t => sharedTitleBlock(t, author)),
-    parts: partsOut, added, notes,
+    symbols: symbolsOut, titleblocks: tbOut, parts: partsOut, added, notes,
+    links: {
+      symbols: await Promise.all(symbols.map(async (s, i) => [s.id, await linkOf(symbolsOut[i])] as [string, Link])),
+      titleblocks: await Promise.all(sel.titleblocks.map(async (t, i) => [t.id, await linkOf(tbOut[i])] as [string, Link])),
+      parts: await Promise.all(sel.parts.map(async (p, i) => [p.partNr, await linkOf(partsOut[i])] as [string, Link])),
+    },
   };
 }
 

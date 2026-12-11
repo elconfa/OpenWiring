@@ -214,7 +214,8 @@ export interface SymbolDef {
    * Simbolo della libreria della comunità (repository OpenWiring-symbols, vedi community.ts): id nella
    * libreria, impronta del contenuto quando è stato installato o collegato, autore e licenza
    */
-  community?: { id: string; h: string; author?: string; license?: string; github?: string };
+  /** lh: impronta locale quando è stato collegato (per riconoscere le modifiche fatte qui dopo l'invio) */
+  community?: { id: string; h: string; author?: string; license?: string; github?: string; lh?: string };
   /** Parole chiave libere per cercare il simbolo (es. "M12", "24 V", "safety") */
   keywords?: string[];
   /** Produttore e serie, solo per i simboli di un produttore (es. il frontale di una scheda PLC) */
@@ -986,7 +987,7 @@ export interface Part {
   attrs: Record<string, string>;
   source?: string;
   /** Articolo della libreria della comunità (vedi communityItems.ts) */
-  community?: { id: string; h: string; author?: string };
+  community?: { id: string; h: string; author?: string; lh?: string };
   /**
    * Articolo della libreria nel database (app desktop) tenuto leggero in memoria: attributi e foto
    * restano nel database (picture è l'indirizzo ecad-foto://); attrs contiene solo le modifiche
@@ -1684,7 +1685,7 @@ export interface TitleBlockTemplate {
   /** Modello incluso nel programma (non modificabile: si salva una copia) */
   builtin?: boolean;
   /** Cartiglio della libreria della comunità (vedi communityItems.ts) */
-  community?: { id: string; h: string; author?: string };
+  community?: { id: string; h: string; author?: string; lh?: string };
 }
 
 /** Formati del foglio (mm, orizzontale) */

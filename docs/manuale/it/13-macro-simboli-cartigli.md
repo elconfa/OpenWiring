@@ -116,6 +116,12 @@ resta passando da un tipo all'altro e si invia tutto insieme. Scrivi il nome del
 Ogni invio è controllato in automatico (formato, licenza, doppioni) e entra nella libreria solo dopo
 l'approvazione del responsabile.
 
+**Modifiche successive.** Un elemento inviato resta collegato alla sua copia nella libreria: finché non è
+approvato compare come *inviato, in attesa di approvazione*; se poi lo modifichi ricompare come
+*modificato* e si invia come **aggiornamento** dello stesso elemento, non come uno nuovo. Lo stesso vale
+per gli elementi installati dalla comunità e modificati da te; se l'autore è un altro, la tua versione
+entra come elemento nuovo.
+
 **Cosa si può condividere.**
 - **Simboli** disegnati da te. Quelli importati da EPLAN o dai cataloghi dei produttori (EDZ, EPLAN Data
   Portal, DXF), da QElectroTech o da schemi PDF non si possono inviare: l'app li mostra in grigio con il

@@ -66,6 +66,9 @@ import { replaceHits, type SearchHit, type SearchOpts } from './search';
 import { arrangePages, isGenerated, moveGroup, nextProjectPageNo, pageGroup, registerPageNumbers, renumberPages as renumberPagesModel } from './pageOrder';
 import { copyElements, pasteElements, pasteOffset, duplicatePage as duplicatePageModel, makeMacro, type ClipData, type Macro } from './clipboard';
 
+/** Collegamento di un elemento proprio alla libreria della comunità */
+export type CommunityLink = { id: string; h: string; author?: string; lh?: string };
+
 export type Tool =
   | { kind: 'select' }
   /** bus: protocollo per i collegamenti di rete (es. "Profinet") */
@@ -210,6 +213,8 @@ export interface State {
   /** Finestra «Simboli della comunità»: scheda e simbolo da condividere già scelto */
   community: { tab: 'get' | 'share'; pick?: string; kind?: 'symbols' | 'titleblocks' | 'parts' };
   openCommunity(tab: 'get' | 'share', pick?: string, kind?: 'symbols' | 'titleblocks' | 'parts'): void;
+  /** Collega simboli, cartigli e articoli propri al loro id nella libreria della comunità (le modifiche successive sono aggiornamenti) */
+  linkCommunity(l: { symbols?: [string, CommunityLink][]; titleblocks?: [string, CommunityLink][]; parts?: [string, CommunityLink][] }): void;
   setDialog(d: Dialog): void;
   /** Lingua dell'interfaccia (menu, finestre, messaggi) */
   uiLang: UiLang;
@@ -780,6 +785,14 @@ export const useStore = create<State>((set, get) => {
     setDialog(d) { set({ dialog: d }); },
     community: { tab: 'get' },
     openCommunity(tab, pick, kind) { set({ community: { tab, pick, kind }, dialog: 'community' }); },
+    linkCommunity(l) {
+      const sm = new Map(l.symbols ?? []), tm = new Map(l.titleblocks ?? []);
+      const syms = get().symbolLibrary.filter(s => sm.has(s.id)).map(s => ({ ...s, community: { ...s.community, ...sm.get(s.id)! } }));
+      if (syms.length) get().addSymbolsToLibrary(syms, '');
+      const tbs = get().tbLibrary.filter(t => tm.has(t.id)).map(t => ({ ...t, community: { ...t.community, ...tm.get(t.id)! } }));
+      if (tbs.length) get().addTitleBlocksToLibrary(tbs);
+      for (const [partNr, c] of l.parts ?? []) if (get().library.some(p => p.partNr === partNr)) get().savePart(partNr, { community: c });
+    },
     uiLang: uiLang(),
     setUiLang(l) { setUiLangModule(l); set({ uiLang: l }); },
     highlight: null,

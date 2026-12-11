@@ -121,6 +121,12 @@ l'auteur, cochez la **déclaration** et choisissez comment envoyer :
 Chaque envoi est contrôlé automatiquement (format, licence, doublons) et n'entre dans la bibliothèque
 qu'après l'approbation du responsable.
 
+**Modifications ultérieures.** Un élément envoyé reste lié à sa copie dans la bibliothèque : tant qu'il n'est
+pas approuvé il apparaît comme *envoyé, en attente d'approbation* ; si vous le modifiez ensuite, il apparaît
+comme *modifié* et s'envoie comme **mise à jour** du même élément, pas comme un nouveau. Il en va de même
+pour les éléments installés depuis la communauté et modifiés par vous ; si l'auteur est quelqu'un d'autre,
+votre version entre comme nouvel élément.
+
 **Ce qui peut être partagé.**
 - **Symboles** dessinés par vous. Ceux importés d'EPLAN ou des catalogues de fabricants (EDZ, EPLAN Data
   Portal, DXF), de QElectroTech ou de schémas PDF ne peuvent pas être envoyés : l'application les affiche

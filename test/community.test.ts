@@ -136,3 +136,58 @@ describe('cartigli e articoli della comunità', () => {
     expect(fixedTexts(t)).toEqual(['ACME Srl']);
   });
 });
+
+describe('modifiche dopo l\'invio: diventano aggiornamenti dello stesso elemento', () => {
+  const sym = (over: Partial<SymbolDef> = {}): SymbolDef => ({
+    id: 'user:lamp', name: 'Lampada', category: 'Segnalazione', letter: 'P', role: 'single', func: 'lampada',
+    prims: [{ t: 'circle', cx: 0, cy: 8, r: 4 }], pins: [{ id: '1', x: 0, y: 0, dir: 'up', label: 'X1' }], ...over,
+  });
+  const entryOf = (id: string, h: string): CommunityEntry => ({ id, path: 'symbols/Segnalazione/Lampada.ecsym', preview: '', name: 'Lampada', category: 'Segnalazione', func: 'lampada', letter: 'P', role: 'single', pins: 1, description: '', author: 'Mario', license: 'CC-BY-4.0', h });
+  it('simbolo: inviato → in attesa → nella comunità → modificato, con lo stesso id', async () => {
+    const empty: LibraryIndex = { symbols: [], titleblocks: [], parts: [] };
+    const items = await shareItems({ symbols: [sym()], titleblocks: [], parts: [] }, 'Mario', { symbolLibrary: [sym()], index: empty });
+    const [[localId, link]] = items.links.symbols;
+    expect(localId).toBe('user:lamp');
+    const linked = sym({ community: link });
+    // Inviato ma non ancora unito: resta da condividere, «in attesa»
+    expect((await localStates([linked], []))[0].state).toBe('pending');
+    // Unito: nella comunità
+    const ix = [entryOf(link.id, link.h)];
+    expect((await localStates([linked], ix))[0].state).toBe('shared');
+    // Modificato qui: «modificato» e si invia con lo stesso id
+    const changed = { ...linked, prims: [...linked.prims, { t: 'line' as const, x1: 0, y1: 0, x2: 2, y2: 2 }] };
+    expect((await localStates([changed], ix))[0].state).toBe('modified');
+    const again = await shareItems({ symbols: [changed], titleblocks: [], parts: [] }, 'Mario', { symbolLibrary: [changed], index: { ...empty, symbols: ix } });
+    expect(again.symbols[0].id).toBe(link.id);
+    // Un altro autore che modifica il simbolo lo invia come nuovo
+    const other = await shareItems({ symbols: [changed], titleblocks: [], parts: [] }, 'Luigi', { symbolLibrary: [changed], index: { ...empty, symbols: ix } });
+    expect(other.symbols[0].id).toBeUndefined();
+  });
+  it('simbolo proprio trovato nella comunità senza collegamento: si collega da solo', async () => {
+    const h = await canonicalHash(sym());
+    const r = (await localStates([sym()], [entryOf('comm:x1234567', h)]))[0];
+    expect(r.state).toBe('shared');
+    expect(r.link).toMatchObject({ id: 'comm:x1234567', h });
+  });
+  it('articolo con simbolo personale: dopo l\'invio è nella comunità; modificato non è un doppione ma un aggiornamento', async () => {
+    const part: Part = { partNr: 'SPIA', manufacturer: 'ACME', descr1: 'Spia', symbolId: 'user:lamp', functionTemplates: [], attrs: {}, source: 'OpenWiring' };
+    const empty: LibraryIndex = { symbols: [], titleblocks: [], parts: [] };
+    const items = await shareItems({ symbols: [], titleblocks: [], parts: [part] }, 'Mario', { symbolLibrary: [sym()], index: empty });
+    const [, plink] = items.links.parts[0];
+    const [, slink] = items.links.symbols[0];
+    const linkedSym = sym({ community: slink }), linkedPart = { ...part, community: plink };
+    const symIx = [entryOf(slink.id, slink.h)];
+    const partIx = [{ id: plink.id, path: 'parts/ACME/SPIA.ecpart', partNr: 'SPIA', manufacturer: 'ACME', typeNr: '', descr1: 'Spia', productGroup: '', symbolId: slink.id, author: 'Mario', license: 'CC-BY-4.0', h: plink.h }];
+    const map = new Map([['user:lamp', slink.id]]);
+    expect((await localStates([linkedSym], symIx))[0].state).toBe('shared');
+    expect((await localParts([linkedPart], partIx, map))[0].state).toBe('shared');
+    const changed = { ...linkedPart, descr1: 'Spia verde' };
+    const r = (await localParts([changed], partIx, map))[0];
+    expect(r.state).toBe('modified');
+    expect(r.block).toBeUndefined();
+    const again = await shareItems({ symbols: [], titleblocks: [], parts: [changed] }, 'Mario', { symbolLibrary: [linkedSym], index: { ...empty, symbols: symIx, parts: partIx } });
+    expect(again.parts[0].id).toBe(plink.id);
+    expect(again.parts[0].symbolId).toBe(slink.id);
+    expect(again.added).toEqual([]);
+  });
+});
