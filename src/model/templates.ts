@@ -86,8 +86,8 @@ export interface ProjectTemplate { id: string; name: string; project: Project }
 export function makeTemplate(p: Project, name: string): ProjectTemplate {
   const t = structuredClone(p);
   t.info = { ...t.info, name: 'Nuovo progetto', description: '', customer: '', drawingNr: '', revision: '0', date: '' };
-  // Restano copertina e una pagina vuota per ogni luogo; via schemi, PLC, cavi, revisioni
-  const keep = t.pages.filter(pg => pg.type === 'cover').map(pg => ({ ...pg, elements: [] }));
+  // Restano copertina (con i suoi blocchi, se composta a blocchi) e una pagina vuota per ogni luogo; via schemi, PLC, cavi, revisioni
+  const keep = t.pages.filter(pg => pg.type === 'cover').map(pg => ({ ...pg, elements: pg.elements.filter(e => e.kind === 'block' && e.block === 'cover') }));
   const panels = t.panels ?? [];
   const firsts = panels.length
     ? panels.map(pn => ({ id: uid('p'), name: '', title: `Schema ${pn.name || pn.code}`, type: 'multiline' as const, elements: [], panelId: pn.id }))

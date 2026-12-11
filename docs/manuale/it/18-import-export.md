@@ -11,7 +11,7 @@
 | Opzione | Effetto |
 |---|---|
 | *Quelle spuntate nell'elenco qui sotto*, *Solo la pagina corrente*, *Una pagina*, *Pagine* | quali pagine; l'intervallo si scrive con i numeri del progetto (`1-3, 5` o `200-205`) |
-| *Pagina indice iniziale* | indice cliccabile delle pagine e delle liste |
+| *Pagina indice iniziale* | riassunto cliccabile: dove comincia ogni sezione (copertina, quadri, legenda, morsettiere, liste), con l'intervallo di pagine; l'elenco di tutte le pagine è nelle pagine *Indice delle pagine* |
 | *Liste in coda* | distinta, dispositivi, morsetti, connessioni, I/O PLC dopo gli schemi |
 | *Bianco e nero per la stampa* | fili e numeri filo in nero |
 | *File compatto (più piccolo)* | di serie acceso: file circa dieci volte più piccolo, stesso disegno, rimandi e segnalibri sempre cliccabili |

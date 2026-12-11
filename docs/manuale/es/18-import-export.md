@@ -11,7 +11,7 @@
 | Opción | Efecto |
 |---|---|
 | *Las marcadas en la lista de abajo*, *Solo la página actual*, *Una página*, *Páginas* | qué páginas; el intervalo se escribe con los números del proyecto (`1-3, 5` o `200-205`) |
-| *Página de índice inicial* | índice con enlaces de las páginas y las listas |
+| *Página de índice inicial* | resumen con enlaces: dónde empieza cada sección (portada, cuadros, leyenda, regleteros, listas), con su intervalo de páginas; todas las páginas están en las páginas *Índice de páginas* |
 | *Listas al final* | lista de materiales, dispositivos, bornes, conexiones, E/S PLC después de los esquemas |
 | *Blanco y negro para imprimir* | hilos y números de hilo en negro |
 | *Archivo compacto (más pequeño)* | activado de serie: archivo unas diez veces más pequeño, mismo dibujo, referencias y marcadores siguen con enlace |

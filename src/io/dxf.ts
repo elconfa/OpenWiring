@@ -4,8 +4,9 @@ import { voltageTableDrawing } from '../model/voltages';
 import { stationMiniDrawing } from '../model/stationMini';
 import { revGridDrawing } from '../model/revisionGrid';
 import { socketCommonMarks } from '../model/plcSocket';
-import { PAGE_H, PAGE_W, FRAME, COLUMNS, WIRE_LINE_TYPES, primLineType, plotPrims } from '../model/types';
+import { PAGE_H, PAGE_W, FRAME, COLUMNS, TITLE_TOP, TB_H, WIRE_LINE_TYPES, primLineType, plotPrims } from '../model/types';
 import { titleBlockPrims } from '../model/titleBlocks';
+import { coverFixedDrawings, coverPartDrawing, coverStyleOf, type CoverDrawing } from '../model/cover';
 import { getSymbol, toWorld, readableText, pinLabelPlace } from '../model/geometry';
 import { flowLines, textLines, LINE_GAP } from '../model/textFlow';
 import { effectivePinLabels } from '../model/devices';
@@ -55,13 +56,23 @@ export function pageToDxf(project: Project, page: Page, library: Part[] = []): s
   const rect = (x0: number, y0: number, x1: number, y1: number, l: string) => {
     line(x0, y0, x1, y0, l); line(x1, y0, x1, y1, l); line(x1, y1, x0, y1, l); line(x0, y1, x0, y0, l);
   };
-  rect(FRAME.left, FRAME.top, FRAME.right, FRAME.bottom, 'CORNICE');
+  // Copertina: cornice e cartiglio come le altre pagine, solo la cornice o niente (impostazioni della copertina)
+  const coverFrame = page.type === 'cover' ? coverStyleOf(project).frame : undefined;
+  // Solo cornice: senza cartiglio il riquadro arriva fino al margine basso del foglio
+  if (coverFrame !== 'none') rect(FRAME.left, FRAME.top, FRAME.right, coverFrame === 'border' ? TITLE_TOP + TB_H : FRAME.bottom, 'CORNICE');
   const colW = (FRAME.right - FRAME.left) / COLUMNS;
-  for (let i = 0; i < COLUMNS; i++) text(FRAME.left + (i + 0.45) * colW, FRAME.top - 1.5, String(i + 1), 2.5, 'CORNICE');
+  if (!coverFrame) for (let i = 0; i < COLUMNS; i++) text(FRAME.left + (i + 0.45) * colW, FRAME.top - 1.5, String(i + 1), 2.5, 'CORNICE');
   // Cartiglio secondo il modello della pagina
   const tb = titleBlockPrims(project, page, project.pages.indexOf(page));
   const k = tb.place.scale;
-  for (const q of tb.prims) {
+  // Parti della copertina: quelle fisse della copertina di serie e quelle dei blocchi
+  const coverDrawing = (d: CoverDrawing) => {
+    for (const r of d.rects) rect(r.x, r.y, r.x + r.w, r.y + r.h, 'TESTI');
+    if (d.image) rect(d.image.x, d.image.y, d.image.x + d.image.w, d.image.y + d.image.h, 'TESTI');
+    for (const t of d.texts) text(t.anchor === 'middle' ? t.x - t.s.length * t.size * 0.3 : t.x, t.y, t.s, t.size, 'TESTI');
+  };
+  if (page.type === 'cover') for (const d of coverFixedDrawings(project)) coverDrawing(d);
+  for (const q of coverFrame ? [] : tb.prims) {
     const X = (x: number) => tb.place.x + x * k, YY = (y: number) => tb.place.y + y * k;
     if (q.t === 'line') line(X(q.x1), YY(q.y1), X(q.x2), YY(q.y2), 'CARTIGLIO');
     else if (q.t === 'rect') rect(X(q.x), YY(q.y), X(q.x + q.w), YY(q.y + q.h), 'CARTIGLIO');
@@ -138,6 +149,8 @@ export function pageToDxf(project: Project, page: Page, library: Part[] = []): s
       line(e.x, e.y, e.x + e.w, e.y, 'NONMONTATO'); line(e.x + e.w, e.y, e.x + e.w, e.y + e.h, 'NONMONTATO');
       line(e.x + e.w, e.y + e.h, e.x, e.y + e.h, 'NONMONTATO'); line(e.x, e.y + e.h, e.x, e.y, 'NONMONTATO');
       text(e.x + 1, e.y + 3, 'NON MONTATO', 2.5, 'NONMONTATO');
+    } else if (e.kind === 'block' && e.block === 'cover') {
+      coverDrawing(coverPartDrawing(project, e.part ?? 'title', e));
     } else if (e.kind === 'block' && (e.block === 'station' || e.block === 'revgrid')) {
       // Miniatura della stazione PLC (moduli, frecce e scritte) e stato revisione fogli (griglia e scritte)
       const d = e.block === 'revgrid' ? revGridDrawing(project, e) : stationMiniDrawing(project, e);

@@ -2,10 +2,10 @@
 // dati, revisioni, firme) e stile delle linee dei cavi; parti comuni della finestra «Personalizza la lista».
 import { DialogShell, useDialogOpen } from './DialogShell';
 import { useStore } from '../model/store';
-import { COVER_DEFAULTS, coverLines, coverRowsOf, coverStyleOf, type CoverLine } from '../model/cover';
+import { COVER_DEFAULTS, COVER_PARTS, coverAvailable, coverBlocksFromFixed, coverLines, coverPartHome, coverPartsOn, coverRowsOf, coverStyleOf, coverTbField, type CoverLine } from '../model/cover';
 import { STRIP_COLS } from '../model/terminals';
 import { uid } from '../model/geometry';
-import type { CableStyle, CoverStyle, ZoneStyle } from '../model/types';
+import type { BlockItem, CableStyle, CoverPart, CoverStyle, ZoneStyle } from '../model/types';
 import { CABLE_COND_DIR, CABLE_LABEL_POS, CABLE_SHOW_KEYS, CABLE_STYLE_DEFAULTS, cableStyleOf, shieldDims, SHIELD } from '../model/cableStyle';
 import { look } from './look';
 import { Field } from './PropertyPanel';
@@ -21,7 +21,7 @@ function setCoverValue(key: string, v: string) {
   const st = useStore.getState();
   if (key === 'address') { st.updateTitleBlock({ address: v.trim() || undefined }); return; }
   if (key.startsWith('tb:')) {
-    const i = Number(key.slice(3));
+    const i = coverTbField(st.project, key)?.index ?? -1;
     st.updateTitleBlock({ fields: (st.project.titleBlock?.fields ?? []).map((f, j) => (j === i ? { ...f, value: v } : f)) });
     return;
   }
@@ -40,8 +40,9 @@ export function CoverDialog() {
   if (!open) return null;
   const st = useStore.getState;
   const s = coverStyleOf(project), D = COVER_DEFAULTS;
-  const set = (patch: Partial<CoverStyle> | undefined) => st().updateSettings({ cover: patch ? { ...s, ...patch } : undefined });
+  const set = (patch: Partial<CoverStyle>) => st().updateSettings({ cover: { ...s, ...patch } });
   const lines = coverLines(project, s);
+  const avail = coverAvailable(project, s);
   const saveLines = (l: CoverLine[]) => set({ rows: coverRowsOf(l) });
   const change = (k: number, patch: Partial<CoverLine>) => saveLines(lines.map((l, i) => (i === k ? { ...l, ...patch } : l)));
   const move = (k: number, d: number) => {
@@ -49,6 +50,11 @@ export function CoverDialog() {
     if (j < 0 || j >= l.length) return;
     [l[k], l[j]] = [l[j], l[k]];
     saveLines(l);
+  };
+  const addRow = (key: string) => {
+    if (key === 'free') { saveLines([...lines, { key: `free:${uid('c')}`, label: tx('Nuova riga'), value: '', custom: true, free: true }]); return; }
+    const a = avail.find(x => x.key === key);
+    if (a) saveLines([...lines, a]);
   };
   const logo = s.logo ?? {};
   const signs = s.signatures ?? D.signatures;
@@ -63,40 +69,97 @@ export function CoverDialog() {
     if (list.length) p.coverSigners = list; else delete p.coverSigners;
   });
   const close = () => st().setDialog(null);
+  const cover = project.pages.find(pg => pg.type === 'cover');
+  const blocks = !!s.blocks;
+  const onCover = coverPartsOn(cover);
+  const hasBlock = (b: BlockItem['block']) => !!cover?.elements.some(e => e.kind === 'block' && e.block === b);
+  // Copertina a blocchi: ogni parte diventa un blocco della pagina, dove stava; si torna indietro togliendoli
+  const toBlocks = () => st().commit(p => {
+    const pg = p.pages.find(x => x.type === 'cover');
+    if (!pg) return;
+    pg.elements.push(...coverBlocksFromFixed(p, () => uid('b')));
+    p.settings.cover = { ...(p.settings.cover ?? {}), blocks: true };
+  });
+  const toFixed = (reset = false) => st().commit(p => {
+    for (const pg of p.pages) if (pg.type === 'cover') pg.elements = pg.elements.filter(e => !(e.kind === 'block' && e.block === 'cover'));
+    if (reset) delete p.settings.cover;
+    else if (p.settings.cover) { delete p.settings.cover.blocks; }
+  });
+  const insertPart = (part: CoverPart) => {
+    if (!cover) return;
+    st().setPage(cover.id);
+    const b: BlockItem = { kind: 'block', id: uid('b'), ...coverPartHome(project, part), block: 'cover', part };
+    st().addElements([b]);
+    st().setSelection([b.id]);
+  };
+  const insertOther = (b: 'voltages' | 'revgrid') => { if (!cover) return; st().setPage(cover.id); st().insertBlock(b); close(); };
   return (
     <DialogShell className="report-style-dialog" label={tx('Copertina')} onClose={close}>
         <h3>{tx('Copertina')}</h3>
-        <p className="muted small">{tx('Misure in mm, dall\'alto del foglio. Campi vuoti: valori di serie. Sulla copertina si possono aggiungere anche testi, immagini e riquadri come su ogni pagina.')}</p>
         <table className="prop-table">
           <tbody>
-            <tr><td className="prop-name">{tx('Logo (dal cartiglio): larghezza, altezza, y')}</td><td className="prop-value nowrap">
-              <label className="row"><input type="checkbox" checked={!logo.hidden} onChange={e => set({ logo: { ...logo, hidden: e.target.checked ? undefined : true } })} /> {tx('mostra')}</label>
+            <tr><td className="prop-name">{tx('Cornice')}</td><td className="prop-value">
+              <select value={s.frame ?? ''} onChange={e => set({ frame: (e.target.value || undefined) as CoverStyle['frame'] })}>
+                <option value="">{tx('Cornice e cartiglio, come le altre pagine')}</option>
+                <option value="border">{tx('Solo la cornice, senza cartiglio')}</option>
+                <option value="none">{tx('Niente: foglio bianco')}</option>
+              </select>
+            </td></tr>
+            <tr><td className="prop-name">{tx('Impaginazione')}</td><td className="prop-value">
+              {blocks
+                ? <button onClick={() => toFixed()} title={tx('Toglie i blocchi della copertina e rimette le parti al loro posto di serie')}>{tx('Torna alla copertina di serie')}</button>
+                : <button disabled={!cover} onClick={toBlocks} title={tx('Ogni parte (logo, nome, dati, revisioni, firme) diventa un blocco della pagina: si sposta trascinandolo, si toglie con Canc e si rimette da qui')}>{tx('Componi a blocchi')}</button>}
+            </td></tr>
+          </tbody>
+        </table>
+        {blocks && <>
+          <h4>{tx('Blocchi della copertina')}</h4>
+          <p className="muted small">{tx('Si spostano trascinandoli sulla pagina e si tolgono selezionandoli e premendo Canc. Sulla copertina si possono aggiungere anche testi, immagini e riquadri come su ogni pagina.')}</p>
+          <table className="grid">
+            <tbody>
+              {COVER_PARTS.map(([part, label]) => (
+                <tr key={part}>
+                  <td>{tx(label)}</td>
+                  <td>{onCover.has(part) ? <span className="muted small">{tx('sulla copertina')}</span>
+                    : <button className="mini" disabled={!cover} onClick={() => insertPart(part)}>{tx('Inserisci')}</button>}</td>
+                </tr>
+              ))}
+              <tr><td>{tx('Tensioni utilizzate')}</td><td>{hasBlock('voltages') ? <span className="muted small">{tx('sulla copertina')}</span>
+                : <button className="mini" disabled={!cover} onClick={() => insertOther('voltages')}>{tx('Inserisci')}</button>}</td></tr>
+              <tr><td>{tx('Stato revisione fogli')}</td><td>{hasBlock('revgrid') ? <span className="muted small">{tx('sulla copertina')}</span>
+                : <button className="mini" disabled={!cover} onClick={() => insertOther('revgrid')} title={tx('Griglia dei fogli con l\'ultima revisione di ciascuno: casella vuota = prima emissione, # = foglio non presente')}>{tx('Inserisci')}</button>}</td></tr>
+            </tbody>
+          </table>
+        </>}
+        <h4>{tx('Aspetto delle parti')}</h4>
+        <p className="muted small">{blocks ? tx('Misure in mm. Campi vuoti: valori di serie.') : tx('Misure in mm, dall\'alto del foglio. Campi vuoti: valori di serie. Sulla copertina si possono aggiungere anche testi, immagini e riquadri come su ogni pagina.')}</p>
+        <table className="prop-table">
+          <tbody>
+            <tr><td className="prop-name">{blocks ? tx('Logo (dal cartiglio): larghezza, altezza') : tx('Logo (dal cartiglio): larghezza, altezza, y')}</td><td className="prop-value nowrap">
+              {!blocks && <label className="row"><input type="checkbox" checked={!logo.hidden} onChange={e => set({ logo: { ...logo, hidden: e.target.checked ? undefined : true } })} /> {tx('mostra')}</label>}
               <Num value={logo.w} def={D.logo.w} onCommit={v => set({ logo: { ...logo, w: v } })} />
               <Num value={logo.h} def={D.logo.h} onCommit={v => set({ logo: { ...logo, h: v } })} />
-              <Num value={logo.y} def={D.logo.y} onCommit={v => set({ logo: { ...logo, y: v } })} />
+              {!blocks && <Num value={logo.y} def={D.logo.y} onCommit={v => set({ logo: { ...logo, y: v } })} />}
               {!project.titleBlock?.logo && <span className="muted small">{tx('nessun logo nel cartiglio')}</span>}
             </td></tr>
-            <tr><td className="prop-name">{tx('Nome del progetto: carattere, y')}</td><td className="prop-value nowrap">
+            <tr><td className="prop-name">{blocks ? tx('Nome del progetto: carattere') : tx('Nome del progetto: carattere, y')}</td><td className="prop-value nowrap">
               <Num value={s.titleSize} def={D.titleSize} onCommit={v => set({ titleSize: v || undefined })} />
-              <Num value={s.titleY} def={D.titleY} onCommit={v => set({ titleY: v })} />
+              {!blocks && <Num value={s.titleY} def={D.titleY} onCommit={v => set({ titleY: v })} />}
             </td></tr>
             <tr><td className="prop-name">{tx('Descrizione: carattere')}</td><td className="prop-value"><Num value={s.descSize} def={D.descSize} onCommit={v => set({ descSize: v || undefined })} /></td></tr>
             <tr><td className="prop-name">{tx('Dati: carattere del nome e del valore')}</td><td className="prop-value nowrap">
               <Num value={s.labelSize} def={D.labelSize} onCommit={v => set({ labelSize: v || undefined })} />
               <Num value={s.valueSize} def={D.valueSize} onCommit={v => set({ valueSize: v || undefined })} />
             </td></tr>
-            <tr><td className="prop-name">{tx('Dati: y della prima riga, distanza tra le righe')}</td><td className="prop-value nowrap">
-              <Num value={s.rowsY} def={D.rowsY} onCommit={v => set({ rowsY: v })} />
+            <tr><td className="prop-name">{blocks ? tx('Dati: distanza tra le righe') : tx('Dati: y della prima riga, distanza tra le righe')}</td><td className="prop-value nowrap">
+              {!blocks && <Num value={s.rowsY} def={D.rowsY} onCommit={v => set({ rowsY: v })} />}
               <Num value={s.rowGap} def={D.rowGap} onCommit={v => set({ rowGap: v || undefined })} />
             </td></tr>
-            <tr><td className="prop-name">{tx('Revisioni elencate (0 = nessuna tabella)')}</td><td className="prop-value"><Num value={s.revisions} def={D.revisions} onCommit={v => set({ revisions: v === undefined ? undefined : Math.round(v) })} /></td></tr>
-            <tr><td className="prop-name">{tx('Stato revisione fogli')}</td><td className="prop-value">{(() => {
-              const cover = project.pages.find(pg => pg.type === 'cover');
-              const has = cover?.elements.some(e => e.kind === 'block' && e.block === 'revgrid');
-              return has ? <span className="muted small">{tx('sulla copertina (si sposta e si elimina dalla pagina)')}</span>
-                : <button disabled={!cover} onClick={() => { st().setPage(cover!.id); st().insertBlock('revgrid'); close(); }}
-                  title={tx('Griglia dei fogli con l\'ultima revisione di ciascuno: casella vuota = prima emissione, # = foglio non presente')}>{tx('Inserisci sulla copertina')}</button>;
-            })()}</td></tr>
+            <tr><td className="prop-name">{blocks ? tx('Revisioni elencate') : tx('Revisioni elencate (0 = nessuna tabella)')}</td><td className="prop-value"><Num value={s.revisions} def={D.revisions} onCommit={v => set({ revisions: v === undefined ? undefined : Math.round(v) })} /></td></tr>
+            {!blocks && <tr><td className="prop-name">{tx('Stato revisione fogli')}</td><td className="prop-value">{hasBlock('revgrid')
+              ? <span className="muted small">{tx('sulla copertina (si sposta e si elimina dalla pagina)')}</span>
+              : <button disabled={!cover} onClick={() => insertOther('revgrid')}
+                title={tx('Griglia dei fogli con l\'ultima revisione di ciascuno: casella vuota = prima emissione, # = foglio non presente')}>{tx('Inserisci sulla copertina')}</button>}</td></tr>}
             <tr><td className="prop-name">{tx('Riquadri delle firme (separati da virgole, vuoto = nessuno)')}</td><td className="prop-value">
               <Field value={(s.signatures ?? D.signatures).join(', ')} onCommit={v => set({ signatures: v.split(',').map(x => x.trim()).filter(Boolean) })} />
             </td></tr>
@@ -120,26 +183,32 @@ export function CoverDialog() {
         </>}
         <h4>{tx('Righe dei dati')}</h4>
         <table className="grid">
-          <thead><tr><th>{tx('Visibile')}</th><th>{tx('Nome')}</th><th>{tx('Valore')}</th><th /></tr></thead>
+          <thead><tr><th>{tx('Nome')}</th><th>{tx('Valore')}</th><th /></tr></thead>
           <tbody>
             {lines.map((l, k) => (
-              <tr key={l.key} className={l.hidden ? 'muted' : ''}>
-                <td><input type="checkbox" checked={!l.hidden} onChange={e => change(k, { hidden: !e.target.checked })} /></td>
+              <tr key={l.key}>
                 <td><Field value={l.custom || l.free ? l.label : ''} placeholder={tx(l.label)} onCommit={v => change(k, { label: v.trim(), custom: !!v.trim() })} /></td>
                 <td title={l.free ? undefined : tx('Cambia il dato anche nel progetto e nel cartiglio')}>
                   <Field value={l.value} placeholder="—" onCommit={v => (l.free ? change(k, { value: v }) : setCoverValue(l.key, v))} /></td>
                 <td className="nowrap">
                   <button className="mini" disabled={k === 0} onClick={() => move(k, -1)} title={tx('Prima')}>↑</button>
                   <button className="mini" disabled={k === lines.length - 1} onClick={() => move(k, 1)} title={tx('Dopo')}>↓</button>
-                  {l.free && <button className="mini" onClick={() => saveLines(lines.filter((_, i) => i !== k))} title={tx('Togli la riga')}>✕</button>}
+                  <button className="mini" onClick={() => saveLines(lines.filter((_, i) => i !== k))} title={tx('Togli la riga')}>✕</button>
                 </td>
               </tr>
             ))}
+            {!lines.length && <tr><td colSpan={3} className="muted small">{tx('Nessuna riga dei dati')}</td></tr>}
           </tbody>
         </table>
-        <div className="row"><button onClick={() => saveLines([...lines, { key: `free:${uid('c')}`, label: tx('Nuova riga'), value: '', hidden: false, custom: true, free: true }])}>{tx('+ Riga libera')}</button></div>
+        <div className="row">
+          <select value="" onChange={e => { if (e.target.value) addRow(e.target.value); }} title={tx('Scegli il dato da mettere in copertina')}>
+            <option value="">{tx('+ Aggiungi riga…')}</option>
+            {avail.map(a => <option key={a.key} value={a.key}>{`${tx(a.label)}${a.value ? ` — ${a.value}` : ''}`}</option>)}
+            <option value="free">{tx('Riga libera (nome e valore scritti qui)')}</option>
+          </select>
+        </div>
         <div className="modal-actions">
-          <button onClick={() => set(undefined)} title={tx('Rimette la copertina di serie')}>{tx('Ripristina di serie')}</button>
+          <button onClick={() => toFixed(true)} title={tx('Rimette la copertina di serie')}>{tx('Ripristina di serie')}</button>
           <span className="tb-spacer" />
           <button className="primary dlg-close" onClick={close}>{tx('Chiudi')}</button>
         </div>

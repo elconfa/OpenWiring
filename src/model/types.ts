@@ -715,8 +715,10 @@ export interface BlockItem {
   id: string;
   x: number;
   y: number;
-  /** voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts) */
-  block: 'voltages' | 'station' | 'revgrid';
+  /** voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts); cover: parte della copertina (cover.ts) */
+  block: 'voltages' | 'station' | 'revgrid' | 'cover';
+  /** Parte della copertina (block 'cover') */
+  part?: CoverPart;
   /** Miniatura: stazione PLC mostrata (assente = quella dei canali disegnati nella pagina) */
   station?: string;
   /** Stato revisione fogli: caselle per riga (assente = 16) */
@@ -1588,8 +1590,15 @@ export interface ReportStyle {
  */
 export interface CoverRow { key: string; label?: string; value?: string; hidden?: boolean }
 
+/** Parte della copertina che si può spostare come blocco */
+export type CoverPart = 'logo' | 'title' | 'data' | 'revisions' | 'signatures';
+
 /** Copertina personalizzata: misure in mm, y dall'alto del foglio */
 export interface CoverStyle {
+  /** Composta a blocchi: ogni parte è un blocco della pagina, spostabile e removibile (le y qui sotto non contano) */
+  blocks?: boolean;
+  /** Cornice della copertina: assente = cornice e cartiglio come le altre pagine; border = solo la cornice; none = foglio bianco */
+  frame?: 'border' | 'none';
   logo?: { hidden?: boolean; w?: number; h?: number; y?: number };
   titleSize?: number;
   titleY?: number;
@@ -1599,7 +1608,7 @@ export interface CoverStyle {
   /** y della prima riga dei dati e distanza tra le righe */
   rowsY?: number;
   rowGap?: number;
-  /** Righe dei dati nell'ordine scelto; quelle disponibili non elencate vanno in fondo */
+  /** Righe dei dati nell'ordine scelto (solo quelle elencate; assente = i cinque dati principali del progetto) */
   rows?: CoverRow[];
   /** Revisioni elencate (0 = nessuna tabella) */
   revisions?: number;

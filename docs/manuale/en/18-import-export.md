@@ -11,7 +11,7 @@
 | Option | Effect |
 |---|---|
 | *Those ticked in the list below*, *Current page only*, *One page*, *Pages* | which pages; the range is written with the project numbers (`1-3, 5` or `200-205`) |
-| *Initial index page* | clickable index of pages and lists |
+| *Initial index page* | clickable summary: where each section starts (cover, panels, legend, terminal strips, lists), with its page range; every page is listed in the *Page index* pages |
 | *Lists at the end* | bill of materials, devices, terminals, connections, PLC I/O after the schematics |
 | *Black and white for printing* | wires and wire numbers in black |
 | *Compact file (smaller)* | on by default: a file about ten times smaller, same drawing, references and bookmarks still clickable |

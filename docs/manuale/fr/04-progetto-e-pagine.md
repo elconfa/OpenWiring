@@ -135,6 +135,18 @@ données du projet.
 
 *La couverture du projet d'exemple.*
 
+Avec la couverture ouverte, *Propriétés ▸ Couverture ▸ Personnaliser…* ouvre la fenêtre de la couverture :
+
+- **Cadre** : cadre et cartouche comme les autres pages, cadre seul (sans cartouche il va jusqu'aux marges de la feuille) ou feuille blanche.
+- **Composer en blocs** : logo, nom et description, lignes de données, révisions et signatures deviennent
+  des blocs de la page. On les déplace en les faisant glisser, on les retire avec Suppr et on les remet
+  depuis la fenêtre, où l'on insère aussi le tableau *Tensions utilisées* et l'*État de révision des
+  folios*. *Revenir à la page de garde par défaut* remet chaque partie à sa place.
+- **Lignes de données** : seules les lignes choisies sont affichées. *+ Ajouter une ligne…* liste les
+  données du projet, les champs du cartouche et les propriétés de projet pas encore sur la couverture,
+  plus la ligne libre ; ✕ retire une ligne. Changer de cartouche n'ajoute rien : un champ du cartouche
+  choisi reste si le nouveau cartouche a un champ du même nom.
+
 ## Modèles de projet
 
 Un modèle conserve paramètres, cartouche, logo, emplacements et couverture, sans les schémas.

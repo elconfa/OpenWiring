@@ -131,6 +131,18 @@ con i dati del progetto.
 
 *La copertina del progetto di esempio.*
 
+Con la copertina aperta, *Proprietà ▸ Copertina ▸ Personalizza…* apre la finestra della copertina:
+
+- **Cornice**: cornice e cartiglio come le altre pagine, solo la cornice (senza cartiglio arriva fino ai margini del foglio) oppure un foglio bianco.
+- **Componi a blocchi**: logo, nome e descrizione, righe dei dati, revisioni e firme diventano blocchi
+  della pagina. Si spostano trascinandoli, si tolgono con Canc e si rimettono dalla finestra, dove si
+  inseriscono anche la tabella *Tensioni utilizzate* e lo *Stato revisione fogli*. *Torna alla
+  copertina di serie* rimette ogni parte al suo posto.
+- **Righe dei dati**: ci sono solo le righe scelte. *+ Aggiungi riga…* elenca i dati del progetto, i
+  campi del cartiglio e le proprietà di progetto non ancora in copertina, più la riga libera; ✕ toglie
+  una riga. Cambiando cartiglio non si aggiunge nulla: un campo del cartiglio scelto resta se il nuovo
+  cartiglio ha un campo con lo stesso nome.
+
 ## Modelli di progetto
 
 Un modello conserva impostazioni, cartiglio, logo, luoghi e copertina, senza gli schemi.

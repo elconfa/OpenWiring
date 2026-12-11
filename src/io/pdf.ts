@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Project, Part, Page } from '../model/types';
 import { PAGE_W, PAGE_H, FRAME, duplexShift } from '../model/types';
-import { indexLayout } from './pdfIndex';
+import { indexLayout, indexSections, type IndexSection } from './pdfIndex';
 import { PageContent } from '../ui/PageSvg';
 import { monoSvg, monoPdf } from './mono';
 
@@ -52,7 +52,9 @@ export async function exportPdf(project: Project, tables: Table[], library: Part
   const tail = new Set(opts.tailLists ?? []);
   const listTables = tables.filter(t => t.rows.length && t.title !== INDEX_TITLE && tail.has(t.title));
   // Indice su tante pagine quante servono (prima si fermava alla fine della prima, a metà elenco)
-  const indexPages = opts.index ? indexLayout(pages.length, listTables.length).pages : 0;
+  // Indice iniziale: un riassunto con l'inizio di ogni sezione (copertina, quadri, legenda, morsettiere, liste…)
+  const sections = opts.index ? indexSections(project, pages) : [];
+  const indexPages = opts.index ? indexLayout(sections.length, listTables.length).pages : 0;
   const offset = indexPages;
   // Pagina del PDF per ogni pagina di schema esportata
   const pdfPageOf = new Map(pages.map((p, i) => [p.name, i + 1 + offset]));
@@ -99,7 +101,7 @@ export async function exportPdf(project: Project, tables: Table[], library: Part
     links += r.links;
   }
 
-  if (opts.index) links += drawIndexBody(doc, pages, pdfPageOf, tableStart, project);
+  if (opts.index) links += drawIndexBody(doc, sections, pdfPageOf, tableStart, project);
 
   // Schede tecniche: si leggono prima, per scrivere nell'elenco la pagina dove comincia ognuna
   const docs: { u: UsedDoc; bytes: Uint8Array; pages: number }[] = [];
@@ -199,8 +201,8 @@ function drawIndexHeader(doc: jsPDF, project: Project) {
   frame(doc, translator(project).t(i.name), [i.company, i.customer, i.drawingNr && `${translateFixed(project, 'Dis.')} ${i.drawingNr}`, i.revision && `Rev. ${i.revision}`, i.date].filter(Boolean).join('  ·  '));
 }
 
-/** Indice (pagine iniziali): elenco cliccabile di pagine di schema e liste */
-function drawIndexBody(doc: jsPDF, pages: Page[], pdfPageOf: Map<string, number>, tables: { title: string; page: number }[], project: Project): number {
+/** Indice (pagine iniziali): elenco cliccabile dell'inizio di ogni sezione e delle liste in coda */
+function drawIndexBody(doc: jsPDF, sections: IndexSection[], pdfPageOf: Map<string, number>, tables: { title: string; page: number }[], project: Project): number {
   let links = 0;
   const x0 = FRAME.left + 6;
   const F = (s: string) => translateFixed(project, s);
@@ -209,22 +211,27 @@ function drawIndexBody(doc: jsPDF, pages: Page[], pdfPageOf: Map<string, number>
     doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(27, 31, 36);
     doc.text(text, x0, y);
   };
-  const row = (left: string, title: string, target: number, y: number) => {
+  const row = (left: string, title: string, target: number, y: number, range = '') => {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
     doc.setTextColor(11, 92, 173);
     doc.text(left, x0, y);
     doc.setTextColor(27, 31, 36);
     doc.text(title, x0 + 22, y);
+    if (range) { doc.setTextColor(105, 114, 125); doc.text(range, x0 + 150, y); }
     doc.setTextColor(105, 114, 125);
     doc.text(`${F('pag. PDF')} ${target}`, FRAME.right - 8, y, { align: 'right' });
     doc.link(x0 - 1, y - 4, FRAME.right - FRAME.left - 10, 5.5, { pageNumber: target });
     links++;
   };
-  for (const it of indexLayout(pages.length, tables.length).items) {
+  for (const it of indexLayout(sections.length, tables.length).items) {
     doc.setPage(it.sheet + 1);
     if (it.kind === 'head') head(F('Indice'), it.y);
     else if (it.kind === 'listHead') head(F('Liste'), it.y);
-    else if (it.kind === 'page') { const p = pages[it.i]; row(p.name, tr(p.title), pdfPageOf.get(p.name)!, it.y); }
+    else if (it.kind === 'page') {
+      const s = sections[it.i];
+      const range = s.count > 1 ? `${F('pag.')} ${s.first.name} – ${s.last.name}  (${s.count})` : '';
+      row(s.first.name, s.own ? tr(s.title) : F(s.title), pdfPageOf.get(s.first.name)!, it.y, range);
+    }
     else { const t = tables[it.i]; row('—', t.title, t.page, it.y); }
   }
   doc.setPage(1);

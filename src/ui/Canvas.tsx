@@ -35,7 +35,7 @@ import { addCableLineAsk } from './cableChooser';
 import { confirmTerminalRow, startTerminalRow } from './terminalRowChooser';
 import { crossedWires } from '../model/cables';
 import { chooseBundleName, chooseNewTaps } from './bundleChooser';
-import { quickWirePath } from '../model/autoWire';
+import { quickWirePath, multiWireGroup, multiWirePaths } from '../model/autoWire';
 import { textBounds } from '../model/textFlow';
 import { pasteOffset } from '../model/clipboard';
 import { ALIGN_MODES } from '../model/align';
@@ -552,6 +552,10 @@ export function Canvas({ derived }: { derived: Derived }) {
   }, []);
   useEffect(() => { fit(); }, [pageId, fit]);
   useEffect(() => { setWirePts([]); }, [tool, pageId]);
+  // Linea multipolare: polo cliccato e quanti fili (tasti 1…9; tutti se manca)
+  const [multiFrom, setMultiFrom] = useState<Pt | undefined>();
+  const [multiN, setMultiN] = useState<number | undefined>();
+  useEffect(() => { setMultiFrom(undefined); }, [tool, pageId]);
   useEffect(() => {
     const h = () => fit();
     // Zoom su una zona della pagina in mm (usato dai collegamenti dell'help e dalle foto del manuale)
@@ -635,6 +639,7 @@ export function Canvas({ derived }: { derived: Derived }) {
     if (ev.button === 2 || (MAC && ev.button === 0 && ev.ctrlKey)) {
       // Tasto destro: chiude il filo in corso (o lo annulla se ha un solo punto), altrimenti torna alla selezione
       if (tool.kind === 'wire' && wirePts.length) finishWire(wirePts);
+      else if (tool.kind === 'multiWire' && multiFrom) setMultiFrom(undefined);
       else if (tool.kind !== 'select') st.setTool({ kind: 'select' });
       else {
         // Menu contestuale: l'elemento sotto il cursore viene selezionato se non lo è già
@@ -650,6 +655,21 @@ export function Canvas({ derived }: { derived: Derived }) {
     }
     if (tool.kind === 'quickWire') {
       if (!st.quickWire(raw, tool.axis)) st.logMsg(tool.axis === 'v' ? tx('Nessun punto di connessione sopra o sotto il clic') : tx('Nessun punto di connessione a sinistra o a destra del clic'), 'warn');
+      return;
+    }
+    if (tool.kind === 'multiWire') {
+      const tol = Math.max(1.5, 8 / pxPerMm());
+      if (!multiFrom) {
+        const g = multiWireGroup(project, page, raw, tol, multiN);
+        if (!g) st.logMsg(tx('Clic su un punto di connessione di un simbolo (il primo polo della linea)'), 'warn');
+        else setMultiFrom(g[0].p);
+        return;
+      }
+      const g = multiWireGroup(project, page, multiFrom, 0.5, multiN);
+      const paths = g ? multiWirePaths(project, page, g, raw) : [];
+      if (!paths.length) { st.logMsg(tx('Clic davanti ai punti di connessione, nella direzione in cui escono i fili'), 'warn'); return; }
+      st.addWires(paths);
+      setMultiFrom(undefined);
       return;
     }
     if (tool.kind === 'paste') {
@@ -1080,6 +1100,7 @@ export function Canvas({ derived }: { derived: Derived }) {
       if (ev.key === 'Escape') {
         if (tool.kind === 'wire' && wirePts.length >= 2) finishWire(wirePts);
         else if (wirePts.length) setWirePts([]);
+        else if (tool.kind === 'multiWire' && multiFrom) setMultiFrom(undefined);
         else if (tool.kind === 'terminalRow' && tool.picks.length) useStore.getState().setTool({ ...tool, picks: [] });
         else useStore.getState().setTool({ kind: 'select' });
       }
@@ -1088,6 +1109,17 @@ export function Canvas({ derived }: { derived: Derived }) {
         ev.stopImmediatePropagation();
       }
       if (ev.key === 'Enter' && tool.kind === 'wire' && wirePts.length >= 2) finishWire(wirePts);
+      if (tool.kind === 'multiWire' && /^[1-9]$/.test(ev.key) && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+        const n = parseInt(ev.key, 10);
+        setMultiN(n);
+        useStore.getState().logMsg(tx('Linea multipolare: {0} fili', n), 'info');
+        ev.preventDefault(); ev.stopImmediatePropagation();
+      }
+      if (tool.kind === 'multiWire' && ev.key === '0' && !ev.metaKey && !ev.ctrlKey) {
+        setMultiN(undefined);
+        useStore.getState().logMsg(tx('Linea multipolare: tutti i poli del simbolo'), 'info');
+        ev.preventDefault(); ev.stopImmediatePropagation();
+      }
       if (ev.key === 'Enter' && tool.kind === 'terminalRow') { ev.preventDefault(); void confirmTerminalRow(tool.picks, tool.strip); }
     };
     window.addEventListener('keydown', onKey, true);
@@ -1260,6 +1292,19 @@ export function Canvas({ derived }: { derived: Derived }) {
           <g pointerEvents="none">
             <polyline points={q.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke={SEL} strokeWidth={0.4} strokeDasharray="1.5 1" />
             {q.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={1.2} fill="none" stroke={SEL} strokeWidth={0.3} />)}
+          </g>
+        );
+      })()}
+      {tool.kind === 'multiWire' && (() => {
+        // Anteprima: i poli che partono e, dopo il primo clic, i fili paralleli
+        const tol = Math.max(1.5, 8 / pxPerMm());
+        const g = multiFrom ? multiWireGroup(project, page, multiFrom, 0.5, multiN) : multiWireGroup(project, page, mouse, tol, multiN);
+        if (!g) return null;
+        const paths = multiFrom ? multiWirePaths(project, page, g, mouse) : [];
+        return (
+          <g pointerEvents="none">
+            {paths.map((q, i) => <polyline key={i} points={q.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke={SEL} strokeWidth={0.4} strokeDasharray="1.5 1" />)}
+            {g.map((q, i) => <circle key={i} cx={q.p.x} cy={q.p.y} r={1.2} fill="none" stroke={SEL} strokeWidth={0.3} />)}
           </g>
         );
       })()}

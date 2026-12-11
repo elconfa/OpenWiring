@@ -49,6 +49,25 @@ fabricantes ([capítulo 13](13-macro-simboli-cartigli.md) y [capítulo 7](07-dis
 Los puntos de conexión libres se resaltan en verde mientras se dibuja. Al llegar a un hilo un poco de lado,
 el tramo sigue recto hasta el hilo.
 
+### Línea multipolar (L1, L2, L3, N en un paso)
+
+Para conectar todos los polos de un aparato a la vez (un seccionador 3P+N, un magnetotérmico, un
+contactor) pulsa **L** o *Inicio ▸ Dibujo ▸ Multipolar*:
+
+1. Haz clic en el **primer polo** del símbolo. Los polos contiguos y orientados hacia el mismo lado se
+   resaltan.
+2. Mueve el ratón: la vista previa muestra los hilos paralelos. Haz clic donde deben terminar.
+   - **En las barras**: si los hilos cruzan al menos tantas líneas horizontales como hilos hay (las barras
+     L1, L2, L3, N), el primer polo va a la barra más lejana, el segundo a la siguiente, etc. Haz clic
+     más allá de la barra L1.
+   - **En otro aparato**: cada hilo se detiene en el primer punto de conexión que encuentra.
+   - **A un lado**: los hilos giran hacia el punto pulsado, escalonados, sin cruzarse.
+   - Si no, los hilos terminan en la línea del clic, listos para continuar.
+3. Las teclas **1…9** eligen cuántos hilos trazar (por ejemplo 3 para un 3P+N sin neutro), **0** todos los
+   polos. **Esc** o el clic derecho anulan el primer clic.
+
+Todos los hilos se deshacen con un solo *Deshacer*.
+
 ### Uniones y cruces
 
 ![Uniones en T](../img/en/giunzioni.png)

@@ -47,7 +47,7 @@ formas*.
 ### Idioma de la interfaz
 
 En el primer arranque el programa usa el idioma del sistema si es italiano, inglés, francés, alemán,
-español o ruso. Se cambia en cualquier momento con *Ver ▸ Language · Lingua*. El idioma de los esquemas (cajetines,
+español, ruso o portugués de Brasil. Se cambia en cualquier momento con *Ver ▸ Language · Lingua*. El idioma de los esquemas (cajetines,
 listas, PDF) es un ajuste aparte: consulta el [capítulo 16](16-lingue.md).
 
 ## Primer arranque

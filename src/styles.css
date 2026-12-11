@@ -164,7 +164,7 @@ aside.right { border-left: 1px solid var(--border); background: var(--panel); }
 .center { background: var(--canvas-bg); }
 .canvas { flex: 1; width: 100%; min-height: 0; display: block; user-select: none; }
 .canvas.tool-select { cursor: default; }
-.canvas.tool-wire, .canvas.tool-place, .canvas.tool-text, .canvas.tool-quickWire, .canvas.tool-paste, .canvas.tool-wireLabels { cursor: crosshair; }
+.canvas.tool-wire, .canvas.tool-place, .canvas.tool-text, .canvas.tool-quickWire, .canvas.tool-multiWire, .canvas.tool-paste, .canvas.tool-wireLabels { cursor: crosshair; }
 .canvas text { font-family: Helvetica, Arial, sans-serif; }
 .log { height: 92px; overflow: auto; background: var(--panel); padding: 4px 8px; font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
 .log-warn { color: var(--warn); }

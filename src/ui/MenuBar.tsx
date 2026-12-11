@@ -165,6 +165,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         { label: tx('Filo'), key: keyLabel('wire'), run: tool({ kind: 'wire' }) },
         { label: tx('Collegamento rapido in verticale'), key: keyLabel('quickV'), run: tool({ kind: 'quickWire', axis: 'v' }), title: tx('Clic tra due punti di connessione uno sopra l\'altro') },
         { label: tx('Collegamento rapido in orizzontale'), key: keyLabel('quickH'), run: tool({ kind: 'quickWire', axis: 'h' }), title: tx('Clic tra due punti di connessione uno accanto all\'altro') },
+        { label: tx('Linea multipolare'), key: keyLabel('multiWire'), run: tool({ kind: 'multiWire' }), title: tx('Clic sul primo polo di un simbolo, poi clic dove finiscono i fili paralleli') },
         { label: tx('Filo in alto'), run: () => { st().setView('schema'); st().addRailWire('top'); }, disabled: page?.type !== 'multiline', title: tx('Filo orizzontale nella posizione fissa delle impostazioni del progetto, sotto quelli già messi') },
         { label: tx('Filo in basso'), run: () => { st().setView('schema'); st().addRailWire('bottom'); }, disabled: page?.type !== 'multiline', title: tx('Filo orizzontale nella posizione fissa in fondo alla pagina, dopo quelli già messi') },
         { label: tx('Bus di conduttori (modalità BUS)'), run: tool({ kind: 'wire', bundle: true }), title: tx('Una linea spessa porta più conduttori; i fili che vi entrano hanno il nome del conduttore (L1, PE…)') },

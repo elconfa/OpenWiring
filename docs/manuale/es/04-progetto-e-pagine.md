@@ -132,6 +132,18 @@ datos del proyecto.
 
 *La portada del proyecto de ejemplo.*
 
+Con la portada abierta, *Propiedades ▸ Portada ▸ Personalizar…* abre la ventana de la portada:
+
+- **Marco**: marco y cajetín como las demás páginas, solo el marco (sin cajetín llega hasta los márgenes de la hoja) o una hoja en blanco.
+- **Componer con bloques**: logotipo, nombre y descripción, filas de datos, revisiones y firmas se
+  convierten en bloques de la página. Se mueven arrastrándolos, se quitan con Supr y se vuelven a poner
+  desde la ventana, donde también se insertan la tabla *Tensiones utilizadas* y el *Estado de revisión de
+  las hojas*. *Volver a la portada predeterminada* devuelve cada parte a su sitio.
+- **Filas de datos**: solo aparecen las filas elegidas. *+ Añadir fila…* lista los datos del proyecto,
+  los campos del cajetín y las propiedades de proyecto que aún no están en la portada, más la fila libre;
+  ✕ quita una fila. Cambiar de cajetín no añade nada: un campo del cajetín elegido se mantiene si el
+  nuevo cajetín tiene un campo con el mismo nombre.
+
 ## Modelos de proyecto
 
 Un modelo conserva ajustes, cajetín, logotipo, ubicaciones y portada, sin los esquemas.

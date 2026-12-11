@@ -131,6 +131,18 @@ revision table and *Drawn*, *Checked*, *Approved* boxes. It updates by itself wi
 
 *The cover of the example project.*
 
+With the cover open, *Properties ▸ Cover ▸ Customize…* opens the cover window:
+
+- **Frame**: frame and title block like the other pages, frame only (without the title block it reaches the sheet margins), or a blank sheet.
+- **Compose with blocks**: logo, name and description, data rows, revisions and signatures become
+  blocks of the page. Drag them to move them, remove them with Del and put them back from the window,
+  where you can also insert the *Voltages used* table and the *Sheet revision status*. *Back to the
+  default cover* puts every part back in its place.
+- **Data rows**: only the chosen rows are shown. *+ Add row…* lists the project data, title block
+  fields and project properties not yet on the cover, plus the free row; ✕ removes a row. Changing the
+  title block adds nothing: a chosen title block field stays if the new title block has a field with
+  the same name.
+
 ## Project templates
 
 A template keeps settings, title block, logo, locations and cover, without the schematics.

@@ -195,7 +195,7 @@ export function PdfDialog() {
         <fieldset>
           <legend>{tx('Contenuto')}</legend>
           {!print && <>
-          <label title={tx('Elenco cliccabile di pagine e liste all\'inizio del PDF, prima della copertina; continua su più pagine se serve')}><input type="checkbox" checked={o.index} onChange={e => setO({ ...o, index: e.target.checked })} /> {tx('Pagina indice iniziale (cliccabile)')}</label>
+          <label title={tx('Elenco cliccabile delle sezioni (copertina, quadri, legenda, morsettiere, liste) all\'inizio del PDF, prima della copertina; tutte le pagine sono nelle pagine «Indice delle pagine»')}><input type="checkbox" checked={o.index} onChange={e => setO({ ...o, index: e.target.checked })} /> {tx('Pagina indice iniziale (cliccabile)')}</label>
           {ownIndex && o.index && <p className="muted small" style={{ paddingLeft: 22 }}>{tx('Il progetto ha già le pagine «Indice delle pagine»: questa pagina in più va prima della copertina.')}</p>}
           <label title={tx('I file PDF collegati agli articoli usati (schede tecniche, dichiarazioni CE e UL, manuali…), con una pagina di elenco; si scelgono i tipi da allegare, per esempio solo le dichiarazioni per il fascicolo tecnico; solo nell\'app desktop')}><input type="checkbox" checked={!!o.attachDocs} onChange={e => setO({ ...o, attachDocs: e.target.checked })} /> {tx('Documenti degli articoli allegati in fondo')}</label>
           {o.attachDocs && <div style={{ paddingLeft: 22 }}>

@@ -49,6 +49,7 @@ export function ActiveBar() {
       {btn('select', tx('Seleziona (Esc)'), { kind: 'select' }, tool.kind === 'select')}
       {btn('wire', tx('Filo'), { kind: 'wire' }, tool.kind === 'wire' && !tool.bus && !tool.bundle, 'wire')}
       {btn('quickV', tx('Collegamento rapido in verticale'), { kind: 'quickWire', axis: 'v' }, tool.kind === 'quickWire' && tool.axis === 'v', 'quickV')}
+      {btn('multiWire', tx('Linea multipolare'), { kind: 'multiWire' }, tool.kind === 'multiWire', 'multiWire')}
       {btn('quickH', tx('Collegamento rapido in orizzontale'), { kind: 'quickWire', axis: 'h' }, tool.kind === 'quickWire' && tool.axis === 'h', 'quickH')}
       <span className="ab-sep" />
       {last && (

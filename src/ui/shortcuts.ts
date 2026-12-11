@@ -49,6 +49,7 @@ export const COMMANDS: Command[] = [
   { id: 'pageNext', name: tn('Pagina successiva'), group: G_VIEW, keys: ['PagGiù'], run: () => A.stepPage(1) },
   { id: 'wire', name: tn('Filo'), group: G_DRAW, keys: ['W'], run: () => st().setTool({ kind: 'wire' }) },
   { id: 'quickV', name: tn('Collegamento rapido in verticale'), group: G_DRAW, keys: ['V'], schema: true, run: () => st().setTool({ kind: 'quickWire', axis: 'v' }) },
+  { id: 'multiWire', name: tn('Linea multipolare'), group: G_DRAW, keys: ['L'], schema: true, run: () => st().setTool({ kind: 'multiWire' }) },
   { id: 'quickH', name: tn('Collegamento rapido in orizzontale'), group: G_DRAW, keys: ['H'], schema: true, run: () => st().setTool({ kind: 'quickWire', axis: 'h' }) },
   { id: 'wireLabels', name: tn('Allinea numeri filo con una linea'), group: G_DRAW, keys: ['N'], schema: true, run: () => st().setTool({ kind: 'wireLabels' }) },
   { id: 'wireTicks', name: tn('Allinea le lineette di sezione e colore con una linea'), group: G_DRAW, keys: ['Maiusc+N'], schema: true, run: () => st().setTool({ kind: 'wireTicks' }) },

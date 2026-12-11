@@ -46,7 +46,7 @@ Estrai lo zip in una cartella (per esempio *Documenti\\OpenWiring-app*) e avvia 
 ### Lingua dell'interfaccia
 
 Al primo avvio il programma usa la lingua del sistema, se è italiano, inglese, francese, tedesco,
-spagnolo o russo. Si cambia in qualunque momento con *Visualizza ▸ Language · Lingua*. La lingua degli schemi
+spagnolo, russo o portoghese del Brasile. Si cambia in qualunque momento con *Visualizza ▸ Language · Lingua*. La lingua degli schemi
 (cartigli, liste, PDF) è un'altra impostazione: vedi il [capitolo 16](16-lingue.md).
 
 ## Primo avvio

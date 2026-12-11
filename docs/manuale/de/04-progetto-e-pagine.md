@@ -135,6 +135,18 @@ Projektdaten.
 
 *Das Deckblatt des Beispielprojekts.*
 
+Bei geöffnetem Deckblatt öffnet *Eigenschaften ▸ Deckblatt ▸ Anpassen…* das Fenster des Deckblatts:
+
+- **Rahmen**: Rahmen und Schriftfeld wie die anderen Seiten, nur der Rahmen (ohne Schriftfeld reicht er bis zu den Blatträndern) oder ein leeres Blatt.
+- **Aus Blöcken zusammenstellen**: Logo, Name und Beschreibung, Datenzeilen, Revisionen und Unterschriften
+  werden Blöcke der Seite. Man verschiebt sie durch Ziehen, entfernt sie mit Entf und fügt sie über das
+  Fenster wieder ein, wo sich auch die Tabelle *Verwendete Spannungen* und der *Revisionsstand der
+  Blätter* einfügen lassen. *Zurück zum Standard-Deckblatt* setzt jeden Teil an seinen Platz zurück.
+- **Datenzeilen**: nur die gewählten Zeilen erscheinen. *+ Zeile hinzufügen…* listet die Projektdaten,
+  die Felder des Schriftfelds und die Projekteigenschaften, die noch nicht auf dem Deckblatt sind, dazu
+  die freie Zeile; ✕ entfernt eine Zeile. Ein Wechsel des Schriftfelds fügt nichts hinzu: ein gewähltes
+  Schriftfeldfeld bleibt, wenn das neue Schriftfeld ein Feld mit demselben Namen hat.
+
 ## Projektvorlagen
 
 Eine Vorlage bewahrt Einstellungen, Schriftfeld, Logo, Orte und Deckblatt, ohne die Schaltpläne.

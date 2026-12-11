@@ -49,6 +49,25 @@ bornier `-X1`, câble `-1W1` et moteur `-1M1`.*
 Les points de connexion libres sont signalés en vert pendant le dessin. En arrivant sur un fil un peu de
 côté, le segment continue tout droit jusqu'au fil.
 
+### Ligne multipolaire (L1, L2, L3, N en une étape)
+
+Pour relier tous les pôles d'un appareil à la fois (un sectionneur 3P+N, un disjoncteur, un contacteur),
+appuie sur **L** ou *Accueil ▸ Dessin ▸ Multipolaire* :
+
+1. Clique sur le **premier pôle** du symbole. Les pôles côte à côte et tournés du même côté sont mis en
+   évidence.
+2. Déplace la souris : l'aperçu montre les fils parallèles. Clique là où ils doivent finir.
+   - **Sur les barres** : si les fils traversent au moins autant de lignes horizontales qu'il y a de fils
+     (les barres L1, L2, L3, N), le premier pôle va à la barre la plus éloignée, le deuxième à la
+     suivante, etc. Clique au-delà de la barre L1.
+   - **Sur un autre appareil** : chaque fil s'arrête sur le premier point de connexion rencontré.
+   - **Sur le côté** : les fils tournent vers le point cliqué, en escalier, sans se croiser.
+   - Sinon les fils finissent sur la ligne du clic, prêts à être prolongés.
+3. Les touches **1…9** choisissent le nombre de fils (par exemple 3 pour un 3P+N sans neutre), **0** tous
+   les pôles. **Échap** ou le clic droit annulent le premier clic.
+
+Tous les fils s'annulent avec un seul *Annuler*.
+
 ### Jonctions et croisements
 
 ![Jonctions en T](../img/en/giunzioni.png)

@@ -48,6 +48,24 @@ strip `-X1`, cable `-1W1` and motor `-1M1`.*
 Free connection points are highlighted in green while drawing. When arriving at a wire slightly off to the
 side, the segment continues straight up to the wire.
 
+### Multi-pole line (L1, L2, L3, N in one step)
+
+To connect all the poles of a device at once (a 3P+N switch, a circuit breaker, a contactor) press **L**
+or *Home ▸ Drawing ▸ Multi-pole*:
+
+1. Click the **first pole** of the symbol. The poles side by side and facing the same way are highlighted.
+2. Move the mouse: the preview shows the parallel wires. Click where they should end.
+   - **On busbars**: if the wires cross at least as many horizontal lines as there are wires (the L1, L2,
+     L3, N busbars), the first pole goes to the farthest busbar, the second to the next one and so on.
+     Click beyond the L1 busbar.
+   - **On another device**: each wire stops at the first connection point it meets.
+   - **To the side**: the wires turn towards the clicked point, in steps, without crossing.
+   - Otherwise the wires end on the line of the click, ready to be continued.
+3. Keys **1…9** choose how many wires to draw (for example 3 for a 3P+N without neutral), **0** all the
+   poles. **Esc** or right-click cancels the first click.
+
+All the wires are undone with a single *Undo*.
+
 ### Junctions and crossings
 
 ![T-junctions](../img/en/giunzioni.png)

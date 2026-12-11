@@ -7,7 +7,7 @@ import { socketCommonMarks } from '../model/plcSocket';
 import { REPORT_DEFAULTS, REPORT_X, reportColumns, styledHeadH, type ReportCol } from '../model/reportStyle';
 import { memo, type ReactNode } from 'react';
 import type { Project, Page, Prim, SymbolInstance, SymbolDef, Pt, FieldKey, TextItem, CableLine, StripStyle } from '../model/types';
-import { PAGE_W, PAGE_H, FRAME, COLUMNS, ROWS, WIRE_COLORS, WIRE_WIDTH_DEFAULT, wireDash, primLineType, textStylesOf, wireTextStyle, type TextStyleKey, type TextStyle } from '../model/types';
+import { PAGE_W, PAGE_H, FRAME, COLUMNS, ROWS, TITLE_TOP, TB_H, WIRE_COLORS, WIRE_WIDTH_DEFAULT, wireDash, primLineType, textStylesOf, wireTextStyle, type TextStyleKey, type TextStyle } from '../model/types';
 import { getSymbol, toWorld, readableText, primBounds, samePt, pairVertical, pairScale, pairCenter, pairToWorld } from '../model/geometry';
 import { contactPole } from '../model/symbols';
 import { contactImageRows, contactImageScale, rowGeometry, stackRows, BLADE_X } from '../model/contactImage';
@@ -16,7 +16,7 @@ import { DIR_VEC, type TNode } from '../model/wiringOrder';
 import { pageOfLocation, type CrossRefInfo } from '../model/devices';
 import { OVERVIEW, overviewRowHeight, type OverviewData } from '../model/plc';
 import { STRIP_LAYOUT, STRIP_TEXT, STRIP_COLS, stripTextOf, type StripSheetData } from '../model/terminals';
-import { COVER_DEFAULTS, coverLines, coverStyleOf } from '../model/cover';
+import { coverFixedDrawings, coverPartDrawing, coverStyleOf, coverUsesBlocks, type CoverDrawing } from '../model/cover';
 import { BALLOON_R, balloons, layoutOf, layoutView, legendBox, railUsage, type PositionRow } from '../model/layout';
 import { protocolOf, nodeIp } from '../model/network';
 import { translator } from '../model/i18n';
@@ -936,52 +936,27 @@ function ReportPage({ data }: { data?: ReportSheet }) {
   );
 }
 
-/** Copertina: logo, titolo, dati del progetto, tabella delle revisioni e caselle delle firme */
+/** Copertina di serie: logo, titolo, dati del progetto, revisioni e firme al loro posto (a blocchi: niente, ci pensano i blocchi) */
 function CoverPage({ project }: { project: Project }) {
-  const i = project.info, tb = project.titleBlock;
-  const { t } = translator(project);
-  const cx = PAGE_W / 2;
-  const s = coverStyleOf(project), D = COVER_DEFAULTS;
-  const logo = { ...D.logo, ...s.logo };
-  const labelSize = s.labelSize ?? D.labelSize, valueSize = s.valueSize ?? D.valueSize;
-  const rowsY = s.rowsY ?? D.rowsY, gap = s.rowGap ?? D.rowGap;
-  // Nomi di serie tradotti; quelli scritti dall'utente passano solo dal dizionario del progetto
-  const lines = coverLines(project, s).filter(l => !l.hidden);
-  const revs = (project.revisions ?? []).slice(-(s.revisions ?? D.revisions));
-  const signs = s.signatures ?? D.signatures;
+  if (coverUsesBlocks(project)) return null;
+  return <g>{coverFixedDrawings(project).map((d, i) => <CoverDrawingView key={i} d={d} />)}</g>;
+}
+
+/** Disegno di una parte della copertina */
+function CoverDrawingView({ d, selected }: { d: CoverDrawing; selected?: boolean }) {
+  const ink = selected ? SEL : look.ink;
   return (
     <g>
-      {tb?.logo && !logo.hidden && <image href={tb.logo} x={cx - logo.w / 2} y={logo.y} width={logo.w} height={logo.h} preserveAspectRatio="xMidYMid meet" />}
-      <text x={cx} y={s.titleY ?? D.titleY} fontSize={s.titleSize ?? D.titleSize} fontWeight={700} textAnchor="middle" fill={look.ink}>{t(i.name)}</text>
-      {i.description && <text x={cx} y={(s.titleY ?? D.titleY) + 10} fontSize={s.descSize ?? D.descSize} textAnchor="middle" fill={look.ink}>{t(i.description)}</text>}
-      {lines.map((l, k) => (
-        <g key={l.key}>
-          <text x={cx - 70} y={rowsY + k * gap} fontSize={labelSize} fill="#5b636d">{t(l.label)}</text>
-          <text x={cx - 20} y={rowsY + k * gap} fontSize={valueSize} fill={look.ink}>{(l.free ? l.value : t(l.value)) || '—'}</text>
-        </g>
-      ))}
-      {(s.revisions ?? D.revisions) > 0 && <g fontSize={2.6} fill={look.ink}>
-        <text x={FRAME.left + 10} y={190} fontWeight={600} fontSize={3}>{t('Revisioni')}</text>
-        {revs.map((r, k) => (
-          <g key={r.id}>
-            <text x={FRAME.left + 10} y={197 + k * 5}>{r.index}</text>
-            <text x={FRAME.left + 22} y={197 + k * 5}>{r.date}</text>
-            <text x={FRAME.left + 48} y={197 + k * 5}>{r.author}</text>
-            <text x={FRAME.left + 70} y={197 + k * 5}>{r.description.slice(0, 70)}</text>
-          </g>
-        ))}
-        {!revs.length && <text x={FRAME.left + 10} y={197} fill="#8a929c">{t('Nessuna revisione congelata')}</text>}
-      </g>}
-      {signs.map((l, k) => (
-        <g key={k}>
-          <rect x={FRAME.right - signs.length * 50 + k * 50} y={190} width={46} height={26} fill="none" stroke={look.ink} strokeWidth={0.3} />
-          <text x={FRAME.right - signs.length * 50 + 2 + k * 50} y={195} fontSize={2.6} fill="#5b636d">{t(l)}</text>
-          {project.coverSigners?.[k]?.name && <text x={FRAME.right - signs.length * 50 + 2 + k * 50} y={200} fontSize={3} fill={look.ink}>{project.coverSigners[k].name}</text>}
-          {project.coverSigners?.[k]?.date && <text x={FRAME.right - signs.length * 50 + 2 + k * 50} y={214} fontSize={2.6} fill={look.ink}>{project.coverSigners[k].date}</text>}
-        </g>
-      ))}
+      {d.image && <image href={d.image.href} x={d.image.x} y={d.image.y} width={d.image.w} height={d.image.h} preserveAspectRatio="xMidYMid meet" />}
+      {d.rects.map((r, i) => <rect key={`r${i}`} x={r.x} y={r.y} width={r.w} height={r.h} fill="none" stroke={ink} strokeWidth={0.3} />)}
+      {d.texts.map((t, i) => <text key={`t${i}`} x={t.x} y={t.y} fontSize={t.size} textAnchor={t.anchor} fontWeight={t.bold ? 700 : undefined} fill={selected ? SEL : t.muted ? '#5b636d' : look.ink}>{t.s}</text>)}
     </g>
   );
+}
+
+/** Parte della copertina come blocco spostabile */
+function CoverBlockView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
+  return <g data-id={block.id}><CoverDrawingView d={coverPartDrawing(project, block.part ?? 'title', block)} selected={selected} /></g>;
 }
 
 /** Nuvoletta di revisione attorno a un ingombro: archi lungo il perimetro */
@@ -1472,7 +1447,8 @@ export function PageContent({ project, page, pageIndex, derived, selection, offs
   return (
     <g fontFamily={lk.font}>
       {!bare && <rect x={0} y={0} width={PAGE_W} height={PAGE_H} fill={lk.c.paper} />}
-      {!bare && <Frame project={project} page={page} pageIndex={pageIndex} />}
+      {!bare && (page.type !== 'cover' || !coverStyleOf(project).frame) && <Frame project={project} page={page} pageIndex={pageIndex} />}
+      {!bare && page.type === 'cover' && coverStyleOf(project).frame === 'border' && <rect x={FRAME.left} y={FRAME.top} width={FRAME.right - FRAME.left} height={TITLE_TOP + TB_H - FRAME.top} fill="none" stroke={look.ink} strokeWidth={look.w.frame} />}
       {derived.projected && <ProjectedZone project={project} page={page} data={derived.projected} />}
       {page.type === 'plc' && <g transform={fixedLayoutFit()}><PlcOverview data={derived.overview} t={L.t} S={drawingStyleOf(project, 'plc')} /></g>}
       {page.type === 'strip' && <g transform={fixedLayoutFit()}><StripDiagram data={derived.stripSheet} t={L.t} style={stripTextOf(project)} cols={project.settings?.stripStyle} /></g>}
@@ -1556,6 +1532,7 @@ export function PageContent({ project, page, pageIndex, derived, selection, offs
         if (e.kind === 'zone' || e.kind === 'nofit') return null; // riquadri di luogo sotto a tutto, «non montato» sopra
         if (e.kind === 'image') return e.front ? <ImageView key={e.id} img={e} selected={sel} offset={off} /> : null;
         if (e.kind === 'block' && (e.block === 'station' || e.block === 'revgrid')) return <g key={e.id} transform={tr}><StationMiniView project={project} block={e} selected={sel} /></g>;
+        if (e.kind === 'block' && e.block === 'cover') return <g key={e.id} transform={tr}><CoverBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block') return <g key={e.id} transform={tr}><VoltageTableView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'text') {
           return <RichText key={e.id} t={{ ...e, text: L.t(e.text) }} transform={e.rot ? `${tr ?? ''} rotate(${e.rot} ${e.x} ${e.y})`.trim() : tr} fill={sel ? SEL : look.ink} />;

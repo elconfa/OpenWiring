@@ -49,6 +49,25 @@ Hersteller ([Kapitel 13](13-macro-simboli-cartigli.md) und [Kapitel 7](07-dispos
 Freie Anschlusspunkte werden beim Zeichnen grün markiert. Trifft man einen Draht etwas seitlich, läuft der
 Abschnitt gerade bis zum Draht weiter.
 
+### Mehrpolige Leitung (L1, L2, L3, N in einem Schritt)
+
+Um alle Pole eines Geräts auf einmal anzuschließen (ein Trennschalter 3P+N, ein Leitungsschutzschalter,
+ein Schütz), drücke **L** oder *Start ▸ Zeichnung ▸ Mehrpolig*:
+
+1. Klicke auf den **ersten Pol** des Symbols. Die nebeneinander liegenden, gleich ausgerichteten Pole
+   werden hervorgehoben.
+2. Bewege die Maus: die Vorschau zeigt die parallelen Drähte. Klicke dorthin, wo sie enden sollen.
+   - **Auf Schienen**: kreuzen die Drähte mindestens so viele waagerechte Linien, wie es Drähte gibt (die
+     Schienen L1, L2, L3, N), geht der erste Pol zur entferntesten Schiene, der zweite zur nächsten usw.
+     Klicke jenseits der Schiene L1.
+   - **Auf ein anderes Gerät**: jeder Draht endet am ersten Anschlusspunkt, den er trifft.
+   - **Seitlich**: die Drähte knicken stufenweise zum geklickten Punkt ab, ohne sich zu kreuzen.
+   - Sonst enden die Drähte auf der Linie des Klicks und können weitergezogen werden.
+3. Die Tasten **1…9** wählen die Anzahl der Drähte (z. B. 3 für ein 3P+N ohne Neutralleiter), **0** alle
+   Pole. **Esc** oder Rechtsklick verwerfen den ersten Klick.
+
+Alle Drähte werden mit einem einzigen *Rückgängig* entfernt.
+
 ### Abzweige und Kreuzungen
 
 ![T-Abzweige](../img/en/giunzioni.png)

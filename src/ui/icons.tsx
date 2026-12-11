@@ -52,6 +52,7 @@ const ICONS: Record<string, ReactNode> = {
   select: P('M5 4l6.5 16 2.4-6.6L20.5 11z'),
   wire: <>{P('M5 6h7v12h7')}{dot(4.5, 6, 1.8)}{dot(19.5, 18, 1.8)}</>,
   quickV: <>{P('M7 4h10 M7 20h10 M12 4v16')}{dot(12, 4, 1.8)}{dot(12, 20, 1.8)}</>,
+  multiWire: <>{P('M6 19V4 M10 19V8 M14 19V12 M18 19V16 M6 4h14 M10 8h10 M14 12h6')}{dot(6, 19, 1.6)}{dot(10, 19, 1.6)}{dot(14, 19, 1.6)}{dot(18, 19, 1.6)}</>,
   quickH: <>{P('M4 7v10 M20 7v10 M4 12h16')}{dot(4, 12, 1.8)}{dot(20, 12, 1.8)}</>,
   wireNumbers: <>{P('M6 3.5v17 M12 3.5v17 M18 3.5v17')}<path d="M3 12h18" strokeDasharray="2 2" /></>,
   bundle: <><path d="M3 7.5h18" strokeWidth={3.6} />{P('M7 7.5V20 M12 7.5V20 M17 7.5V20')}</>,

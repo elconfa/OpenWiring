@@ -48,6 +48,24 @@ morsettiera `-X1`, cavo `-1W1` e motore `-1M1`.*
 I punti di connessione liberi sono evidenziati in verde durante il disegno. Arrivando su un filo un po' di
 lato, il tratto prosegue dritto fino al filo.
 
+### Linea multipolare (L1, L2, L3, N in un passo)
+
+Per collegare tutti i poli di un apparecchio insieme (un sezionatore 3P+N, un magnetotermico, un
+contattore) premi **L** o *Home ▸ Disegno ▸ Multipolare*:
+
+1. Clicca sul **primo polo** del simbolo. I poli affiancati e rivolti dalla stessa parte si evidenziano.
+2. Muovi il mouse: l'anteprima mostra i fili paralleli. Clicca dove devono finire.
+   - **Sulle sbarre**: se i fili attraversano almeno tante linee orizzontali quanti sono (le sbarre L1,
+     L2, L3, N), il primo polo va alla sbarra più lontana, il secondo alla successiva e così via. Clicca
+     oltre la sbarra L1.
+   - **Su un altro apparecchio**: ogni filo si ferma sul primo punto di connessione che incontra.
+   - **Di lato**: i fili girano ad angolo verso il punto cliccato, a scalini, senza incrociarsi.
+   - Altrimenti i fili finiscono sulla linea del clic, pronti per continuare.
+3. I tasti **1…9** scelgono quanti fili tirare (per esempio 3 per un 3P+N senza neutro), **0** tutti
+   i poli. **Esc** o tasto destro annullano il primo clic.
+
+Tutti i fili si annullano con un solo *Annulla*.
+
 ### Giunzioni e incroci
 
 ![Giunzioni a T](../img/it/giunzioni.png)

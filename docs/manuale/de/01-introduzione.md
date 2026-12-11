@@ -47,7 +47,7 @@ ausführen* wählen.
 ### Sprache der Oberfläche
 
 Beim ersten Start verwendet das Programm die Systemsprache, wenn es Italienisch, Englisch, Französisch,
-Deutsch, Spanisch oder Russisch ist. Sie lässt sich jederzeit unter *Ansicht ▸ Language · Lingua* ändern. Die Sprache
+Deutsch, Spanisch, Russisch oder brasilianisches Portugiesisch ist. Sie lässt sich jederzeit unter *Ansicht ▸ Language · Lingua* ändern. Die Sprache
 der Schaltpläne (Schriftfelder, Listen, PDF) ist eine eigene Einstellung: siehe [Kapitel 16](16-lingue.md).
 
 ## Erster Start

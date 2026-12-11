@@ -10,13 +10,19 @@ const catalog: string[] = JSON.parse(readFileSync(join(ROOT, 'src/i18n/catalog.j
 const ph = (s: string) => (s.match(/\{\d+\}/g) ?? []).sort().join();
 
 describe('lingue dell\'interfaccia', () => {
-  for (const lang of ['en', 'fr', 'de', 'es', 'ru']) {
+  for (const lang of ['en', 'fr', 'de', 'es', 'ru', 'pt']) {
     it(`${lang}: tutti i testi tradotti con gli stessi segnaposto`, () => {
       const dict: Record<string, string> = JSON.parse(readFileSync(join(ROOT, `src/i18n/ui.${lang}.json`), 'utf8'));
       expect(catalog.filter(k => !dict[k])).toEqual([]);
       expect(catalog.filter(k => dict[k] && ph(dict[k]) !== ph(k))).toEqual([]);
     });
   }
+  it('pt: un testo che manca ancora si mostra in inglese, non in italiano', async () => {
+    const ui = await import('../src/i18n/ui');
+    ui.setUiLang('pt');
+    expect(ui.tx('Salva')).toBe('Salvar');
+    ui.setUiLang('it');
+  });
   it('tx traduce e sostituisce i segnaposto', async () => {
     const ui = await import('../src/i18n/ui');
     ui.setUiLang('en');

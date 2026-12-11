@@ -190,3 +190,87 @@ export function quickWirePath(p: Project, pg: Page, click: Pt, axis: 'h' | 'v', 
   if (pg.elements.some(e => e.kind === 'wire' && e.points.length === 2 && ((samePt(e.points[0], a) && samePt(e.points[1], b)) || (samePt(e.points[0], b) && samePt(e.points[1], a))))) return undefined;
   return pts.map(q => ({ ...q }));
 }
+
+/**
+ * Linea multipolare (tasto L, issue #2): i punti di connessione di un simbolo affiancati e rivolti
+ * dalla stessa parte (es. 1-3-5-7 di un sezionatore 3P+N), a partire dal punto più vicino al clic
+ * e verso il lato con più punti; n = quanti (tutti se manca).
+ */
+export function multiWireGroup(p: Project, pg: Page, click: Pt, tol: number, n?: number): PagePin[] | undefined {
+  const pins = pagePins(p, pg);
+  let first: PagePin | undefined, bd = tol;
+  for (const q of pins) { const d = Math.hypot(q.p.x - click.x, q.p.y - click.y); if (d <= bd) { bd = d; first = q; } }
+  if (!first) return undefined;
+  const vert = first.dir === 'up' || first.dir === 'down';
+  const al = (q: Pt) => (vert ? q.y : q.x), la = (q: Pt) => (vert ? q.x : q.y);
+  const row = pins.filter(q => q.inst.id === first!.inst.id && q.dir === first!.dir && eq(al(q.p), al(first!.p)))
+    .sort((a, b) => la(a.p) - la(b.p));
+  const i = row.findIndex(q => q.pinId === first!.pinId);
+  const after = row.slice(i), before = row.slice(0, i + 1).reverse();
+  const side = after.length >= before.length ? after : before;
+  return side.slice(0, Math.max(1, n ?? side.length));
+}
+
+/**
+ * Fili della linea multipolare dal gruppo verso il punto to:
+ * - to davanti ai punti (nella loro larghezza): fili dritti fino alla linea di to; ogni filo si ferma
+ *   sul primo punto di connessione affacciato di un altro simbolo; se tutti i fili attraversano
+ *   almeno tanti fili trasversali (le sbarre L1, L2, L3, N…) quanti sono, il primo filo va alla
+ *   sbarra più lontana, il secondo alla successiva e così via (L1 al polo 1);
+ * - to di lato: i fili girano ad angolo verso to, a scalini del passo dei poli, senza incrociarsi.
+ */
+export function multiWirePaths(p: Project, pg: Page, group: PagePin[], to: Pt): Pt[][] {
+  if (!group.length) return [];
+  const dir = group[0].dir;
+  const vert = dir === 'up' || dir === 'down';
+  const al = (q: Pt) => (vert ? q.y : q.x), la = (q: Pt) => (vert ? q.x : q.y);
+  const mk = (a: number, l: number): Pt => (vert ? { x: l, y: a } : { x: a, y: l });
+  const sgn = vert ? STEP[dir].y : STEP[dir].x;
+  const a0 = al(group[0].p);
+  const end = snap(al(to)), lat = snap(la(to));
+  const depth = (end - a0) * sgn;
+  if (depth < 0.99) return [];
+  const lats = group.map(g => la(g.p));
+  const lo = Math.min(...lats), hi = Math.max(...lats);
+  const gaps = lats.slice(1).map((v, i) => Math.abs(v - lats[i])).filter(v => v > 0.01);
+  const pitch = gaps.length ? Math.min(...gaps) : 4;
+  const ahead = (v: number) => (v - a0) * sgn > 0.01 && (v - end) * sgn <= 0.01;
+  // Dritti
+  if (lat >= lo - pitch / 2 && lat <= hi + pitch / 2) {
+    const others = pagePins(p, pg).filter(q => q.inst.id !== group[0].inst.id && q.dir === OPPOSITE[dir]);
+    const stops = group.map(g => others.filter(q => eq(la(q.p), la(g.p)) && ahead(al(q.p)))
+      .sort((m, n) => (al(m.p) - al(n.p)) * sgn)[0]);
+    const free = group.filter((_, i) => !stops[i]);
+    // Sbarre: segmenti trasversali davanti a tutti i fili liberi
+    const levels = new Set<number>();
+    for (const e of pg.elements) {
+      if (e.kind !== 'wire' || e.bundle !== undefined) continue;
+      for (let i = 0; i < e.points.length - 1; i++) {
+        const s = e.points[i], t = e.points[i + 1];
+        if (!eq(al(s), al(t)) || !ahead(al(s))) continue;
+        const [m, M] = la(s) < la(t) ? [la(s), la(t)] : [la(t), la(s)];
+        if (free.every(g => la(g.p) >= m - 0.01 && la(g.p) <= M + 0.01)) levels.add(Math.round(al(s) * 100) / 100);
+      }
+    }
+    const rails = [...levels].sort((m, n) => (n - m) * sgn);
+    const useRails = free.length > 0 && rails.length >= free.length;
+    const order = [...free].sort((m, n) => la(m.p) - la(n.p));
+    return group.map((g, i) => {
+      const stop = stops[i];
+      if (stop) return [{ ...g.p }, { ...stop.p }];
+      const lv = useRails ? rails[order.indexOf(g)] : end;
+      return [{ ...g.p }, mk(lv, la(g.p))];
+    });
+  }
+  // Ad angolo: il filo più vicino al lato della curva gira per primo
+  const right = lat > hi;
+  const byNear = [...group].sort((m, n) => (right ? la(n.p) - la(m.p) : la(m.p) - la(n.p)));
+  const k = group.length;
+  const minTurn = Math.max(1, pitch / 2);
+  const shift = Math.max(0, minTurn - (depth - (k - 1) * pitch));
+  return group.map(g => {
+    const r = byNear.indexOf(g);
+    const turn = a0 + sgn * (depth - (k - 1 - r) * pitch + shift);
+    return [{ ...g.p }, mk(turn, la(g.p)), mk(turn, lat)];
+  });
+}

@@ -9,6 +9,7 @@ import { computeNetlist, withNetlistCache } from './netlist';
 import { translator } from './i18n';
 import { stationMiniBox } from './stationMini';
 import { revGridBox } from './revisionGrid';
+import { coverPartDrawing } from './cover';
 import { getSymbol } from './geometry';
 import { tn } from '../i18n/ui';
 
@@ -82,6 +83,7 @@ export const voltageRows = (project: Project): VoltageRow[] => project.voltages 
 export function blockBox(project: Project, b: BlockItem): { x0: number; y0: number; x1: number; y1: number } {
   if (b.block === 'station') return stationMiniBox(project, b);
   if (b.block === 'revgrid') return revGridBox(project, b);
+  if (b.block === 'cover') return coverPartDrawing(project, b.part ?? 'title', b).box;
   const V = VOLTAGE_TABLE;
   const w = V.cols[0] + V.cols[1] + V.cols[2];
   const h = V.titleH + V.headH + V.rowH * Math.max(1, voltageRows(project).length);

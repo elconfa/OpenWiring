@@ -11,7 +11,7 @@
 | Option | Effet |
 |---|---|
 | *Celles cochées dans la liste ci-dessous*, *Page courante seulement*, *Une page*, *Pages* | quelles pages ; l'intervalle s'écrit avec les numéros du projet (`1-3, 5` ou `200-205`) |
-| *Page d'index initiale* | index cliquable des pages et des listes |
+| *Page d'index initiale* | résumé cliquable : où commence chaque section (couverture, armoires, légende, borniers, listes), avec sa plage de pages ; toutes les pages sont listées dans les pages *Index des pages* |
 | *Listes à la fin* | nomenclature, appareils, bornes, connexions, E/S API après les schémas |
 | *Noir et blanc pour l'impression* | fils et numéros de fil en noir |
 | *Fichier compact (plus petit)* | activé par défaut : fichier environ dix fois plus petit, même dessin, renvois et signets toujours cliquables |

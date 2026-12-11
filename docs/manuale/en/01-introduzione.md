@@ -46,7 +46,7 @@ Extract the zip into a folder (for example *Documents\\OpenWiring-app*) and star
 ### Interface language
 
 On first start the program uses the language of the system if it is Italian, English, French, German,
-Spanish or Russian. You can change it at any time with *View ▸ Language · Lingua*. The language of the schematics
+Spanish, Russian or Brazilian Portuguese. You can change it at any time with *View ▸ Language · Lingua*. The language of the schematics
 (title blocks, lists, PDF) is a separate setting: see [chapter 16](16-lingue.md).
 
 ## First start

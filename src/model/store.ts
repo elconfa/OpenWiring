@@ -88,6 +88,8 @@ export type Tool =
   | { kind: 'wireTicks' }
   /** Collegamento rapido: clic tra due punti di connessione in colonna (v) o in riga (h) */
   | { kind: 'quickWire'; axis: 'h' | 'v' }
+  /** Linea multipolare: clic su un polo di un simbolo, clic dove finiscono i fili paralleli */
+  | { kind: 'multiWire' }
   /** Incolla al puntatore: gli elementi copiati seguono il mouse e si posano con un clic */
   | { kind: 'paste' }
   /** Morsetti in fila: fili scelti con una linea o con Ctrl/Cmd+clic, nell'ordine di numerazione */
@@ -319,6 +321,8 @@ export interface State {
   /** Filo disegnato: si spezza sui punti di connessione che attraversa */
   /** Disegna un filo; bundle: bus di conduttori con quel nome ("" = senza nome). Restituisce il filo nuovo */
   addWire(points: Pt[], bus?: string, bundle?: string): Wire;
+  /** Più fili insieme (linea multipolare), annullabili con un solo passo */
+  addWires(paths: Pt[][]): Wire[];
   /** Conduttore del bus a cui si collega un estremo del filo (0 iniziale, 1 finale; "" = nessuno) */
   setWireTap(wireId: string, end: 0 | 1, name: string): void;
   /** Bus fili: conduttore ai fili che lo toccano sulla sua pagina, da sinistra a destra (vedi nameTapsInOrder) */
@@ -1464,6 +1468,13 @@ export const useStore = create<State>((set, get) => {
       const w: Wire = { kind: 'wire', id: uid('w'), points, ...(bus ? { bus } : {}), ...(bundle !== undefined ? { bundle } : {}) };
       get().commit(p => { const pg = currentPage(p, pageId); pg.elements.push(w); splitWiresAtPins(p, pg, [w.id]); });
       return w;
+    },
+    addWires(paths) {
+      const pageId = get().pageId;
+      const ws: Wire[] = paths.filter(pts => pts.length >= 2).map(points => ({ kind: 'wire', id: uid('w'), points }));
+      if (!ws.length) return ws;
+      get().commit(p => { const pg = currentPage(p, pageId); pg.elements.push(...ws); splitWiresAtPins(p, pg, ws.map(w => w.id)); });
+      return ws;
     },
     nameBundleTaps(bundleWireId) {
       let n = 0;

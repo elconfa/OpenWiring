@@ -21,6 +21,7 @@ import { useBundleData, BundleTapsTable, BundleConductorChips } from './BundleTa
 import { ConductorPicker } from './ConductorPicker';
 import { PiecesSelect } from './CablesView';
 import { ConductorSwatch } from './CablesView';
+import { COVER_PARTS } from '../model/cover';
 import { PROTOCOLS, protocolLabel, GENERIC_BUS, networkLinks, panelLabel, panelAncestors, devicePanels, BUS_CABLE_TYPES, IP_PROTOCOLS, busCableGroups, nodeIp, isIp, netmask, parseIp, networkOfIp } from '../model/network';
 import { LANGS } from '../model/i18n';
 import type { Lang, TerminalTextDir, ExtraPart, Part, UserPropAssign, RailSetting } from '../model/types';
@@ -314,6 +315,15 @@ export function PropertyPanel({ derived }: { derived: Derived }) {
           <Field type="number" value={String(b.cols ?? REV_GRID.cols)} onCommit={v => { const n = parseInt(v, 10); st().updateElement(b.id, { cols: n >= 4 && n <= 40 && n !== REV_GRID.cols ? n : undefined }); }} />
         </Row>
         <p className="muted small">{tx('Sotto ogni foglio l\'ultima revisione che l\'ha cambiato: casella vuota = come alla prima emissione, # = foglio non presente. Si aggiorna a ogni rilascio; si sposta trascinandola.')}</p>
+      </Group>
+    );
+  } else if (selected.length === 1 && selected[0].kind === 'block' && selected[0].block === 'cover') {
+    const part = COVER_PARTS.find(([k]) => k === (selected[0].kind === 'block' ? selected[0].part : ''));
+    body = (
+      <Group title={tx('Copertina')}>
+        <Row label={tx('Blocco')}>{part ? tx(part[1]) : '—'}</Row>
+        <Row label=""><button onClick={() => st().setDialog('cover')}>{tx('Personalizza…')}</button></Row>
+        <p className="muted small">{tx('Si sposta trascinandolo e si toglie con Canc; si rimette da Copertina ▸ Personalizza.')}</p>
       </Group>
     );
   } else if (selected.length === 1 && selected[0].kind === 'block' && selected[0].block === 'station') {

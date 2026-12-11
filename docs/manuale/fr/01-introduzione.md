@@ -49,7 +49,7 @@ complémentaires ▸ Exécuter quand même*.
 ### Langue de l'interface
 
 Au premier démarrage, le logiciel utilise la langue du système si c'est l'italien, l'anglais, le français,
-l'allemand, l'espagnol ou le russe. Elle se change à tout moment avec *Affichage ▸ Language · Lingua*. La langue des
+l'allemand, l'espagnol, le russe ou le portugais du Brésil. Elle se change à tout moment avec *Affichage ▸ Language · Lingua*. La langue des
 schémas (cartouches, listes, PDF) est un réglage distinct : voir le [chapitre 16](16-lingue.md).
 
 ## Premier démarrage
