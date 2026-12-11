@@ -18,8 +18,13 @@ export interface PartEntry {
 export interface LibraryIndex { symbols: CommunityEntry[]; titleblocks: TitleBlockEntry[]; parts: PartEntry[] }
 export type ItemKind = keyof LibraryIndex;
 
-/** Provenienze degli articoli che si possono condividere (assente = scritto dall'utente) */
-const PART_SOURCES = ['inserimento manuale', 'OpenWiring', COMMUNITY_SOURCE, COMMUNITY_SOURCE_OLD];
+/**
+ * Provenienze degli articoli importati, che non si condividono: file dei produttori (XML, EDZ, ZIP, HTML),
+ * listini (CSV), Excel, EPLAN Data Portal. Ogni altra provenienza (vuota, «ElettroCAD» o «OpenWiring» per gli
+ * articoli scritti a mano, «inserimento manuale», libreria della comunità) si può condividere.
+ * Uguale a IMPORTED_PART in scripts/lib.mjs del repository.
+ */
+export const IMPORTED_PART = /\.(xml|edz|zip|csv|xlsx?|html?)\b|EPLAN|Data Portal|\bEDZ\b|^Excel$/i;
 /** Campi degli articoli che si condividono */
 const PART_FIELDS = ['partNr', 'typeNr', 'orderNr', 'manufacturer', 'descr1', 'descr2', 'productGroup', 'width', 'height', 'depth', 'weight', 'powerLoss', 'symbolId', 'functionTemplates', 'cable', 'kit', 'connectorType', 'terminal'] as const;
 const BUILTIN = new Set(BUILTIN_SYMBOLS.map(s => s.id));
@@ -61,7 +66,7 @@ export function installedTitleBlock(e: TitleBlockEntry, text: string): TitleBloc
 
 /** Perché un articolo non si può condividere */
 export function partBlock(p: Part): string | undefined {
-  if (p.source !== undefined && p.source !== '' && !PART_SOURCES.includes(p.source)) return tx('importato ({0}): si condividono solo gli articoli scritti da te', p.source);
+  if (p.source && IMPORTED_PART.test(p.source)) return tx('importato ({0}): si condividono solo gli articoli scritti da te', p.source);
   return undefined;
 }
 

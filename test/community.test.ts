@@ -97,6 +97,9 @@ describe('cartigli e articoli della comunità', () => {
     expect(partBlock(part())).toBeUndefined();
     expect(partBlock(part({ source: 'catalogo.edz' }))).toBeTruthy();
     expect(partBlock(part({ source: 'Siemens.xml' }))).toBeTruthy();
+    // Scritti a mano (anche con il nome vecchio del programma): si possono condividere
+    for (const source of ['ElettroCAD', 'OpenWiring', '', undefined]) expect(partBlock(part({ source }))).toBeUndefined();
+    for (const source of ['ETA.PM12.xml/ETA.PM12.xml', 'EPLAN Data Portal - SE.html (EPLAN Data Portal)', 'listino.csv', 'XPS-AFL.zip/XPS-AFL/parts/a.xml', 'Excel']) expect(partBlock(part({ source }))).toBeTruthy();
   });
   it('un articolo collegato a un simbolo personale porta con sé il simbolo, con l\'id che avrà nella comunità', async () => {
     const sym = lamp({ id: 'user:lamp' });
