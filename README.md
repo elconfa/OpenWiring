@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>CAD elettrico open source per schemi multifilari, quadri, morsettiere, cavi e PLC</b><br>
-  macOS · Windows · interfaccia in italiano, English, Français, Deutsch, Español, Русский
+  macOS · Windows · interfaccia in italiano, English, Français, Deutsch, Español, Русский, Português (Brasil)
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@ desktop su **macOS** e **Windows** (Electron) e anche nel browser.
 *Il progetto d'esempio in 35 secondi: lo schema si disegna, i rimandi incrociati si aggiornano da soli,
 la libreria si filtra per funzione, poi PLC, morsettiere, cavi, schema di rete, liste e PDF.*
 
-> **Stato:** versione 2.1.15 Schema elettrico, morsettiere, cavi, PLC e layout 2D del quadro sono
+> **Stato:** versione 2.1.18 Schema elettrico, morsettiere, cavi, PLC e layout 2D del quadro sono
 > utilizzabili; il layout 3D e la firma digitale delle app non ci sono ancora: vedi [Roadmap](#roadmap).
 
 ---
@@ -489,9 +489,9 @@ ponticelli, articolo e posizione cliccabile.
 
 ## Testi multilingua
 
-- **Interfaccia in sei lingue**: italiano, inglese, francese, tedesco, spagnolo e russo (*Visualizza ▸ Language ·
-  Lingua*; al primo avvio quella del sistema). L'assistente IA risponde nella lingua dell'interfaccia e il
-  manuale (*Aiuto ▸ Manuale*) è disponibile nelle stesse sei lingue.
+- **Interfaccia in sette lingue**: italiano, inglese, francese, tedesco, spagnolo, russo e portoghese del Brasile
+  (*Visualizza ▸ Language · Lingua*; al primo avvio quella del sistema). L'assistente IA risponde nella lingua
+  dell'interfaccia e il manuale (*Aiuto ▸ Manuale*) è disponibile in sei lingue (tutte tranne il portoghese).
 - I testi si scrivono in italiano; il **dizionario di progetto** (scheda *Liste → Traduzioni*) contiene
   inglese e tedesco per titoli di pagina, testi liberi, descrizioni dei dispositivi, luoghi, commenti PLC e
   campi del cartiglio.
@@ -1181,7 +1181,7 @@ Proposte e segnalazioni si raccolgono nelle [Issues](https://github.com/elconfa/
 - [x] Collegamento automatico, collegamento rapido (V/H), filo spezzato sui punti di connessione attraversati, incolla al puntatore, allineamento, testi dei simboli spostabili a mano, testi dei morsetti paralleli o perpendicolari, immagine dei contatti per bobina con i disegni dei contatti, testo libero a capo in un riquadro, gruppi I/O PLC con testi grandi a capo, riquadri allargabili e a scomparsa, impostazioni del progetto in una finestra, cartelle predefinite, Aiuto ▸ Informazioni (0.29)
 - [x] Libreria dei simboli in una cartella (un file per simbolo, sottocartelle come gruppi) vista anche dagli agenti IA, editor dei componenti in stile CAD (copia e incolla, maniglie, rotazione, annulla), blocchetti I/O PLC con variabile e commento a 1 e 2 morsetti, unione dei componenti con la stessa sigla, import EPLAN da XML con la macro (0.21)
 - [x] Editor dei componenti con grafica, ingressi, uscite, morsetti e testi del componente; componenti preferiti; simbolo di base modificato al suo posto nella libreria (0.20)
-- [x] Interfaccia in italiano, inglese, francese, tedesco e spagnolo; manuale completo nelle stesse cinque lingue (0.19); russo come sesta lingua
+- [x] Interfaccia in italiano, inglese, francese, tedesco e spagnolo; manuale completo nelle stesse cinque lingue (0.19); russo come sesta lingua; portoghese del Brasile come settima, dalla comunità (2.1.18)
 - [x] Assistente IA integrato (Claude, ChatGPT, Gemini con account o chiave API), traduzioni con l'IA, pagine automatiche con indice e lista d'acquisto, navigatore dei dispositivi con modifica in blocco ed Excel, struttura =/+, evidenziazione del potenziale, stampa diretta, DXF di tutto il progetto, testi dei simboli sempre leggibili (0.18)
 - [x] Import di schemi da PDF (SEE Electrical), numero filo attraverso i morsetti, colore del conduttore, rimandi con le pagine di fianco alla freccia (0.17)
 - [x] Numeri filo in un punto libero del filo, nuove frecce dei rimandi (0.16)
