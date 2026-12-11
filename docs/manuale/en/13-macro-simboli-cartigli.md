@@ -117,7 +117,9 @@ the maintainer's approval.
 **What can be shared.**
 - **Symbols** you drew. Those imported from EPLAN or manufacturer catalogues (EDZ, EPLAN Data Portal,
   DXF), from QElectroTech or from PDF schematics cannot be sent: the app shows them in grey with the
-  reason. A DXF you drew yourself (for example in AutoCAD) can be shared if you choose *my own DXF drawing
+  reason; in the symbol properties their origin is read-only. For other symbols *Reference / origin* is a
+  free field for the document you took the data from (for example the manual and page): it goes with the
+  symbol to the library. A DXF you drew yourself (for example in AutoCAD) can be shared if you choose *my own DXF drawing
   (not from a manufacturer)* when importing it; the choice can also be changed in *Origin* in the symbol
   properties.
 - **Title blocks** you drew, without logos, company names or customer data: the app shows the fixed

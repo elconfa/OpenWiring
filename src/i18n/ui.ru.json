@@ -4237,5 +4237,10 @@
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Постоянные тексты: {0} (удалите названия фирм или клиентов)",
   "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Текст скопирован в буфер обмена, форма открыта в браузере: вставьте его в поле для скопированного текста, отметьте заявление и отправьте (часть {0} из {1}).",
   "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "слишком большой ({0} КБ, максимум 1024 КБ): упростите графику",
-  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Слишком большие для отправки из браузера (не более примерно 60 КБ каждый): {0}. Отправьте их «С подключённым аккаунтом GitHub»."
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Слишком большие для отправки из браузера (не более примерно 60 КБ каждый): {0}. Отправьте их «С подключённым аккаунтом GitHub».",
+  "Documento da cui hai preso i dati (manuale, catalogo, pagina): resta con il simbolo e lo accompagna nella libreria della comunità": "Документ, из которого взяты данные (руководство, каталог, страница): он остаётся с символом и попадает с ним в библиотеку сообщества",
+  "es. Manuale RCX3 U/M E V3.16, pag. 3-10": "напр. Руководство RCX3 U/M E V3.16, с. 3-10",
+  "Questo testo indica un import (EPLAN, EDZ, Data Portal, QElectroTech, PDF): il simbolo non si potrà condividere": "Этот текст указывает на импорт (EPLAN, EDZ, Data Portal, QElectroTech, PDF): символом нельзя будет поделиться",
+  "Riferimento / provenienza": "Ссылка / происхождение",
+  "Simbolo importato: la provenienza non si modifica e il simbolo non si condivide nella libreria della comunità": "Импортированный символ: происхождение не изменяется, и символ не передаётся в библиотеку сообщества"
 }

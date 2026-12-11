@@ -25,7 +25,7 @@ import { symbolToDxf } from '../symcad/dxf';
 import { saveFile } from '../io/fileio';
 import type { SymLayer } from '../model/types';
 import { type Item, type Clip, withGroups, groupItems, explodeItems, lockItems, lockedItems, isLocked, alignItems, distributeItems, alignUnitCount, mirrorItems, sameItem, itemsBounds, itemsInBox, moveItems, rotateItems, scaleItems, deleteItems, copyItems, clipOrigin, rotateClip, pasteClip, symbolAsGraphic, gripsOf, moveGrip, rotateDir, midGripsOf, insertVertex, removeVertex, nearestSide } from '../model/symbolEdit';
-import { DXF_OWN } from '../model/community';
+import { DXF_OWN, IMPORTED_SOURCE } from '../model/community';
 import { linkedParts } from '../model/symbolSearch';
 import { tx, tn } from '../i18n/ui';
 import { functionById, guessFunction } from '../model/symbolFunctions';
@@ -232,6 +232,8 @@ export function SymbolEditor() {
   const draft = isTb ? tbAsSymbol(tbDraft!) : symDraft;
   const st = useStore.getState;
   const [sym, setSym] = useState<SymbolDef | null>(draft);
+  // Provenienza con cui il simbolo è stato aperto: un import (EPLAN, EDZ, Data Portal, QElectroTech, PDF) resta in sola lettura
+  const importedAtOpen = !!symDraft?.source && symDraft.source !== 'DXF' && symDraft.source !== DXF_OWN && IMPORTED_SOURCE.test(symDraft.source);
   const [tool, setTool] = useState<ETool>('select');
   const [sel, setSel] = useState<Item[]>([]);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -1705,12 +1707,21 @@ export function SymbolEditor() {
                 <datalist id="sym-makers">{[...new Set([...st().symbolLibrary.map(x => x.maker), ...partsLib.map(p => p.manufacturer)].filter((x): x is string => !!x?.trim()))].sort().map(m => <option key={m} value={m} />)}</datalist>
               </td></tr>
               <tr><td className="prop-name">{tx('Serie')}</td><td className="prop-value"><input value={sym.series ?? ''} placeholder={tx('es. PLCnext, SIRIUS')} onChange={e => update({ series: e.target.value || undefined })} /></td></tr>
-              {(sym.source === 'DXF' || sym.source === DXF_OWN) && (
+              {(sym.source === 'DXF' || sym.source === DXF_OWN) ? (
                 <tr><td className="prop-name" title={tx('Solo i disegni tuoi si possono condividere nella libreria della comunità')}>{tx('Provenienza')}</td><td className="prop-value">
                   <select value={sym.source} onChange={e => update({ source: e.target.value })}>
                     <option value="DXF">{tx('DXF di un produttore o scaricato')}</option>
                     <option value={DXF_OWN}>{tx('disegno DXF mio (non di un produttore)')}</option>
                   </select>
+                </td></tr>
+              ) : importedAtOpen ? (
+                // Import (EPLAN, EDZ, Data Portal, QElectroTech, PDF): in sola lettura, non si cancella per condividerlo
+                <tr><td className="prop-name" title={tx('Simbolo importato: la provenienza non si modifica e il simbolo non si condivide nella libreria della comunità')}>{tx('Provenienza')}</td>
+                  <td className="prop-value small muted">{sym.source}</td></tr>
+              ) : (
+                <tr><td className="prop-name" title={tx('Documento da cui hai preso i dati (manuale, catalogo, pagina): resta con il simbolo e lo accompagna nella libreria della comunità')}>{tx('Riferimento / provenienza')}</td><td className="prop-value">
+                  <input value={sym.source ?? ''} maxLength={300} placeholder={tx('es. Manuale RCX3 U/M E V3.16, pag. 3-10')} onChange={e => update({ source: e.target.value || undefined })} />
+                  {sym.source && IMPORTED_SOURCE.test(sym.source) && <div className="small warn-text">{tx('Questo testo indica un import (EPLAN, EDZ, Data Portal, QElectroTech, PDF): il simbolo non si potrà condividere')}</div>}
                 </td></tr>
               )}
               <tr><td className="prop-name" title={tx('Posizioni in cui il simbolo si può girare sullo schema (R passa alla successiva)')}>{tx('Rotazioni ammesse')}</td><td className="prop-value rot-checks">

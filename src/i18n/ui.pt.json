@@ -4076,5 +4076,10 @@
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Textos fixos: {0} (tire nomes de empresas ou clientes)",
   "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Texto copiado para a área de transferência e formulário aberto no navegador: cole-o no campo do texto copiado, marque a declaração e envie (parte {0} de {1}).",
   "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "grande demais ({0} KB, máximo 1024 KB): simplifique os gráficos",
-  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Grandes demais para o envio pelo navegador (no máximo cerca de 60 KB cada): {0}. Envie-os «Com a conta GitHub vinculada»."
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Grandes demais para o envio pelo navegador (no máximo cerca de 60 KB cada): {0}. Envie-os «Com a conta GitHub vinculada».",
+  "Documento da cui hai preso i dati (manuale, catalogo, pagina): resta con il simbolo e lo accompagna nella libreria della comunità": "Documento de onde você tirou os dados (manual, catálogo, página): fica com o símbolo e o acompanha na biblioteca da comunidade",
+  "es. Manuale RCX3 U/M E V3.16, pag. 3-10": "ex.: Manual RCX3 U/M E V3.16, pág. 3-10",
+  "Questo testo indica un import (EPLAN, EDZ, Data Portal, QElectroTech, PDF): il simbolo non si potrà condividere": "Este texto indica uma importação (EPLAN, EDZ, Data Portal, QElectroTech, PDF): o símbolo não poderá ser compartilhado",
+  "Riferimento / provenienza": "Referência / procedência",
+  "Simbolo importato: la provenienza non si modifica e il simbolo non si condivide nella libreria della comunità": "Símbolo importado: a procedência não se altera e o símbolo não é compartilhado na biblioteca da comunidade"
 }

@@ -121,7 +121,9 @@ durch den Verantwortlichen in die Bibliothek.
 **Was geteilt werden kann.**
 - **Symbole**, die du gezeichnet hast. Aus EPLAN oder Herstellerkatalogen (EDZ, EPLAN Data Portal, DXF),
   aus QElectroTech oder aus PDF-Schaltplänen importierte Symbole können nicht gesendet werden: die App
-  zeigt sie grau mit dem Grund. Eine selbst gezeichnete DXF (z. B. in AutoCAD) kann geteilt werden, wenn
+  zeigt sie grau mit dem Grund; in den Symboleigenschaften ist ihre Herkunft schreibgeschützt. Für andere
+  Symbole ist *Referenz / Herkunft* ein freies Feld für das Dokument, aus dem die Daten stammen (z. B.
+  Handbuch und Seite): es begleitet das Symbol in die Bibliothek. Eine selbst gezeichnete DXF (z. B. in AutoCAD) kann geteilt werden, wenn
   beim Import *meine eigene DXF-Zeichnung (nicht von einem Hersteller)* gewählt wird; die Wahl lässt sich
   auch unter *Herkunft* in den Symboleigenschaften ändern.
 - **Schriftfelder**, die du gezeichnet hast, ohne Logo, Firmennamen oder Kundendaten: die App zeigt die

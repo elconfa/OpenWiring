@@ -119,7 +119,9 @@ aprobación del responsable.
 **Qué se puede compartir.**
 - **Símbolos** dibujados por ti. Los importados de EPLAN o de catálogos de fabricantes (EDZ, EPLAN Data
   Portal, DXF), de QElectroTech o de esquemas PDF no se pueden enviar: la aplicación los muestra en gris
-  con el motivo. Un DXF dibujado por ti (por ejemplo en AutoCAD) se puede compartir si al importarlo eliges
+  con el motivo; en las propiedades del símbolo su procedencia es de solo lectura. Para los demás símbolos
+  *Referencia / procedencia* es un campo libre para el documento del que has tomado los datos (por ejemplo
+  el manual y la página): acompaña al símbolo en la biblioteca. Un DXF dibujado por ti (por ejemplo en AutoCAD) se puede compartir si al importarlo eliges
   *dibujo DXF mío (no de un fabricante)*; la elección también se cambia en *Procedencia* en las propiedades
   del símbolo.
 - **Cajetines** dibujados por ti, sin logotipo, nombres de empresas ni datos de clientes: la aplicación

@@ -4237,5 +4237,10 @@
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Feste Texte: {0} (Firmen- oder Kundennamen entfernen)",
   "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Text in die Zwischenablage kopiert und Formular im Browser geöffnet: in das Feld für den kopierten Text einfügen, Erklärung ankreuzen und absenden (Teil {0} von {1}).",
   "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "zu groß ({0} KB, höchstens 1024 KB): Grafik vereinfachen",
-  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Zu groß für das Senden aus dem Browser (höchstens etwa 60 KB je Element): {0}. Mit «Mit dem verknüpften GitHub-Konto» senden."
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Zu groß für das Senden aus dem Browser (höchstens etwa 60 KB je Element): {0}. Mit «Mit dem verknüpften GitHub-Konto» senden.",
+  "Documento da cui hai preso i dati (manuale, catalogo, pagina): resta con il simbolo e lo accompagna nella libreria della comunità": "Dokument, aus dem du die Daten hast (Handbuch, Katalog, Seite): es bleibt beim Symbol und begleitet es in die Community-Bibliothek",
+  "es. Manuale RCX3 U/M E V3.16, pag. 3-10": "z. B. Handbuch RCX3 U/M E V3.16, S. 3-10",
+  "Questo testo indica un import (EPLAN, EDZ, Data Portal, QElectroTech, PDF): il simbolo non si potrà condividere": "Dieser Text weist auf einen Import hin (EPLAN, EDZ, Data Portal, QElectroTech, PDF): das Symbol kann nicht geteilt werden",
+  "Riferimento / provenienza": "Referenz / Herkunft",
+  "Simbolo importato: la provenienza non si modifica e il simbolo non si condivide nella libreria della comunità": "Importiertes Symbol: die Herkunft lässt sich nicht ändern und das Symbol wird nicht in der Community-Bibliothek geteilt"
 }

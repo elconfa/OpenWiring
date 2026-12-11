@@ -119,7 +119,9 @@ l'approvazione del responsabile.
 **Cosa si può condividere.**
 - **Simboli** disegnati da te. Quelli importati da EPLAN o dai cataloghi dei produttori (EDZ, EPLAN Data
   Portal, DXF), da QElectroTech o da schemi PDF non si possono inviare: l'app li mostra in grigio con il
-  motivo. Un DXF disegnato da te (per esempio in AutoCAD) si può condividere se all'import scegli
+  motivo; nelle proprietà del simbolo la loro provenienza è in sola lettura. Per gli altri simboli
+  *Riferimento / provenienza* è un campo libero dove scrivere il documento da cui hai preso i dati (per
+  esempio il manuale e la pagina): accompagna il simbolo nella libreria. Un DXF disegnato da te (per esempio in AutoCAD) si può condividere se all'import scegli
   *disegno DXF mio (non di un produttore)*; la scelta si cambia anche in *Provenienza* nelle proprietà del
   simbolo.
 - **Cartigli** disegnati da te, senza logo né nomi di ditte o dati dei clienti: l'app mostra i testi

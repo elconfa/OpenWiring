@@ -124,7 +124,9 @@ qu'après l'approbation du responsable.
 **Ce qui peut être partagé.**
 - **Symboles** dessinés par vous. Ceux importés d'EPLAN ou des catalogues de fabricants (EDZ, EPLAN Data
   Portal, DXF), de QElectroTech ou de schémas PDF ne peuvent pas être envoyés : l'application les affiche
-  en gris avec le motif. Un DXF que vous avez dessiné vous-même (par exemple dans AutoCAD) peut être
+  en gris avec le motif ; dans les propriétés du symbole leur provenance est en lecture seule. Pour les
+  autres symboles, *Référence / provenance* est un champ libre pour le document d'où vous avez tiré les
+  données (par exemple le manuel et la page) : il accompagne le symbole dans la bibliothèque. Un DXF que vous avez dessiné vous-même (par exemple dans AutoCAD) peut être
   partagé si vous choisissez *mon propre dessin DXF (pas d'un fabricant)* à l'import ; le choix se modifie
   aussi dans *Provenance* des propriétés du symbole.
 - **Cartouches** dessinés par vous, sans logo, noms de sociétés ni données des clients : l'application
