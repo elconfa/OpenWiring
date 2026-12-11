@@ -89,7 +89,9 @@ after the maintainer's approval.
 
 **What can be shared.** Only symbols you drew. Those imported from EPLAN or manufacturer catalogues
 (EDZ, EPLAN Data Portal, DXF), from QElectroTech or from PDF schematics cannot be sent: the app shows
-them in grey with the reason. **The submitter is responsible for each symbol**: they declare that they
+them in grey with the reason. A DXF you drew yourself (for example in AutoCAD) can be shared if you choose
+*my own DXF drawing (not from a manufacturer)* when importing it; the choice can also be changed in *Origin*
+in the symbol properties. **The submitter is responsible for each symbol**: they declare that they
 drew it or have the right to share it. The library maintainer does not verify rights and removes a
 symbol at once upon a well-founded report (*Report a symbol* form of the repository).
 

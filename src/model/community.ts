@@ -16,7 +16,9 @@ export const COMMUNITY_CATEGORY = 'Comunità';
 /** Provenienza dei simboli installati dalla comunità */
 export const COMMUNITY_SOURCE = 'OpenWiring-symbols';
 /** Provenienze che si possono condividere (assente = disegnato qui) */
-const ALLOWED_SOURCES = ['Formato testo', COMMUNITY_SOURCE];
+/** Disegno DXF dichiarato proprio da chi l'ha importato (non di un produttore) */
+export const DXF_OWN = 'DXF (disegno proprio)';
+const ALLOWED_SOURCES = ['Formato testo', COMMUNITY_SOURCE, DXF_OWN];
 /** Testo massimo incollato in una sola issue (il corpo di un'issue arriva a 65 536 caratteri) */
 export const ISSUE_MAX_CHARS = 60000;
 

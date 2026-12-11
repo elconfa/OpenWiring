@@ -4152,5 +4152,11 @@
   "Simboli della comunità…": "Символы сообщества…",
   "simbolo interno del programma": "внутренний символ программы",
   "Spunta la dichiarazione dell'autore": "Отметьте заявление автора",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Текст скопирован в буфер обмена, форма открыта в браузере: вставьте его в поле «Символы», отметьте заявление и отправьте (часть {0} из {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Текст скопирован в буфер обмена, форма открыта в браузере: вставьте его в поле «Символы», отметьте заявление и отправьте (часть {0} из {1}).",
+  "di un produttore o scaricato (EPLAN Data Portal…): non si condivide": "от производителя или загружен (EPLAN Data Portal…): не передаётся",
+  "disegno DXF mio (non di un produttore)": "мой собственный чертёж DXF (не от производителя)",
+  "DXF di un produttore o scaricato": "DXF от производителя или загружен",
+  "Provenienza": "Происхождение",
+  "Provenienza del disegno": "Происхождение чертежа",
+  "Solo i disegni tuoi si possono condividere nella libreria della comunità": "В библиотеке сообщества можно делиться только собственными чертежами"
 }

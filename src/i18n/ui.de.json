@@ -4152,5 +4152,11 @@
   "Simboli della comunità…": "Community-Symbole…",
   "simbolo interno del programma": "internes Programmsymbol",
   "Spunta la dichiarazione dell'autore": "Erklärung des Autors ankreuzen",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Text in die Zwischenablage kopiert und Formular im Browser geöffnet: in das Feld «Symbole» einfügen, Erklärung ankreuzen und absenden (Teil {0} von {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Text in die Zwischenablage kopiert und Formular im Browser geöffnet: in das Feld «Symbole» einfügen, Erklärung ankreuzen und absenden (Teil {0} von {1}).",
+  "di un produttore o scaricato (EPLAN Data Portal…): non si condivide": "von einem Hersteller oder heruntergeladen (EPLAN Data Portal…): wird nicht geteilt",
+  "disegno DXF mio (non di un produttore)": "meine eigene DXF-Zeichnung (nicht von einem Hersteller)",
+  "DXF di un produttore o scaricato": "DXF von einem Hersteller oder heruntergeladen",
+  "Provenienza": "Herkunft",
+  "Provenienza del disegno": "Herkunft der Zeichnung",
+  "Solo i disegni tuoi si possono condividere nella libreria della comunità": "Nur eigene Zeichnungen können in der Community-Bibliothek geteilt werden"
 }

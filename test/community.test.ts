@@ -28,6 +28,8 @@ describe('simboli della comunità', () => {
     expect(shareBlock(lamp({ source: 'OpenWiring-symbols' }))).toBeUndefined();
     for (const source of ['Macro EPLAN (EDZ)', 'QElectroTech (CC-BY 3.0)', 'EPLAN Data Portal (anteprima)', 'Import PDF', 'DXF']) expect(shareBlock(lamp({ source }))).toBeTruthy();
     expect(shareBlock(lamp({ hidden: true }))).toBeTruthy();
+    // DXF dichiarato proprio da chi l'ha importato: si può condividere
+    expect(shareBlock(lamp({ source: 'DXF (disegno proprio)' }))).toBeUndefined();
   });
 
   it('stato dei simboli locali e di quelli della comunità', async () => {

@@ -4152,5 +4152,11 @@
   "Simboli della comunità…": "Símbolos de la comunidad…",
   "simbolo interno del programma": "símbolo interno del programa",
   "Spunta la dichiarazione dell'autore": "Marca la declaración del autor",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Texto copiado al portapapeles y formulario abierto en el navegador: pégalo en el campo «Símbolos», marca la declaración y envía (parte {0} de {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Texto copiado al portapapeles y formulario abierto en el navegador: pégalo en el campo «Símbolos», marca la declaración y envía (parte {0} de {1}).",
+  "di un produttore o scaricato (EPLAN Data Portal…): non si condivide": "de un fabricante o descargado (EPLAN Data Portal…): no se comparte",
+  "disegno DXF mio (non di un produttore)": "dibujo DXF mío (no de un fabricante)",
+  "DXF di un produttore o scaricato": "DXF de un fabricante o descargado",
+  "Provenienza": "Procedencia",
+  "Provenienza del disegno": "Procedencia del dibujo",
+  "Solo i disegni tuoi si possono condividere nella libreria della comunità": "Solo tus propios dibujos se pueden compartir en la biblioteca de la comunidad"
 }

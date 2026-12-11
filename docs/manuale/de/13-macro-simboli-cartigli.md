@@ -90,7 +90,9 @@ durch den Verantwortlichen in die Bibliothek.
 
 **Was geteilt werden kann.** Nur selbst gezeichnete Symbole. Aus EPLAN oder Herstellerkatalogen (EDZ,
 EPLAN Data Portal, DXF), aus QElectroTech oder aus PDF-Schaltplänen importierte Symbole können nicht
-gesendet werden: die App zeigt sie grau mit dem Grund. **Wer ein Symbol einsendet, ist dafür
+gesendet werden: die App zeigt sie grau mit dem Grund. Eine selbst gezeichnete DXF (z. B. in AutoCAD) kann geteilt werden,
+wenn beim Import *meine eigene DXF-Zeichnung (nicht von einem Hersteller)* gewählt wird; die Wahl lässt sich
+auch unter *Herkunft* in den Symboleigenschaften ändern. **Wer ein Symbol einsendet, ist dafür
 verantwortlich**: er erklärt, es gezeichnet zu haben oder das Recht zum Teilen zu besitzen. Der
 Verantwortliche der Bibliothek prüft keine Rechte und entfernt ein Symbol sofort bei einer begründeten
 Meldung (Formular *Report a symbol* im Repository).

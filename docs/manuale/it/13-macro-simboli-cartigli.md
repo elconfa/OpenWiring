@@ -90,7 +90,9 @@ l'approvazione del responsabile.
 
 **Cosa si può condividere.** Solo i simboli disegnati da te. Quelli importati da EPLAN o dai cataloghi
 dei produttori (EDZ, EPLAN Data Portal, DXF), da QElectroTech o da schemi PDF non si possono inviare:
-l'app li mostra in grigio con il motivo. **Chi invia un simbolo ne è responsabile**: dichiara di averlo
+l'app li mostra in grigio con il motivo. Un DXF disegnato da te (per esempio in AutoCAD) si può
+condividere se all'import scegli *disegno DXF mio (non di un produttore)*; la scelta si cambia anche
+in *Provenienza* nelle proprietà del simbolo. **Chi invia un simbolo ne è responsabile**: dichiara di averlo
 disegnato o di avere il diritto di condividerlo. Il responsabile della libreria non verifica i diritti
 e toglie subito un simbolo se riceve una segnalazione fondata (modulo *Segnalare un simbolo* del
 repository).

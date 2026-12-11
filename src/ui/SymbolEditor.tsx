@@ -25,6 +25,7 @@ import { symbolToDxf } from '../symcad/dxf';
 import { saveFile } from '../io/fileio';
 import type { SymLayer } from '../model/types';
 import { type Item, type Clip, withGroups, groupItems, explodeItems, lockItems, lockedItems, isLocked, alignItems, distributeItems, alignUnitCount, mirrorItems, sameItem, itemsBounds, itemsInBox, moveItems, rotateItems, scaleItems, deleteItems, copyItems, clipOrigin, rotateClip, pasteClip, symbolAsGraphic, gripsOf, moveGrip, rotateDir, midGripsOf, insertVertex, removeVertex, nearestSide } from '../model/symbolEdit';
+import { DXF_OWN } from '../model/community';
 import { tx, tn } from '../i18n/ui';
 import { functionById, guessFunction } from '../model/symbolFunctions';
 import { pickFunction } from './FunctionPicker';
@@ -502,15 +503,18 @@ export function SymbolEditor() {
     const proposal = big > 100 ? String(Number((40 / big).toPrecision(2))).replace('.', ',') : '1';
     const r = await ask(tx('Importa {0}', f.name), [
       { label: tx('Scala: 1 = dimensioni reali (disegno {0} × {1} mm, {2} elementi{3})', String(info.width).replace('.', ','), String(info.height).replace('.', ','), info.count, info.units ? `, ${tx('unità')} ${info.units}` : `, ${tx('unità non indicata: mm')}`), value: proposal },
+      { label: tx('Provenienza del disegno'), value: 'maker', options: [{ value: 'maker', label: tx('di un produttore o scaricato (EPLAN Data Portal…): non si condivide') }, { value: 'own', label: tx('disegno DXF mio (non di un produttore)') }] },
       ...(sym.prims.length ? [{ label: tx('Grafica attuale del simbolo'), value: 'add', options: [{ value: 'add', label: tx('mantieni e aggiungi il disegno') }, { value: 'replace', label: tx('sostituisci con il disegno') }] }] : []),
     ]);
     if (!r) return;
     const k = parseFloat(r[0].replace(',', '.'));
     if (!(k > 0)) { st().logMsg(tx('Scala non valida: {0}', r[0]), 'warn'); return; }
     const prims = dxfSymbolPrims(text, k);
-    const keep = r[1] === 'replace' ? [] : sym.prims;
+    const keep = r[2] === 'replace' ? [] : sym.prims;
+    const own = r[1] === 'own';
     // Provenienza: il disegno viene da un DXF (spesso di un produttore), non si condivide nella libreria della comunità
-    const next = { ...sym, prims: [...keep, ...prims], source: sym.source ?? 'DXF' };
+    // «Disegno DXF mio»: dichiarato da chi importa, che ne risponde se lo condivide; un disegno di produttore resta bloccato
+    const next = { ...sym, prims: [...keep, ...prims], source: !own ? 'DXF' : sym.source && sym.source !== DXF_OWN ? sym.source : DXF_OWN };
     apply(next);
     setTool('select');
     // Il disegno importato resta selezionato: si sposta, si scala o si elimina subito
@@ -1670,6 +1674,14 @@ export function SymbolEditor() {
                 </td></tr>
               )}
               <tr><td className="prop-name">{tx('Descrizione')}</td><td className="prop-value"><input value={sym.description ?? ''} onChange={e => update({ description: e.target.value || undefined })} /></td></tr>
+              {(sym.source === 'DXF' || sym.source === DXF_OWN) && (
+                <tr><td className="prop-name" title={tx('Solo i disegni tuoi si possono condividere nella libreria della comunità')}>{tx('Provenienza')}</td><td className="prop-value">
+                  <select value={sym.source} onChange={e => update({ source: e.target.value })}>
+                    <option value="DXF">{tx('DXF di un produttore o scaricato')}</option>
+                    <option value={DXF_OWN}>{tx('disegno DXF mio (non di un produttore)')}</option>
+                  </select>
+                </td></tr>
+              )}
               <tr><td className="prop-name" title={tx('Posizioni in cui il simbolo si può girare sullo schema (R passa alla successiva)')}>{tx('Rotazioni ammesse')}</td><td className="prop-value rot-checks">
                 {ROTS.map(r => {
                   const on = allowedRots(sym).includes(r);

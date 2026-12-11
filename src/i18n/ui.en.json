@@ -4152,5 +4152,11 @@
   "Simboli della comunità…": "Community symbols…",
   "simbolo interno del programma": "internal program symbol",
   "Spunta la dichiarazione dell'autore": "Tick the author declaration",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Text copied to the clipboard and form opened in the browser: paste it into the «Symbols» field, tick the declaration and submit (part {0} of {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).": "Text copied to the clipboard and form opened in the browser: paste it into the «Symbols» field, tick the declaration and submit (part {0} of {1}).",
+  "di un produttore o scaricato (EPLAN Data Portal…): non si condivide": "from a manufacturer or downloaded (EPLAN Data Portal…): not shared",
+  "disegno DXF mio (non di un produttore)": "my own DXF drawing (not from a manufacturer)",
+  "DXF di un produttore o scaricato": "DXF from a manufacturer or downloaded",
+  "Provenienza": "Origin",
+  "Provenienza del disegno": "Origin of the drawing",
+  "Solo i disegni tuoi si possono condividere nella libreria della comunità": "Only your own drawings can be shared in the community library"
 }

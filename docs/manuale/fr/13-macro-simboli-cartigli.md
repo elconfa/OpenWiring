@@ -94,7 +94,9 @@ qu'après l'approbation du responsable.
 
 **Ce qui peut être partagé.** Seulement les symboles que vous avez dessinés. Ceux importés d'EPLAN ou des
 catalogues de fabricants (EDZ, EPLAN Data Portal, DXF), de QElectroTech ou de schémas PDF ne peuvent pas
-être envoyés : l'application les affiche en gris avec le motif. **Celui qui envoie un symbole en est
+être envoyés : l'application les affiche en gris avec le motif. Un DXF que vous avez dessiné vous-même (par exemple dans
+AutoCAD) peut être partagé si vous choisissez *mon propre dessin DXF (pas d'un fabricant)* à l'import ; le
+choix se modifie aussi dans *Provenance* des propriétés du symbole. **Celui qui envoie un symbole en est
 responsable** : il déclare l'avoir dessiné ou avoir le droit de le partager. Le responsable de la
 bibliothèque ne vérifie pas les droits et retire aussitôt un symbole sur signalement fondé (formulaire
 *Report a symbol* du dépôt).
