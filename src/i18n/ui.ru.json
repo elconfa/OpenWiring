@@ -4235,5 +4235,7 @@
   "Scelti: {0} simboli, {1} cartigli, {2} articoli": "Выбрано: символов {0}, основных надписей {1}, артикулов {2}",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring: nuovi e aggiornati, da installare nella tua libreria": "Символы, основные надписи и артикулы, которыми поделились пользователи OpenWiring: новые и обновлённые, для установки в вашу библиотеку",
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Постоянные тексты: {0} (удалите названия фирм или клиентов)",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Текст скопирован в буфер обмена, форма открыта в браузере: вставьте его в поле для скопированного текста, отметьте заявление и отправьте (часть {0} из {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Текст скопирован в буфер обмена, форма открыта в браузере: вставьте его в поле для скопированного текста, отметьте заявление и отправьте (часть {0} из {1}).",
+  "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "слишком большой ({0} КБ, максимум 1024 КБ): упростите графику",
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Слишком большие для отправки из браузера (не более примерно 60 КБ каждый): {0}. Отправьте их «С подключённым аккаунтом GitHub»."
 }

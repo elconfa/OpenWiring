@@ -30,6 +30,11 @@ describe('simboli della comunità', () => {
     expect(shareBlock(lamp({ source: 'OpenWiring-symbols' }))).toBeUndefined();
     for (const source of ['Macro EPLAN (EDZ)', 'QElectroTech (CC-BY 3.0)', 'EPLAN Data Portal (anteprima)', 'Import PDF', 'DXF']) expect(shareBlock(lamp({ source }))).toBeTruthy();
     expect(shareBlock(lamp({ hidden: true }))).toBeTruthy();
+    // Riferimento al manuale da cui è stato disegnato: non è un import, si può condividere
+    for (const source of ['Yamaha RCX3 U/M E V3.16', 'Pizzato General Catalogue Safety 2021-2022, pag. 315']) expect(shareBlock(lamp({ source }))).toBeUndefined();
+    // Limite di 1 MB per file
+    const huge = lamp({ prims: Array.from({ length: 12000 }, (_, i) => ({ t: 'line' as const, x1: i + 0.123, y1: 0.456, x2: i + 0.789, y2: 4.321 })) });
+    expect(shareBlock(huge)).toMatch(/KB/);
     // DXF dichiarato proprio da chi l'ha importato: si può condividere
     expect(shareBlock(lamp({ source: 'DXF (disegno proprio)' }))).toBeUndefined();
   });

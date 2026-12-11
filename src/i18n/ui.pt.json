@@ -4074,5 +4074,7 @@
   "Scelti: {0} simboli, {1} cartigli, {2} articoli": "Escolhidos: {0} símbolos, {1} carimbos, {2} artigos",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring: nuovi e aggiornati, da installare nella tua libreria": "Símbolos, carimbos e artigos compartilhados pelos usuários do OpenWiring: novos e atualizados, para instalar na sua biblioteca",
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Textos fixos: {0} (tire nomes de empresas ou clientes)",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Texto copiado para a área de transferência e formulário aberto no navegador: cole-o no campo do texto copiado, marque a declaração e envie (parte {0} de {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Texto copiado para a área de transferência e formulário aberto no navegador: cole-o no campo do texto copiado, marque a declaração e envie (parte {0} de {1}).",
+  "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "grande demais ({0} KB, máximo 1024 KB): simplifique os gráficos",
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Grandes demais para o envio pelo navegador (no máximo cerca de 60 KB cada): {0}. Envie-os «Com a conta GitHub vinculada»."
 }

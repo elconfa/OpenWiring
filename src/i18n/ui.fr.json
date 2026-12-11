@@ -4235,5 +4235,7 @@
   "Scelti: {0} simboli, {1} cartigli, {2} articoli": "Choisis : {0} symboles, {1} cartouches, {2} articles",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring: nuovi e aggiornati, da installare nella tua libreria": "Symboles, cartouches et articles partagés par les utilisateurs d'OpenWiring : nouveaux et mis à jour, à installer dans votre bibliothèque",
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Textes fixes : {0} (retirez les noms de sociétés ou de clients)",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Texte copié dans le presse-papiers et formulaire ouvert dans le navigateur : collez-le dans le champ du texte copié, cochez la déclaration et envoyez (partie {0} sur {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Texte copié dans le presse-papiers et formulaire ouvert dans le navigateur : collez-le dans le champ du texte copié, cochez la déclaration et envoyez (partie {0} sur {1}).",
+  "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "trop grand ({0} Ko, maximum 1024 Ko) : simplifiez le graphisme",
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Trop grands pour l'envoi depuis le navigateur (environ 60 Ko chacun au maximum) : {0}. Envoyez-les «Avec le compte GitHub relié»."
 }

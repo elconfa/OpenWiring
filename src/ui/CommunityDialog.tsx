@@ -8,7 +8,7 @@ import { kvGet, kvSet } from '../io/storage';
 import { COMMUNITY_REPO, COMMUNITY_SITE, DECLARATION, installedSymbol, localStates, remoteStates } from '../model/community';
 import {
   installedPart, installedTitleBlock, localParts, localTitleBlocks, remoteParts, remoteTitleBlocks, repoFiles, shareItems, sharePayloadParts,
-  submissionUrl, type ItemKind, type LibraryIndex,
+  submissionUrl, tooBigForIssue, type ItemKind, type LibraryIndex,
 } from '../model/communityItems';
 import { accountAvailable, fetchIndex, fetchItemText, forgetToken, me, savedToken, sendPullRequest, startLogin, waitLogin, type DeviceCode } from '../io/communityNet';
 import { SymbolPreview } from './SymbolLibrary';
@@ -225,6 +225,12 @@ function ShareTab({ index, kind, pick }: { index: LibraryIndex; kind: ItemKind; 
       const extra = [...(items.added.length ? [tx('Aggiunti i simboli collegati agli articoli: {0}', items.added.map(s => s.name).join(', '))] : []), ...items.notes];
       const names = [...items.symbols, ...items.titleblocks, ...items.parts].map(x => String(x.name ?? x.partNr));
       if (mode === 'browser') {
+        // Un elemento grande non sta nel modulo dell'issue: va inviato con l'account collegato
+        const big = tooBigForIssue(items);
+        if (big.length) {
+          setStatus(tx('Troppo grandi per l\'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l\'account GitHub collegato».', big.map(b => `${b.name} (${b.kb} KB)`).join(', ')));
+          return;
+        }
         const p = { list: sharePayloadParts(items), names, i: 0 };
         setChunks(p);
         await copyAndOpen(p);

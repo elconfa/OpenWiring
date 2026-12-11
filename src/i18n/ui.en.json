@@ -4235,5 +4235,7 @@
   "Scelti: {0} simboli, {1} cartigli, {2} articoli": "Chosen: {0} symbols, {1} title blocks, {2} parts",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring: nuovi e aggiornati, da installare nella tua libreria": "Symbols, title blocks and parts shared by OpenWiring users: new and updated, to install in your library",
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Fixed texts: {0} (remove company or customer names)",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Text copied to the clipboard and form opened in the browser: paste it into the field for the copied text, tick the declaration and submit (part {0} of {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Text copied to the clipboard and form opened in the browser: paste it into the field for the copied text, tick the declaration and submit (part {0} of {1}).",
+  "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "too large ({0} KB, maximum 1024 KB): simplify the graphics",
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Too large for sending from the browser (about 60 KB each at most): {0}. Send them «With the linked GitHub account»."
 }

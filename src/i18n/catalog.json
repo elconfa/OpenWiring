@@ -3862,6 +3862,8 @@
  "Trattamento aria (filtro, regolatore, lubrificatore)",
  "tratteggiata",
  "Trattino obliquo su ogni filo attraversato",
+ "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica",
+ "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».",
  "Trova",
  "Tubo elettronico, valvola",
  "Tubo, raccordo",

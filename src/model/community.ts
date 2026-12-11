@@ -21,7 +21,14 @@ export const COMMUNITY_SOURCE_OLD = 'OpenWiring-symbols';
 /** Provenienze che si possono condividere (assente = disegnato qui) */
 /** Disegno DXF dichiarato proprio da chi l'ha importato (non di un produttore) */
 export const DXF_OWN = 'DXF (disegno proprio)';
-const ALLOWED_SOURCES = ['Formato testo', COMMUNITY_SOURCE, COMMUNITY_SOURCE_OLD, DXF_OWN];
+/**
+ * Provenienze degli import che non si condividono (EPLAN, EDZ, Data Portal, QElectroTech, PDF, DXF di
+ * produttori). Ogni altro testo è un riferimento scritto dall'utente (es. il manuale da cui ha disegnato
+ * il simbolo) e non blocca l'invio. Uguale a IMPORTED in scripts/lib.mjs del repository.
+ */
+export const IMPORTED_SOURCE = /EPLAN|\bEDZ\b|Data Portal|QElectroTech|^Import PDF$|^DXF$/i;
+/** Dimensione massima di un file della libreria (come MAX_BYTES del repository) */
+export const MAX_FILE_BYTES = 1024 * 1024;
 /** Testo massimo incollato in una sola issue (il corpo di un'issue arriva a 65 536 caratteri) */
 export const ISSUE_MAX_CHARS = 60000;
 
@@ -59,8 +66,10 @@ export const shareHash = (s: SymbolDef) => canonicalHash({ ...s, func: s.func &&
 /** Perché un simbolo non si può condividere (undefined = si può) */
 export function shareBlock(s: SymbolDef): string | undefined {
   if (s.hidden || s.plcGroup) return tx('simbolo interno del programma');
-  if (s.source !== undefined && !ALLOWED_SOURCES.includes(s.source)) return tx('importato ({0}): si condividono solo i simboli disegnati da te', s.source);
+  if (s.source && IMPORTED_SOURCE.test(s.source)) return tx('importato ({0}): si condividono solo i simboli disegnati da te', s.source);
   if (!s.prims.length) return tx('senza grafica');
+  const kb = Math.round(JSON.stringify(s, null, 1).length / 1024);
+  if (kb * 1024 > MAX_FILE_BYTES) return tx('troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica', kb);
   return undefined;
 }
 

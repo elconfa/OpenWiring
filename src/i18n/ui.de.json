@@ -4235,5 +4235,7 @@
   "Scelti: {0} simboli, {1} cartigli, {2} articoli": "Gewählt: {0} Symbole, {1} Schriftfelder, {2} Artikel",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring: nuovi e aggiornati, da installare nella tua libreria": "Von OpenWiring-Nutzern geteilte Symbole, Schriftfelder und Artikel: neue und aktualisierte, zur Installation in deiner Bibliothek",
   "Testi fissi: {0} (togli nomi di ditte o clienti)": "Feste Texte: {0} (Firmen- oder Kundennamen entfernen)",
-  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Text in die Zwischenablage kopiert und Formular im Browser geöffnet: in das Feld für den kopierten Text einfügen, Erklärung ankreuzen und absenden (Teil {0} von {1})."
+  "Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).": "Text in die Zwischenablage kopiert und Formular im Browser geöffnet: in das Feld für den kopierten Text einfügen, Erklärung ankreuzen und absenden (Teil {0} von {1}).",
+  "troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica": "zu groß ({0} KB, höchstens 1024 KB): Grafik vereinfachen",
+  "Troppo grandi per l'invio dal browser (massimo circa 60 KB ciascuno): {0}. Inviali con «Con l'account GitHub collegato».": "Zu groß für das Senden aus dem Browser (höchstens etwa 60 KB je Element): {0}. Mit «Mit dem verknüpften GitHub-Konto» senden."
 }

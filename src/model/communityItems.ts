@@ -194,6 +194,13 @@ export function sharePayloadParts(items: ShareItems): string[] {
   return chunks.filter(c => c.length).map(text);
 }
 
+/** Elementi troppo grandi per il modulo del browser (il testo di un'issue arriva a circa 64 KB) */
+export function tooBigForIssue(items: ShareItems): { name: string; kb: number }[] {
+  return [...items.symbols, ...items.titleblocks, ...items.parts]
+    .map(x => ({ name: String(x.name ?? x.partNr), kb: Math.ceil(JSON.stringify(x).length / 1024) }))
+    .filter(x => x.kb * 1024 > ISSUE_MAX_CHARS - 200);
+}
+
 export function submissionUrl(names: string[], part?: { i: number; n: number }): string {
   const title = `Invio: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` +${names.length - 3}` : ''}${part && part.n > 1 ? ` (${part.i}/${part.n})` : ''}`;
   return `https://github.com/${COMMUNITY_REPO}/issues/new?template=simbolo.yml&title=${encodeURIComponent(title)}`;
