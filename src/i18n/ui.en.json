@@ -4251,5 +4251,17 @@
   "Scarica dalla comunità…": "Download from the community…",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring (licenza CC BY 4.0).": "Symbols, title blocks and parts shared by OpenWiring users (CC BY 4.0 licence).",
   "Simboli, cartigli e articoli nuovi e aggiornati, da installare nella tua libreria": "New and updated symbols, title blocks and parts, to install in your library",
-  "inviato, in attesa di approvazione": "sent, waiting for approval"
+  "inviato, in attesa di approvazione": "sent, waiting for approval",
+  "{0} articoli collegati al simbolo": "{0} parts linked to the symbol",
+  "{0} scelti": "{0} chosen",
+  "Cerca per codice, produttore, tipo, descrizione…": "Search by code, manufacturer, type, description…",
+  "Collega articoli a «{0}»": "Link parts to «{0}»",
+  "Collega articoli esistenti…": "Link existing parts…",
+  "La libreria degli articoli è vuota.": "The parts library is empty.",
+  "Mostrati i primi 300: affina la ricerca.": "First 300 shown: refine the search.",
+  "Nessun articolo trovato.": "No parts found.",
+  "ora: {0}": "now: {0}",
+  "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Choose from the parts library those that use this symbol",
+  "Scollega l'articolo da questo simbolo": "Unlink the part from this symbol",
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Already uses another symbol: choosing it switches it to this one"
 }

@@ -74,8 +74,10 @@ dieses Artikels. Wird es in einem Projekt verwendet, wird das Symbol in die `.ec
   verwendet*, *Kürzlich geändert*, *Im Projekt nie verwendet*.
 - **Im Symboleditor**: *Schlüsselwörter* (durch Kommas getrennt), *Hersteller* und *Serie*, nur für
   herstellerspezifische Symbole (z. B. die Front einer SPS-Karte). Herstellercodes gehören zu den
-  Artikeln: der Bereich **Verknüpfte Artikel** listet die Artikel, die das Symbol verwenden, und *Neuer
-  verknüpfter Artikel…* erstellt einen mit Code, Hersteller und Beschreibung.
+  Artikeln: der Bereich **Verknüpfte Artikel** listet die Artikel, die das Symbol verwenden, und *Vorhandene
+  Artikel verknüpfen…* öffnet die Liste der Artikelbibliothek mit Suche, um einen oder mehrere zu wählen;
+  *Neuer verknüpfter Artikel…* erstellt einen mit Code, Hersteller und Beschreibung; das ✕ neben einem
+  Artikel trennt ihn.
 - **Bibliothek prüfen…** (Menü der *Persönlichen Bibliothek* oder Community-Fenster): listet Symbole
   ohne Funktion, Anschlusspunkte oder Beschreibung sowie Duplikate. *Vorgeschlagene Funktionen
   zuweisen* ergänzt sie auf einmal, *Duplikate vereinheitlichen…* führt sie zusammen, *Bearbeiten*

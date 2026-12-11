@@ -4251,5 +4251,17 @@
   "Scarica dalla comunità…": "Скачать из сообщества…",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring (licenza CC BY 4.0).": "Символы, основные надписи и артикулы, которыми поделились пользователи OpenWiring (лицензия CC BY 4.0).",
   "Simboli, cartigli e articoli nuovi e aggiornati, da installare nella tua libreria": "Новые и обновлённые символы, основные надписи и артикулы для установки в вашу библиотеку",
-  "inviato, in attesa di approvazione": "отправлен, ожидает одобрения"
+  "inviato, in attesa di approvazione": "отправлен, ожидает одобрения",
+  "{0} articoli collegati al simbolo": "Артикулов связано с символом: {0}",
+  "{0} scelti": "Выбрано: {0}",
+  "Cerca per codice, produttore, tipo, descrizione…": "Поиск по коду, производителю, типу, описанию…",
+  "Collega articoli a «{0}»": "Связать артикулы с «{0}»",
+  "Collega articoli esistenti…": "Связать существующие артикулы…",
+  "La libreria degli articoli è vuota.": "Библиотека артикулов пуста.",
+  "Mostrati i primi 300: affina la ricerca.": "Показаны первые 300: уточните поиск.",
+  "Nessun articolo trovato.": "Артикулы не найдены.",
+  "ora: {0}": "сейчас: {0}",
+  "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Выбрать в библиотеке артикулов те, что используют этот символ",
+  "Scollega l'articolo da questo simbolo": "Отвязать артикул от этого символа",
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Уже использует другой символ: при выборе переходит на этот"
 }

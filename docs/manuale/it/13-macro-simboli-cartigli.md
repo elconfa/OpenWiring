@@ -75,7 +75,9 @@ di quell'articolo. Usandolo in un progetto, il simbolo viene copiato nel file `.
 - **Nell'editor del simbolo**: *Parole chiave* (separate da virgole), *Produttore* e *Serie*, da usare
   solo per i simboli di un produttore (per esempio il frontale di una scheda PLC). I codici dei
   produttori stanno sugli articoli: il riquadro **Articoli collegati** elenca quelli che usano il
-  simbolo e *Nuovo articolo collegato…* ne crea uno con codice, produttore e descrizione.
+  simbolo *Collega articoli esistenti…* apre l'elenco degli articoli della libreria, con
+  ricerca, da cui sceglierne uno o più; *Nuovo articolo collegato…* ne crea uno con codice, produttore e
+  descrizione; la ✕ accanto a un articolo lo scollega.
 - **Controlla la libreria…** (menu della *Libreria personale* o finestra della comunità): elenca i
   simboli senza funzione, senza punti di connessione, senza descrizione o doppi. *Assegna le funzioni
   proposte* le completa in blocco, *Unifica i doppi…* li riunisce, *Modifica* apre l'editor.

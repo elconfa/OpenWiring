@@ -73,8 +73,9 @@ When used in a project, the symbol is copied into the `.ecad` file.
   *Never used in the project*.
 - **In the symbol editor**: *Keywords* (separated by commas), *Manufacturer* and *Series*, to be used
   only for manufacturer-specific symbols (for example the front of a PLC card). Manufacturer codes
-  belong on parts: the **Linked parts** box lists those that use the symbol and *New linked part…*
-  creates one with code, manufacturer and description.
+  belong on parts: the **Linked parts** box lists those that use the symbol and *Link existing parts…* opens the parts
+  library list, with search, to choose one or more; *New linked part…* creates one with code, manufacturer
+  and description; the ✕ next to a part unlinks it.
 - **Check the library…** (menu of the *Personal library* or community window): lists the symbols
   without function, connection points or description, and duplicates. *Assign the suggested functions*
   completes them in one go, *Unify duplicates…* merges them, *Edit* opens the editor.

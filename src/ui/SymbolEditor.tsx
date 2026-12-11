@@ -27,6 +27,7 @@ import type { SymLayer } from '../model/types';
 import { type Item, type Clip, withGroups, groupItems, explodeItems, lockItems, lockedItems, isLocked, alignItems, distributeItems, alignUnitCount, mirrorItems, sameItem, itemsBounds, itemsInBox, moveItems, rotateItems, scaleItems, deleteItems, copyItems, clipOrigin, rotateClip, pasteClip, symbolAsGraphic, gripsOf, moveGrip, rotateDir, midGripsOf, insertVertex, removeVertex, nearestSide } from '../model/symbolEdit';
 import { DXF_OWN, IMPORTED_SOURCE } from '../model/community';
 import { linkedParts } from '../model/symbolSearch';
+import { pickParts } from './PartPicker';
 import { tx, tn } from '../i18n/ui';
 import { functionById, guessFunction } from '../model/symbolFunctions';
 import { pickFunction } from './FunctionPicker';
@@ -1243,6 +1244,14 @@ export function SymbolEditor() {
     st().addPartsToLibrary([{ partNr, manufacturer: r[1].trim() || undefined, descr1: r[2].trim() || undefined, symbolId: sym.id, functionTemplates: [], attrs: {}, source: 'OpenWiring' }], '');
     st().logMsg(tx('Articolo {0} creato e collegato al simbolo', partNr));
   };
+  /** Collega al simbolo articoli già nella libreria, scelti da un elenco con ricerca */
+  const linkExistingParts = async () => {
+    if (!sym.id || !st().symbolLibrary.some(x => x.id === sym.id)) { st().logMsg(tx('Salva prima il simbolo nella libreria'), 'warn'); return; }
+    const list = await pickParts(tx('Collega articoli a «{0}»', sym.name), sym.id);
+    if (!list?.length) return;
+    for (const nr of list) st().savePart(nr, { symbolId: sym.id });
+    st().logMsg(tx('{0} articoli collegati al simbolo', list.length));
+  };
   const saveAs = async () => {
     const name = (await askText(tx('Nome del nuovo simbolo'), tx('{0} (copia)', sym.name)))?.trim();
     if (!name) return;
@@ -1749,10 +1758,16 @@ export function SymbolEditor() {
                 return <>
                   <tr className="prop-group"><td colSpan={2}>{tx('Articoli collegati ({0})', linked.length)}</td></tr>
                   {linked.slice(0, 8).map(p => (
-                    <tr key={p.partNr}><td className="prop-name" title={p.partNr}>{p.partNr}</td><td className="prop-value small" title={[p.manufacturer, p.typeNr, p.descr1].filter(Boolean).join(' · ')}>{[p.manufacturer, p.descr1].filter(Boolean).join(' · ') || '—'}</td></tr>
+                    <tr key={p.partNr}><td className="prop-name" title={p.partNr}>{p.partNr}</td><td className="prop-value small" title={[p.manufacturer, p.typeNr, p.descr1].filter(Boolean).join(' · ')}>
+                      {[p.manufacturer, p.descr1].filter(Boolean).join(' · ') || '—'}
+                      {p.symbolId === sym.id && <button className="mini" style={{ float: 'right' }} title={tx('Scollega l\'articolo da questo simbolo')} onClick={() => st().savePart(p.partNr, { symbolId: undefined })}>✕</button>}
+                    </td></tr>
                   ))}
                   {linked.length > 8 && <tr><td colSpan={2} className="small muted">{tx('… altri {0}: si vedono nella vista Articoli', linked.length - 8)}</td></tr>}
-                  <tr><td colSpan={2}><button className="mini" onClick={() => void newLinkedPart()} disabled={!sym.id} title={tx('Crea un articolo (codice, produttore, descrizione) che usa questo simbolo')}>{tx('Nuovo articolo collegato…')}</button></td></tr>
+                  <tr><td colSpan={2}>
+                    <button className="mini" onClick={() => void linkExistingParts()} disabled={!sym.id} title={tx('Scegli dall\'elenco degli articoli della libreria quelli che usano questo simbolo')}>{tx('Collega articoli esistenti…')}</button>{' '}
+                    <button className="mini" onClick={() => void newLinkedPart()} disabled={!sym.id} title={tx('Crea un articolo (codice, produttore, descrizione) che usa questo simbolo')}>{tx('Nuovo articolo collegato…')}</button>
+                  </td></tr>
                 </>;
               })()}
               {selPrim && one?.kind === 'prim' && (

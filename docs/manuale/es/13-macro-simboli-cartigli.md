@@ -74,8 +74,10 @@ símbolo de ese artículo. Al usarlo en un proyecto, el símbolo se copia en el 
   *Modificados recientemente*, *Nunca usados en el proyecto*.
 - **En el editor de símbolos**: *Palabras clave* (separadas por comas), *Fabricante* y *Serie*, solo para
   símbolos de un fabricante (por ejemplo el frontal de una tarjeta PLC). Los códigos de los fabricantes
-  van en los artículos: el recuadro **Artículos vinculados** muestra los que usan el símbolo y *Nuevo
-  artículo vinculado…* crea uno con código, fabricante y descripción.
+  van en los artículos: el recuadro **Artículos vinculados** muestra los que usan el símbolo y *Vincular
+  artículos existentes…* abre la lista de la biblioteca de artículos, con búsqueda, para elegir uno o
+  varios; *Nuevo artículo vinculado…* crea uno con código, fabricante y descripción; la ✕ junto a un
+  artículo lo desvincula.
 - **Revisar la biblioteca…** (menú de la *Biblioteca personal* o ventana de la comunidad): muestra los
   símbolos sin función, sin puntos de conexión, sin descripción o duplicados. *Asignar las funciones
   propuestas* los completa de una vez, *Unificar duplicados…* los reúne, *Editar* abre el editor.

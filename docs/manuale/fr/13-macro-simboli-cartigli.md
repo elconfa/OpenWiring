@@ -78,7 +78,9 @@ article. Utilisé dans un projet, le symbole est copié dans le fichier `.ecad`.
 - **Dans l'éditeur de symbole** : *Mots-clés* (séparés par des virgules), *Fabricant* et *Série*, à
   n'utiliser que pour les symboles d'un fabricant (par exemple la face avant d'une carte PLC). Les codes
   des fabricants vont sur les articles : le cadre **Articles liés** liste ceux qui utilisent le symbole
-  et *Nouvel article lié…* en crée un avec code, fabricant et description.
+  et *Lier des articles existants…* ouvre la liste des articles de la bibliothèque, avec
+  recherche, pour en choisir un ou plusieurs ; *Nouvel article lié…* en crée un avec code, fabricant et
+  description ; la ✕ à côté d'un article le délie.
 - **Contrôler la bibliothèque…** (menu de la *Bibliothèque personnelle* ou fenêtre de la communauté) :
   liste les symboles sans fonction, sans points de connexion, sans description ou en double. *Attribuer
   les fonctions proposées* les complète en une fois, *Unifier les doublons…* les regroupe, *Édition*

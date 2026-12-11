@@ -4251,5 +4251,17 @@
   "Scarica dalla comunità…": "Descargar de la comunidad…",
   "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring (licenza CC BY 4.0).": "Símbolos, cajetines y artículos compartidos por los usuarios de OpenWiring (licencia CC BY 4.0).",
   "Simboli, cartigli e articoli nuovi e aggiornati, da installare nella tua libreria": "Símbolos, cajetines y artículos nuevos y actualizados, para instalar en tu biblioteca",
-  "inviato, in attesa di approvazione": "enviado, pendiente de aprobación"
+  "inviato, in attesa di approvazione": "enviado, pendiente de aprobación",
+  "{0} articoli collegati al simbolo": "{0} artículos vinculados al símbolo",
+  "{0} scelti": "{0} elegidos",
+  "Cerca per codice, produttore, tipo, descrizione…": "Buscar por código, fabricante, tipo, descripción…",
+  "Collega articoli a «{0}»": "Vincular artículos a «{0}»",
+  "Collega articoli esistenti…": "Vincular artículos existentes…",
+  "La libreria degli articoli è vuota.": "La biblioteca de artículos está vacía.",
+  "Mostrati i primi 300: affina la ricerca.": "Se muestran los primeros 300: afina la búsqueda.",
+  "Nessun articolo trovato.": "No se encontraron artículos.",
+  "ora: {0}": "ahora: {0}",
+  "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Elige de la biblioteca de artículos los que usan este símbolo",
+  "Scollega l'articolo da questo simbolo": "Desvincular el artículo de este símbolo",
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Ya usa otro símbolo: al elegirlo pasa a este"
 }
