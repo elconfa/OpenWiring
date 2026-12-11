@@ -133,9 +133,13 @@ export async function localTitleBlocks(local: TitleBlockTemplate[], index: Title
   const byHash = new Map(index.map(e => [e.h, e]));
   return Promise.all(local.filter(t => !t.builtin).map(async t => {
     const h = await hashOf(sharedTitleBlock(t, ''));
-    const same = byHash.get(h), c = t.community;
+    const same = byHash.get(h);
+    const named = index.find(e => e.name.trim().toLowerCase() === t.name.trim().toLowerCase());
+    // Collegato a un id che non c'è più: si ricollega al cartiglio con lo stesso nome, se c'è
+    const stale = t.community && index.length && !index.some(e => e.id === t.community!.id) ? named : undefined;
+    const c = stale ? undefined : t.community;
     // Non collegato e modificato: lo stesso nome nella comunità è lo stesso cartiglio, da aggiornare
-    const byName = !same && !c ? index.find(e => e.name.trim().toLowerCase() === t.name.trim().toLowerCase()) : undefined;
+    const byName = !same && !c ? named : undefined;
     const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c || byName ? 'modified' : 'new';
     const link: Link | undefined = same && !c ? { id: same.id, h: same.h, author: same.author, lh: h } : byName ? { id: byName.id, h: byName.h, author: byName.author } : undefined;
     return { item: t, state, block: state === 'shared' ? undefined : titleBlockBlock(t), warn: fixedTexts(t), link };
@@ -153,7 +157,10 @@ export async function localParts(local: Part[], index: PartEntry[], symbolMap?: 
   return Promise.all(local.map(async p => {
     const h = await hashOf(sharedPart(p, '', mapSym(p.symbolId, symbolMap)));
     const key = byNr.get(`${(p.manufacturer ?? '').trim().toLowerCase()}|${p.partNr.trim().toLowerCase()}`);
-    const same = byHash.get(h), c = p.community;
+    const same = byHash.get(h);
+    // Collegato a un id che non c'è più: si ricollega all'articolo con lo stesso produttore e codice, se c'è
+    const stale = p.community && index.length && !index.some(e => e.id === p.community!.id) ? key : undefined;
+    const c = stale ? undefined : p.community;
     // Non collegato e modificato: stesso produttore e codice nella comunità = lo stesso articolo, da aggiornare
     const byKey = !same && !c ? key : undefined;
     const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c || byKey ? 'modified' : 'new';

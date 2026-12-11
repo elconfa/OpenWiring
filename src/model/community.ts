@@ -90,12 +90,20 @@ export async function localStates(library: SymbolDef[], index: CommunityEntry[])
     if (sym.category.startsWith('Eliminare') || sym.category.startsWith('Deleted')) continue;
     const h = await canonicalHash(sym), cur = await shareHash(sym);
     const same = byHash.get(h) ?? byHash.get(cur);
+    const nameMatch = () => index.find(e => e.name.trim().toLowerCase() === sym.name.trim().toLowerCase() && e.category === shareCategory(sym));
+    // Collegato a un id che non c'è più (es. doppione unito nella libreria) ma con lo stesso nome nella
+    // comunità: si ricollega a quello
+    const stale = sym.community && index.length && !byId.has(sym.community.id) ? nameMatch() : undefined;
+    if (stale) {
+      out.push({ sym, state: (same ? 'shared' : 'modified') as LocalState, h, entry: stale, block: same ? undefined : shareBlock(sym), link: { id: stale.id, h: stale.h, author: stale.author, ...(same ? { lh: cur } : {}) } });
+      continue;
+    }
     const c = sym.community;
     const entry = (c && byId.get(c.id)) ?? same;
     const unchanged = !!c && [h, cur].includes(c.lh ?? c.h);
     // Non collegato (inviato da un'altra installazione o prima della 2.2.4) e modificato: lo stesso nome nella
     // stessa categoria della comunità è lo stesso simbolo, da aggiornare e non da inviare come nuovo
-    const byName = !same && !c ? index.find(e => e.name.trim().toLowerCase() === sym.name.trim().toLowerCase() && e.category === shareCategory(sym)) : undefined;
+    const byName = !same && !c ? nameMatch() : undefined;
     const state: LocalState = same ? 'shared' : unchanged ? (byId.has(c!.id) ? 'shared' : 'pending') : c || byName ? 'modified' : 'new';
     const link = same && !c ? { id: same.id, h: same.h, author: same.author, lh: cur } : byName ? { id: byName.id, h: byName.h, author: byName.author } : undefined;
     out.push({ sym, state, h, entry, block: state === 'shared' ? undefined : shareBlock(sym), ...(link ? { link } : {}) });

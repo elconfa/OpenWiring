@@ -132,8 +132,10 @@ describe('cartigli e articoli della comunità', () => {
     expect(same.state).toBe('modified');
     expect(same.block).toBeUndefined();
     expect(same.link?.id).toBe(e.id);
-    // Già collegato a un altro articolo della comunità con lo stesso codice: doppione
-    expect((await localParts([part({ manufacturer: 'ACME', community: { id: 'comm:altro0001', h: 'x' } })], [e]))[0].block).toBeTruthy();
+    // Collegato a un id sparito dalla libreria: si ricollega all'articolo con lo stesso produttore e codice
+    const relinked = (await localParts([part({ manufacturer: 'ACME', community: { id: 'comm:sparito01', h: 'x' } })], [e]))[0];
+    expect(relinked.block).toBeUndefined();
+    expect(relinked.link?.id).toBe(e.id);
   });
   it('cartigli: quelli inclusi non si inviano; testi fissi da controllare', () => {
     const t: TitleBlockTemplate = { id: 't1', name: 'Mio', prims: [{ t: 'text', x: 0, y: 0, s: 'ACME Srl' }, { t: 'text', x: 0, y: 5, s: '{progetto}' }, { t: 'rect', x: 0, y: 0, w: 10, h: 10 }] };
@@ -204,5 +206,24 @@ describe('modifiche dopo l\'invio: diventano aggiornamenti dello stesso elemento
     expect(again.parts[0].id).toBe(plink.id);
     expect(again.parts[0].symbolId).toBe(slink.id);
     expect(again.added).toEqual([]);
+  });
+});
+
+describe('collegamento a un elemento sparito dalla libreria (doppione unito)', () => {
+  const sym = (over: Partial<SymbolDef> = {}): SymbolDef => ({
+    id: 'user:revpi', name: 'RevPi Connect 5', category: 'PLC', letter: 'A', role: 'single', func: 'plc-cpu',
+    prims: [{ t: 'rect', x: 0, y: 0, w: 9, h: 9 }], pins: [{ id: '1', x: 0, y: 0, dir: 'up', label: '1' }], ...over,
+  });
+  const entry = (id: string, h: string): CommunityEntry => ({ id, path: 'symbols/PLC/RevPi Connect 5.ecsym', preview: '', name: 'RevPi Connect 5', category: 'PLC', func: 'plc-cpu', letter: 'A', role: 'single', pins: 1, description: '', author: 'Mario', license: 'CC-BY-4.0', h });
+  it('si ricollega all\'elemento con lo stesso nome; l\'articolo usa il nuovo id', async () => {
+    const h = await canonicalHash(sym());
+    const linkedToGone = sym({ community: { id: 'comm:doppione1', h, lh: h } });
+    const ix = [entry('comm:unito0001', h)];
+    const r = (await localStates([linkedToGone], ix))[0];
+    expect(r.state).toBe('shared');
+    expect(r.link?.id).toBe('comm:unito0001');
+    const items = await shareItems({ symbols: [], titleblocks: [], parts: [{ partNr: 'RP5', manufacturer: 'KUNBUS', symbolId: 'user:revpi', functionTemplates: [], attrs: {} }] }, 'Mario',
+      { symbolLibrary: [sym({ community: r.link })], index: { symbols: ix, titleblocks: [], parts: [] } });
+    expect(items.parts[0].symbolId).toBe('comm:unito0001');
   });
 });

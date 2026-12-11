@@ -787,9 +787,9 @@ export const useStore = create<State>((set, get) => {
     openCommunity(tab, pick, kind) { set({ community: { tab, pick, kind }, dialog: 'community' }); },
     linkCommunity(l) {
       const sm = new Map(l.symbols ?? []), tm = new Map(l.titleblocks ?? []);
-      const syms = get().symbolLibrary.filter(s => sm.has(s.id)).map(s => ({ ...s, community: { ...s.community, ...sm.get(s.id)! } }));
+      const syms = get().symbolLibrary.filter(s => sm.has(s.id)).map(s => ({ ...s, community: { ...s.community, lh: undefined, ...sm.get(s.id)! } }));
       if (syms.length) get().addSymbolsToLibrary(syms, '');
-      const tbs = get().tbLibrary.filter(t => tm.has(t.id)).map(t => ({ ...t, community: { ...t.community, ...tm.get(t.id)! } }));
+      const tbs = get().tbLibrary.filter(t => tm.has(t.id)).map(t => ({ ...t, community: { ...t.community, lh: undefined, ...tm.get(t.id)! } }));
       if (tbs.length) get().addTitleBlocksToLibrary(tbs);
       for (const [partNr, c] of l.parts ?? []) if (get().library.some(p => p.partNr === partNr)) get().savePart(partNr, { community: c });
     },
