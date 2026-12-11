@@ -1,57 +1,101 @@
 name: Release
 
-# Solo a mano (Actions ▸ Release ▸ Run workflow, scegliendo il tag): crea la versione portable per
-# Windows sulle macchine di GitHub e la allega alla release del tag (o a una bozza nuova). I pacchetti
-# di ogni versione (macOS .dmg e Windows .zip) si creano in locale: vedi README, «Pacchetti di
-# installazione e rilasci».
+# Pacchetti di ogni versione creati SOLO qui, sulle macchine di GitHub, dal codice del tag:
+# macOS .dmg (Apple Silicon e Intel) e Windows .zip. Nessun pacchetto si carica più dal computer di chi
+# pubblica: chiunque può verificare che i file vengono da questo codice.
+# - SHA256SUMS.txt: impronte dei file (sha256sum -c SHA256SUMS.txt)
+# - attestazione di provenienza firmata da GitHub per ogni file:
+#   gh attestation verify OpenWiring-X.Y.Z-win.zip -R elconfa/OpenWiring
+#
+# Uso: si crea la bozza della release con le note (gh release create vX.Y.Z --draft --notes-file …),
+# poi si spinge il tag (git push public vX.Y.Z). Questo flusso compila, allega i file e pubblica la
+# release come ultima versione. Senza bozza ne crea una con note brevi e la lascia da pubblicare a mano.
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da compilare (es. v2.1.19)'
+        required: true
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 jobs:
-  draft:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Bozza di release
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Crea la bozza se non esiste
-          gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
-            gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --draft \
-              --title "OpenWiring ${GITHUB_REF_NAME}" \
-              --notes "Versione portable per Windows x64. App non firmata: vedi README, sezione Installazione."
-
   build:
-    needs: draft
     strategy:
+      fail-fast: true
       matrix:
         include:
+          - os: macos-latest
+            script: dist:mac
           - os: windows-latest
-            target: --win portable --x64
+            script: dist:win-zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - run: npx electron-builder ${{ matrix.target }} --publish never
+      - name: Versione del tag uguale a package.json
+        shell: bash
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          [ "v$v" = "$TAG" ] || { echo "package.json è $v, il tag è $TAG"; exit 1; }
+      - run: npm run ${{ matrix.script }} -- --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-      - name: Allega gli installer alla bozza
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacchetti-${{ matrix.os }}
+          path: |
+            release/*.dmg
+            release/*-win.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Impronte SHA-256
+        working-directory: out
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Attestazione di provenienza
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            out/*.dmg
+            out/*.zip
+      - name: Allega i file e pubblica la release
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          # Allega (o sostituisce) gli installer
-          shopt -s nullglob
-          files=(release/*.dmg release/*.exe release/*.zip)
-          [ ${#files[@]} -gt 0 ] || { echo "Nessun installer in release/"; exit 1; }
-          gh release upload "${GITHUB_REF_NAME}" "${files[@]}" --repo "${GITHUB_REPOSITORY}" --clobber
+          if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* -R "$REPO" --clobber
+            # Bozza preparata con le note: si pubblica ora che ha tutti i file
+            if [ "$(gh release view "$TAG" -R "$REPO" --json isDraft -q .isDraft)" = "true" ]; then
+              gh release edit "$TAG" -R "$REPO" --draft=false --latest
+            fi
+          else
+            gh release create "$TAG" out/* -R "$REPO" --draft --verify-tag \
+              --title "OpenWiring ${TAG#v}" \
+              --notes "Pacchetti compilati da GitHub Actions. Note da completare prima di pubblicare."
+          fi

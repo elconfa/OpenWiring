@@ -288,7 +288,25 @@ Scarica il pacchetto dalla pagina **[Releases](https://github.com/elconfa/OpenWi
 | macOS Intel | `OpenWiring-x.y.z.dmg` |
 | Windows 10/11 (senza installazione) | `OpenWiring-x.y.z-win.zip` → estrai in una cartella e avvia `OpenWiring.exe` |
 
-Le app **non sono firmate digitalmente**, quindi al primo avvio il sistema chiede una conferma:
+### Verificare il download
+Dalla 2.1.18 i pacchetti **non si caricano più dal computer di chi pubblica**: li compila GitHub Actions,
+sulle macchine di GitHub, dal codice pubblico del tag ([flusso `release.yml`](.github/workflows/release.yml),
+log visibili nella scheda *Actions*). Ogni release ha:
+- **`SHA256SUMS.txt`** con le impronte dei file. Su Windows (PowerShell): `Get-FileHash OpenWiring-x.y.z-win.zip`;
+  su macOS e Linux: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`. L'impronta deve essere uguale.
+- **Un'attestazione di provenienza** firmata da GitHub, che lega il file al commit e al flusso che l'ha
+  compilato. Con la [GitHub CLI](https://cli.github.com):
+  ```bash
+  gh attestation verify OpenWiring-x.y.z-win.zip -R elconfa/OpenWiring
+  ```
+  Se il file è stato cambiato, o non viene da questo repository, la verifica fallisce.
+
+Scarica OpenWiring solo dalla pagina Releases di questo repository: file con lo stesso nome inviati in
+altri modi (commenti, email, siti di download) non sono nostri.
+
+### Primo avvio
+Le app **non sono ancora firmate digitalmente** (la firma per Windows è in preparazione), quindi al primo
+avvio il sistema chiede una conferma:
 - **macOS**: trascina OpenWiring in *Applicazioni* e aprilo una volta: compare l'avviso «Apple non può verificare…». Chiudilo, vai in *Impostazioni di sistema ▸ Privacy e sicurezza*, in fondo scegli *Apri comunque* e conferma. Sulle versioni di macOS precedenti alla 15 basta clic destro sull'app ▸ *Apri* ▸ *Apri*.
   Se compare «OpenWiring è danneggiato e non può essere aperto» (versioni 0.14.0 e precedenti), apri il Terminale ed esegui `xattr -cr /Applications/OpenWiring.app`, poi riapri l'app.
 - **Windows**: nella finestra SmartScreen scegli *Ulteriori informazioni ▸ Esegui comunque*.
@@ -1109,18 +1127,19 @@ Rosetta si genera solo lo `.zip`.
 
 ### Automatici su GitHub
 - **CI** (`.github/workflows/ci.yml`): a ogni push e pull request esegue controllo dei tipi, test e build.
-- **Release** (`.github/workflows/release.yml`): a mano (*Actions ▸ Release ▸ Run workflow* sul tag)
-  crea la versione portable per Windows sulle macchine di GitHub e la allega alla release.
+- **Release** (`.github/workflows/release.yml`): a ogni tag `v*` compila i `.dmg` su macOS e lo `.zip` su
+  Windows, scrive `SHA256SUMS.txt`, crea l'attestazione di provenienza di ogni file, li allega alla release e
+  la pubblica. I pacchetti pubblicati vengono **solo** da qui; quelli creati in locale servono per le prove.
 
 Una versione nuova si prepara così:
 ```bash
-npm test && npx tsc                 # tutto verde
-npm version minor                   # aggiorna la versione e crea il tag
-git push --follow-tags
-npm run dist:mac                    # release/OpenWiring-x.y.z-arm64.dmg e OpenWiring-x.y.z.dmg
-npm run dist:win-zip                # release/OpenWiring-x.y.z-win.zip
-gh release create vx.y.z release/*.dmg release/*-win.zip --notes-file note.md
+npm test && npx tsc                                    # tutto verde
+npm version patch                                      # aggiorna la versione e crea il tag
+gh release create vx.y.z --draft --title "OpenWiring x.y.z" --notes-file note.md   # bozza con le note
+git push && git push origin vx.y.z                     # il tag avvia il flusso Release
 ```
+Il flusso controlla che il tag corrisponda alla versione di `package.json`, allega i file alla bozza e la
+pubblica come ultima versione. Si può rilanciare a mano su un tag (*Actions ▸ Release ▸ Run workflow*).
 
 ---
 
