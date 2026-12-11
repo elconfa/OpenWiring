@@ -127,7 +127,13 @@ describe('cartigli e articoli della comunità', () => {
     expect(p).toMatchObject({ partNr: 'SPIA-24V', manufacturer: 'ACME', source: 'OpenWiring-library', community: { id: e.id, h } });
     expect(p.price).toBeUndefined();
     expect((await remoteParts([e], [p]))[0].state).toBe('installed');
-    expect((await localParts([part({ manufacturer: 'ACME' })], [e]))[0].block).toBeTruthy();
+    // Stesso produttore e codice, non collegato: è lo stesso articolo modificato, si collega e si aggiorna
+    const same = (await localParts([part({ manufacturer: 'ACME' })], [e]))[0];
+    expect(same.state).toBe('modified');
+    expect(same.block).toBeUndefined();
+    expect(same.link?.id).toBe(e.id);
+    // Già collegato a un altro articolo della comunità con lo stesso codice: doppione
+    expect((await localParts([part({ manufacturer: 'ACME', community: { id: 'comm:altro0001', h: 'x' } })], [e]))[0].block).toBeTruthy();
   });
   it('cartigli: quelli inclusi non si inviano; testi fissi da controllare', () => {
     const t: TitleBlockTemplate = { id: 't1', name: 'Mio', prims: [{ t: 'text', x: 0, y: 0, s: 'ACME Srl' }, { t: 'text', x: 0, y: 5, s: '{progetto}' }, { t: 'rect', x: 0, y: 0, w: 10, h: 10 }] };
@@ -162,6 +168,15 @@ describe('modifiche dopo l\'invio: diventano aggiornamenti dello stesso elemento
     // Un altro autore che modifica il simbolo lo invia come nuovo
     const other = await shareItems({ symbols: [changed], titleblocks: [], parts: [] }, 'Luigi', { symbolLibrary: [changed], index: { ...empty, symbols: ix } });
     expect(other.symbols[0].id).toBeUndefined();
+  });
+  it('simbolo inviato da un\'altra installazione e poi modificato (caso RevPi): stesso nome e categoria = aggiornamento', async () => {
+    const ix = [entryOf('comm:revpi0001', 'vecchia')];
+    const r = (await localStates([sym({ prims: [{ t: 'rect', x: 0, y: 0, w: 9, h: 9 }] })], ix))[0];
+    expect(r.state).toBe('modified');
+    expect(r.link?.id).toBe('comm:revpi0001');
+    const linked = sym({ prims: [{ t: 'rect', x: 0, y: 0, w: 9, h: 9 }], community: r.link });
+    const out = await shareItems({ symbols: [linked], titleblocks: [], parts: [] }, 'Mario', { symbolLibrary: [linked], index: { symbols: ix, titleblocks: [], parts: [] } });
+    expect(out.symbols[0].id).toBe('comm:revpi0001');
   });
   it('simbolo proprio trovato nella comunità senza collegamento: si collega da solo', async () => {
     const h = await canonicalHash(sym());

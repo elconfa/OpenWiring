@@ -304,6 +304,12 @@ log visibili nella scheda *Actions*). Ogni release ha:
 Scarica OpenWiring solo dalla pagina Releases di questo repository: file con lo stesso nome inviati in
 altri modi (commenti, email, siti di download) non sono nostri.
 
+### Code signing policy
+La firma dei file Windows è in preparazione con il programma open source di SignPath Foundation: le regole
+(cosa si firma, chi approva, sicurezza degli account) sono nella **[Code signing policy](CODE_SIGNING.md)**.
+Cosa il programma invia in rete è nell'**[informativa sulla privacy](PRIVACY.md)**: nessun dato dei progetti,
+nessuna telemetria.
+
 ### Primo avvio
 Le app **non sono ancora firmate digitalmente** (la firma per Windows è in preparazione), quindi al primo
 avvio il sistema chiede una conferma:

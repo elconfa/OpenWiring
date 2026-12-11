@@ -116,6 +116,13 @@ npm run dist:win-zip  # .zip for Windows x64
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
+## Code signing policy
+Windows code signing is being set up with the SignPath Foundation open-source program. The rules (what is
+signed, who approves, account security) are in the **[Code signing policy](CODE_SIGNING.md)**. Releases are
+built only by GitHub Actions from the public source, with `SHA256SUMS.txt` and a build provenance
+attestation (`gh attestation verify OpenWiring-x.y.z-win.zip -R elconfa/OpenWiring`). What the program sends
+over the network is described in the **[privacy policy](PRIVACY.md)**: no project data, no telemetry.
+
 ## License
 
 OpenWiring is free software: you can use, study, modify and redistribute it under the terms of the

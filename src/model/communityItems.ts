@@ -134,8 +134,10 @@ export async function localTitleBlocks(local: TitleBlockTemplate[], index: Title
   return Promise.all(local.filter(t => !t.builtin).map(async t => {
     const h = await hashOf(sharedTitleBlock(t, ''));
     const same = byHash.get(h), c = t.community;
-    const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c ? 'modified' : 'new';
-    const link: Link | undefined = same && !c ? { id: same.id, h: same.h, author: same.author, lh: h } : undefined;
+    // Non collegato e modificato: lo stesso nome nella comunità è lo stesso cartiglio, da aggiornare
+    const byName = !same && !c ? index.find(e => e.name.trim().toLowerCase() === t.name.trim().toLowerCase()) : undefined;
+    const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c || byName ? 'modified' : 'new';
+    const link: Link | undefined = same && !c ? { id: same.id, h: same.h, author: same.author, lh: h } : byName ? { id: byName.id, h: byName.h, author: byName.author } : undefined;
     return { item: t, state, block: state === 'shared' ? undefined : titleBlockBlock(t), warn: fixedTexts(t), link };
   }));
 }
@@ -152,9 +154,11 @@ export async function localParts(local: Part[], index: PartEntry[], symbolMap?: 
     const h = await hashOf(sharedPart(p, '', mapSym(p.symbolId, symbolMap)));
     const key = byNr.get(`${(p.manufacturer ?? '').trim().toLowerCase()}|${p.partNr.trim().toLowerCase()}`);
     const same = byHash.get(h), c = p.community;
-    const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c ? 'modified' : 'new';
-    const block = state === 'shared' ? undefined : partBlock(p) ?? (key && key.id !== c?.id ? tx('nella comunità c\'è già un articolo con questo produttore e codice') : undefined);
-    const link: Link | undefined = same && !c ? { id: same.id, h: same.h, author: same.author, lh: h } : undefined;
+    // Non collegato e modificato: stesso produttore e codice nella comunità = lo stesso articolo, da aggiornare
+    const byKey = !same && !c ? key : undefined;
+    const state: ShareState = same ? 'shared' : c && (c.lh ?? c.h) === h ? (index.some(e => e.id === c.id) ? 'shared' : 'pending') : c || byKey ? 'modified' : 'new';
+    const block = state === 'shared' ? undefined : partBlock(p) ?? (key && c && key.id !== c.id ? tx('nella comunità c\'è già un articolo con questo produttore e codice') : undefined);
+    const link: Link | undefined = same && !c ? { id: same.id, h: same.h, author: same.author, lh: h } : byKey ? { id: byKey.id, h: byKey.h, author: byKey.author } : undefined;
     return { item: p, state, block, link };
   }));
 }

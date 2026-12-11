@@ -93,8 +93,11 @@ export async function localStates(library: SymbolDef[], index: CommunityEntry[])
     const c = sym.community;
     const entry = (c && byId.get(c.id)) ?? same;
     const unchanged = !!c && [h, cur].includes(c.lh ?? c.h);
-    const state: LocalState = same ? 'shared' : unchanged ? (byId.has(c!.id) ? 'shared' : 'pending') : c ? 'modified' : 'new';
-    const link = same && !c ? { id: same.id, h: same.h, author: same.author, lh: cur } : undefined;
+    // Non collegato (inviato da un'altra installazione o prima della 2.2.4) e modificato: lo stesso nome nella
+    // stessa categoria della comunità è lo stesso simbolo, da aggiornare e non da inviare come nuovo
+    const byName = !same && !c ? index.find(e => e.name.trim().toLowerCase() === sym.name.trim().toLowerCase() && e.category === shareCategory(sym)) : undefined;
+    const state: LocalState = same ? 'shared' : unchanged ? (byId.has(c!.id) ? 'shared' : 'pending') : c || byName ? 'modified' : 'new';
+    const link = same && !c ? { id: same.id, h: same.h, author: same.author, lh: cur } : byName ? { id: byName.id, h: byName.h, author: byName.author } : undefined;
     out.push({ sym, state, h, entry, block: state === 'shared' ? undefined : shareBlock(sym), ...(link ? { link } : {}) });
   }
   return out;
