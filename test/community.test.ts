@@ -2,7 +2,9 @@
 // confronto con l'indice, installazione e testo da incollare nell'issue
 import { describe, it, expect } from 'vitest';
 import type { SymbolDef } from '../src/model/types';
-import { canonicalHash, installedSymbol, issueUrl, localStates, remoteStates, repoFile, shareBlock, sharePayloads, ISSUE_MAX_CHARS, type CommunityEntry } from '../src/model/community';
+import { canonicalHash, installedSymbol, localStates, remoteStates, shareBlock, ISSUE_MAX_CHARS, type CommunityEntry } from '../src/model/community';
+import { fixedTexts, installedPart, localParts, parseLibraryIndex, partBlock, remoteParts, repoFiles, shareItems, sharePayloadParts, sharedPart, submissionUrl, titleBlockBlock, type LibraryIndex } from '../src/model/communityItems';
+import type { Part, TitleBlockTemplate } from '../src/model/types';
 
 const lamp = (over: Partial<SymbolDef> = {}): SymbolDef => ({
   id: 'user:abc', name: 'Lampada', category: 'Segnalazione', letter: 'P', role: 'single', func: 'lampada',
@@ -50,25 +52,79 @@ describe('simboli della comunità', () => {
   it('installazione nella cartella Comunità, con autore e impronta', () => {
     const text = JSON.stringify({ format: 'elettrocad-simbolo', version: 1, ...lamp({ id: 'comm:aaaaaaaa' }), community: { author: 'Mario', license: 'CC-BY-4.0', declaration: true } });
     const s = installedSymbol(entry('h1'), text);
-    expect(s).toMatchObject({ id: 'comm:aaaaaaaa', category: 'Comunità / Segnalazione', source: 'OpenWiring-symbols', community: { id: 'comm:aaaaaaaa', h: 'h1', author: 'Mario' } });
+    expect(s).toMatchObject({ id: 'comm:aaaaaaaa', category: 'Comunità / Segnalazione', source: 'OpenWiring-library', community: { id: 'comm:aaaaaaaa', h: 'h1', author: 'Mario' } });
     expect(installedSymbol(entry('h1'), text, { copy: true }).id).not.toBe('comm:aaaaaaaa');
     expect(() => installedSymbol(entry('h1'), '{"format":"altro"}')).toThrow();
   });
 
-  it('testo per l\'issue diviso in parti; file del repository con id dall\'impronta', async () => {
-    const one = await sharePayloads([lamp()], 'Mario');
+  it('invio unico: testo per l\'issue diviso in parti; file del repository con id dall\'impronta', async () => {
+    const empty: LibraryIndex = { symbols: [], titleblocks: [], parts: [] };
+    const items = await shareItems({ symbols: [lamp()], titleblocks: [], parts: [] }, 'Mario', { symbolLibrary: [lamp()], index: empty });
+    const one = sharePayloadParts(items);
     expect(one).toHaveLength(1);
     const j = JSON.parse(one[0]);
-    expect(j).toMatchObject({ format: 'openwiring-share', symbols: [{ name: 'Lampada', category: 'Segnalazione', community: { author: 'Mario' } }] });
+    expect(j).toMatchObject({ format: 'openwiring-share', version: 2, symbols: [{ name: 'Lampada', category: 'Segnalazione', community: { author: 'Mario' } }] });
     expect(j.symbols[0].id).toBeUndefined();
     const big = lamp({ prims: Array.from({ length: 600 }, (_, i) => ({ t: 'line' as const, x1: i, y1: 0, x2: i, y2: 4 })) });
-    const many = await sharePayloads(Array.from({ length: 6 }, (_, i) => ({ ...big, id: `u${i}`, name: `S${i}` })), 'Mario');
+    const bigs = Array.from({ length: 6 }, (_, i) => ({ ...big, id: `u${i}`, name: `S${i}` }));
+    const many = sharePayloadParts(await shareItems({ symbols: bigs, titleblocks: [], parts: [] }, 'Mario', { symbolLibrary: bigs, index: empty }));
     expect(many.length).toBeGreaterThan(1);
     expect(many.every(p => p.length <= ISSUE_MAX_CHARS)).toBe(true);
-    expect(issueUrl(['A', 'B'])).toContain('template=simbolo.yml');
-    const f = await repoFile(lamp(), 'Mario', 'mario', [], new Set());
+    expect(submissionUrl(['A', 'B'])).toContain('template=simbolo.yml');
+    const [f] = await repoFiles(items, 'mario', empty);
     expect(f.path).toBe('symbols/Segnalazione/Lampada.ecsym');
-    expect(f.id).toBe(`comm:${await canonicalHash(lamp())}`);
+    expect(JSON.parse(f.text).id).toBe(`comm:${await canonicalHash(lamp())}`);
     expect(JSON.parse(f.text).community).toEqual({ author: 'Mario', github: 'mario', license: 'CC-BY-4.0', declaration: true });
+  });
+});
+
+describe('cartigli e articoli della comunità', () => {
+  const part = (over: Partial<Part> = {}): Part => ({ partNr: 'SPIA-24V', manufacturer: 'ACME', descr1: 'Spia', price: 3, supplier: 'X', picture: 'data:...', attrs: { A: '1' }, functionTemplates: [], source: 'inserimento manuale', ...over });
+  it('indice con le tre liste (anche quello della 2.2.0 con i soli simboli)', () => {
+    expect(parseLibraryIndex('{"format":"openwiring-symbols-index","symbols":[]}')).toEqual({ symbols: [], titleblocks: [], parts: [] });
+    const ix = parseLibraryIndex(JSON.stringify({ format: 'openwiring-symbols-index', symbols: [], titleblocks: [{ id: 'comm:abcdef12', path: 'titleblocks/A.ectb' }, { id: 'comm:x', path: '../x.ectb' }], parts: [{ id: 'comm:abcdef13', path: 'parts/ACME/X.ecpart' }] }));
+    expect(ix.titleblocks).toHaveLength(1);
+    expect(ix.parts).toHaveLength(1);
+  });
+  it('articolo: solo i campi scritti dall\'utente, mai prezzi, fornitori, foto o attributi; gli importati sono bloccati', () => {
+    const s = sharedPart(part(), 'Mario');
+    expect(s).toEqual({ partNr: 'SPIA-24V', manufacturer: 'ACME', descr1: 'Spia', functionTemplates: [], community: { author: 'Mario' } });
+    expect(partBlock(part())).toBeUndefined();
+    expect(partBlock(part({ source: 'catalogo.edz' }))).toBeTruthy();
+    expect(partBlock(part({ source: 'Siemens.xml' }))).toBeTruthy();
+  });
+  it('un articolo collegato a un simbolo personale porta con sé il simbolo, con l\'id che avrà nella comunità', async () => {
+    const sym = lamp({ id: 'user:lamp' });
+    const empty: LibraryIndex = { symbols: [], titleblocks: [], parts: [] };
+    const items = await shareItems({ symbols: [], titleblocks: [], parts: [part({ symbolId: 'user:lamp' })] }, 'Mario', { symbolLibrary: [sym], index: empty });
+    expect(items.added.map(s => s.id)).toEqual(['user:lamp']);
+    expect(items.parts[0].symbolId).toBe(`comm:${await canonicalHash(lamp())}`);
+    const files = await repoFiles(items, 'mario', empty);
+    expect(files.map(f => f.path)).toEqual(['symbols/Segnalazione/Lampada.ecsym', 'parts/ACME/SPIA-24V.ecpart']);
+    // Simbolo importato: l'articolo parte senza simbolo, con una nota
+    const imp = lamp({ id: 'user:imp', source: 'Macro EPLAN (EDZ)' });
+    const it2 = await shareItems({ symbols: [], titleblocks: [], parts: [part({ symbolId: 'user:imp' })] }, 'Mario', { symbolLibrary: [imp], index: empty });
+    expect(it2.parts[0].symbolId).toBeUndefined();
+    expect(it2.notes).toHaveLength(1);
+    // Simbolo di base: resta il suo id
+    const it3 = await shareItems({ symbols: [], titleblocks: [], parts: [part({ symbolId: 'no' })] }, 'Mario', { symbolLibrary: [], index: empty });
+    expect(it3.parts[0].symbolId).toBe('no');
+  });
+  it('stati degli articoli: un codice già presente non si sovrascrive; installazione', async () => {
+    const h = 'h1';
+    const e = { id: 'comm:part0001', path: 'parts/ACME/SPIA-24V.ecpart', partNr: 'SPIA-24V', manufacturer: 'ACME', typeNr: '', descr1: '', productGroup: '', author: 'Mario', license: 'CC-BY-4.0', h };
+    expect((await remoteParts([e], []))[0].state).toBe('new');
+    expect((await remoteParts([e], [part()]))[0].state).toBe('present');
+    const p = installedPart(e, JSON.stringify({ format: 'openwiring-articolo', id: e.id, partNr: 'SPIA-24V', manufacturer: 'ACME', price: 9, functionTemplates: [], community: { author: 'Mario' } }));
+    expect(p).toMatchObject({ partNr: 'SPIA-24V', manufacturer: 'ACME', source: 'OpenWiring-library', community: { id: e.id, h } });
+    expect(p.price).toBeUndefined();
+    expect((await remoteParts([e], [p]))[0].state).toBe('installed');
+    expect((await localParts([part({ manufacturer: 'ACME' })], [e]))[0].block).toBeTruthy();
+  });
+  it('cartigli: quelli inclusi non si inviano; testi fissi da controllare', () => {
+    const t: TitleBlockTemplate = { id: 't1', name: 'Mio', prims: [{ t: 'text', x: 0, y: 0, s: 'ACME Srl' }, { t: 'text', x: 0, y: 5, s: '{progetto}' }, { t: 'rect', x: 0, y: 0, w: 10, h: 10 }] };
+    expect(titleBlockBlock(t)).toBeUndefined();
+    expect(titleBlockBlock({ ...t, builtin: true })).toBeTruthy();
+    expect(fixedTexts(t)).toEqual(['ACME Srl']);
   });
 });

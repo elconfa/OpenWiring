@@ -25,7 +25,7 @@ consultan cuando hacen falta.
 | 10 | [PLC](10-plc.md) | tarjetas, puntos de E/S, direcciones, vistas generales, TIA Portal, CODESYS, PLCopen |
 | 11 | [Redes, ubicaciones y esquema unifilar](11-reti-luoghi-unifilare.md) | esquema de red, buses, cables de red, plan IP, ubicaciones, unifilar |
 | 12 | [Disposición del cuadro](12-layout-quadro.md) | placa, carriles DIN, canaletas, colocación automática, taladrado, longitud de los hilos |
-| 13 | [Macros, símbolos y cajetines](13-macro-simboli-cartigli.md) | macros, editor de componentes, símbolos de la comunidad, QElectroTech, cajetines incluidos y personalizados |
+| 13 | [Macros, símbolos y cajetines](13-macro-simboli-cartigli.md) | macros, editor de componentes, biblioteca de la comunidad, QElectroTech, cajetines incluidos y personalizados |
 | 14 | [Listas y páginas automáticas](14-liste-e-pagine-automatiche.md) | lista de materiales, lista de compra, listas, páginas de lista, etiquetas |
 | 15 | [Verificación, búsqueda y revisiones](15-verifica-ricerca-revisioni.md) | comprobaciones del proyecto, buscar y reemplazar, revisiones, comparación |
 | 16 | [Idiomas de los esquemas](16-lingue.md) | diccionario, esquemas en inglés y alemán, dos idiomas a la vez |

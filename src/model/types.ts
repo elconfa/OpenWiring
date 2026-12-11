@@ -985,6 +985,8 @@ export interface Part {
   /** Tutti gli attributi originali dell'XML, per non perdere dati */
   attrs: Record<string, string>;
   source?: string;
+  /** Articolo della libreria della comunità (vedi communityItems.ts) */
+  community?: { id: string; h: string; author?: string };
   /**
    * Articolo della libreria nel database (app desktop) tenuto leggero in memoria: attributi e foto
    * restano nel database (picture è l'indirizzo ecad-foto://); attrs contiene solo le modifiche
@@ -1681,6 +1683,8 @@ export interface TitleBlockTemplate {
   prims: Prim[];
   /** Modello incluso nel programma (non modificabile: si salva una copia) */
   builtin?: boolean;
+  /** Cartiglio della libreria della comunità (vedi communityItems.ts) */
+  community?: { id: string; h: string; author?: string };
 }
 
 /** Formati del foglio (mm, orizzontale) */

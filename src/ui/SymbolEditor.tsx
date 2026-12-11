@@ -1238,7 +1238,7 @@ export function SymbolEditor() {
       st().logMsg(tx('Articolo {0} già presente: ora usa questo simbolo', partNr));
       return;
     }
-    st().addPartsToLibrary([{ partNr, manufacturer: r[1].trim() || undefined, descr1: r[2].trim() || undefined, symbolId: sym.id, functionTemplates: [], attrs: {}, source: tx('Editor dei simboli') }], '');
+    st().addPartsToLibrary([{ partNr, manufacturer: r[1].trim() || undefined, descr1: r[2].trim() || undefined, symbolId: sym.id, functionTemplates: [], attrs: {}, source: 'OpenWiring' }], '');
     st().logMsg(tx('Articolo {0} creato e collegato al simbolo', partNr));
   };
   const saveAs = async () => {

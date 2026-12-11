@@ -80,25 +80,35 @@ di quell'articolo. Usandolo in un progetto, il simbolo viene copiato nel file `.
   simboli senza funzione, senza punti di connessione, senza descrizione o doppi. *Assegna le funzioni
   proposte* le completa in blocco, *Unifica i doppi…* li riunisce, *Modifica* apre l'editor.
 
-## Simboli della comunità
+## Libreria della comunità
 
-La libreria [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) raccoglie i simboli
-condivisi dagli utenti, con licenza **CC BY 4.0**. La galleria è su
-[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/).
+La libreria [OpenWiring-library](https://github.com/elconfa/OpenWiring-library) raccoglie **simboli**,
+**cartigli** e **articoli** condivisi dagli utenti, con licenza **CC BY 4.0**, in cartelle separate
+(`symbols/`, `titleblocks/`, `parts/`). La galleria è su
+[elconfa.com/OpenWiring-library](https://elconfa.com/OpenWiring-library/).
 
-**Scaricare.** Nella libreria dei simboli, *Simboli della comunità…* elenca i simboli nuovi e quelli
-aggiornati rispetto ai tuoi, con anteprima, autore e ricerca. Scegli quelli che ti servono e premi
-*Installa*: vanno nella cartella **Comunità** della libreria personale. Se hai modificato un simbolo
-installato e nella comunità ne esce una versione nuova, si installa come copia e la tua resta com'è.
-Non serve un account GitHub. I simboli sono forniti così come sono: controllali prima di usarli.
+Si apre con *Libreria della comunità…* nella libreria dei simboli, nella vista *Articoli* o con *Comunità…*
+accanto ai cartigli nelle proprietà della pagina. In alto si sceglie *Scarica* o *Condividi* e il tipo:
+*Simboli*, *Cartigli*, *Articoli*.
 
-**Condividere.** *Simboli da condividere…* (nella libreria) o *Condividi…* (nell'editor del simbolo)
-elenca i simboli creati o modificati da te che non sono ancora nella comunità. Scrivi il nome
-dell'autore, spunta la **dichiarazione** e scegli come inviarli:
+**Scaricare.** Sono elencati gli elementi nuovi e quelli aggiornati rispetto ai tuoi, con anteprima,
+autore, ricerca e filtro per produttore. *Installa*:
+- i **simboli** vanno nella cartella **Comunità** della libreria personale; se hai modificato un simbolo
+  installato e ne esce una versione nuova, si installa come copia e la tua resta com'è;
+- i **cartigli** si aggiungono ai cartigli personali;
+- gli **articoli** si aggiungono alla libreria degli articoli e portano con sé il simbolo collegato. Un
+  codice che hai già non viene sovrascritto.
 
-- **Dal browser**: l'app copia i simboli negli appunti e apre il modulo *Nuovo simbolo* su GitHub.
-  Incolli nel campo *Simboli*, spunti la dichiarazione e invii. Serve solo un account GitHub nel
-  browser.
+Non serve un account GitHub. Gli elementi sono forniti così come sono: controllali prima di usarli, e i
+dati degli articoli sulla documentazione del produttore.
+
+**Condividere.** *Condividi nella comunità…* (nella libreria) o *Condividi…* (nell'editor del simbolo)
+elenca, per ogni tipo, gli elementi creati o modificati da te che non sono ancora nella comunità; la scelta
+resta passando da un tipo all'altro e si invia tutto insieme. Scrivi il nome dell'autore, spunta la
+**dichiarazione** e scegli come inviare:
+
+- **Dal browser**: l'app copia il testo negli appunti e apre il modulo *Nuovo invio* su GitHub. Incolli,
+  spunti la dichiarazione e invii. Serve solo un account GitHub nel browser.
 - **Con l'account GitHub collegato**: *Collega l'account GitHub…* mostra un codice da scrivere nella
   pagina di GitHub; dopo l'autorizzazione l'app crea da sola la pull request. La chiave di accesso è
   cifrata dal sistema; *Scollega* la cancella.
@@ -106,14 +116,22 @@ dell'autore, spunta la **dichiarazione** e scegli come inviarli:
 Ogni invio è controllato in automatico (formato, licenza, doppioni) e entra nella libreria solo dopo
 l'approvazione del responsabile.
 
-**Cosa si può condividere.** Solo i simboli disegnati da te. Quelli importati da EPLAN o dai cataloghi
-dei produttori (EDZ, EPLAN Data Portal, DXF), da QElectroTech o da schemi PDF non si possono inviare:
-l'app li mostra in grigio con il motivo. Un DXF disegnato da te (per esempio in AutoCAD) si può
-condividere se all'import scegli *disegno DXF mio (non di un produttore)*; la scelta si cambia anche
-in *Provenienza* nelle proprietà del simbolo. **Chi invia un simbolo ne è responsabile**: dichiara di averlo
-disegnato o di avere il diritto di condividerlo. Il responsabile della libreria non verifica i diritti
-e toglie subito un simbolo se riceve una segnalazione fondata (modulo *Segnalare un simbolo* del
-repository).
+**Cosa si può condividere.**
+- **Simboli** disegnati da te. Quelli importati da EPLAN o dai cataloghi dei produttori (EDZ, EPLAN Data
+  Portal, DXF), da QElectroTech o da schemi PDF non si possono inviare: l'app li mostra in grigio con il
+  motivo. Un DXF disegnato da te (per esempio in AutoCAD) si può condividere se all'import scegli
+  *disegno DXF mio (non di un produttore)*; la scelta si cambia anche in *Provenienza* nelle proprietà del
+  simbolo.
+- **Cartigli** disegnati da te, senza logo né nomi di ditte o dati dei clienti: l'app mostra i testi
+  fissi da controllare. I cartigli inclusi nel programma non si inviano.
+- **Articoli** scritti da te: si inviano codice, produttore, tipo, descrizione, dimensioni, uso dei
+  morsetti e simbolo collegato, **mai** prezzi, fornitori, foto, schede tecniche o attributi dei cataloghi.
+  Gli articoli importati da EDZ, XML, listini o Excel non si possono inviare. Un articolo collegato a un
+  simbolo personale porta con sé il simbolo, se si può condividere.
+
+**Chi invia ne è responsabile**: dichiara di aver disegnato o scritto gli elementi o di avere il diritto
+di condividerli. Il responsabile della libreria non verifica i diritti e toglie subito un elemento se
+riceve una segnalazione fondata (modulo *Segnalare un elemento* del repository).
 
 ## Componenti di QElectroTech
 

@@ -80,40 +80,58 @@ símbolo de ese artículo. Al usarlo en un proyecto, el símbolo se copia en el 
   símbolos sin función, sin puntos de conexión, sin descripción o duplicados. *Asignar las funciones
   propuestas* los completa de una vez, *Unificar duplicados…* los reúne, *Editar* abre el editor.
 
-## Símbolos de la comunidad
+## Biblioteca de la comunidad
 
-La biblioteca [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) reúne los símbolos
-compartidos por los usuarios, con licencia **CC BY 4.0**. La galería está en
-[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/).
+La biblioteca [OpenWiring-library](https://github.com/elconfa/OpenWiring-library) reúne **símbolos**,
+**cajetines** y **artículos** compartidos por los usuarios, con licencia **CC BY 4.0**, en carpetas
+separadas (`symbols/`, `titleblocks/`, `parts/`). La galería está en
+[elconfa.com/OpenWiring-library](https://elconfa.com/OpenWiring-library/).
 
-**Descargar.** En la biblioteca de símbolos, *Símbolos de la comunidad…* muestra los símbolos nuevos y
-los actualizados respecto a los tuyos, con vista previa, autor y búsqueda. Elige los que necesites y
-pulsa *Instalar*: van a la carpeta **Comunidad** de tu biblioteca personal. Si has modificado un símbolo
-instalado y sale una versión nueva, se instala como copia y la tuya queda como está. No hace falta una
-cuenta de GitHub. Los símbolos se ofrecen tal cual: revísalos antes de usarlos.
+Se abre con *Biblioteca de la comunidad…* en la biblioteca de símbolos, en la vista *Artículos* o con
+*Comunidad…* junto a los cajetines en las propiedades de la página. Arriba se elige *Descargar* o
+*Compartir* y el tipo: *Símbolos*, *Cajetines*, *Artículos*.
 
-**Compartir.** *Símbolos para compartir…* (en la biblioteca) o *Compartir…* (en el editor de símbolos)
-muestra los símbolos creados o modificados por ti que aún no están en la biblioteca de la comunidad.
-Escribe el nombre del autor, marca la **declaración** y elige cómo enviarlos:
+**Descargar.** Se muestran los elementos nuevos y los actualizados respecto a los tuyos, con vista previa,
+autor, búsqueda y filtro por fabricante. *Instalar*:
+- los **símbolos** van a la carpeta **Comunidad** de la biblioteca personal; si has modificado un símbolo
+  instalado y sale una versión nueva, se instala como copia;
+- los **cajetines** se añaden a los cajetines personales;
+- los **artículos** se añaden a la biblioteca de artículos y traen consigo su símbolo vinculado. Un código
+  que ya tienes no se sobrescribe.
 
-- **Desde el navegador**: la aplicación copia los símbolos al portapapeles y abre el formulario *Nuevo
-  símbolo* en GitHub. Pega en el campo *Símbolos*, marca la declaración y envía. Solo hace falta una
-  cuenta de GitHub en el navegador.
+No hace falta una cuenta de GitHub. Los elementos se ofrecen tal cual: revísalos antes de usarlos, y los
+datos de los artículos en la documentación del fabricante.
+
+**Compartir.** *Compartir en la comunidad…* (en la biblioteca) o *Compartir…* (en el editor de símbolos)
+muestra, para cada tipo, los elementos creados o modificados por ti que aún no están en la biblioteca; la
+elección se mantiene al cambiar de tipo y se envía todo junto. Escribe el nombre del autor, marca la
+**declaración** y elige cómo enviar:
+
+- **Desde el navegador**: la aplicación copia el texto al portapapeles y abre el formulario *New submission*
+  en GitHub. Pega, marca la declaración y envía. Solo hace falta una cuenta de GitHub en el navegador.
 - **Con la cuenta de GitHub vinculada**: *Vincular la cuenta de GitHub…* muestra un código que se escribe
-  en la página de GitHub; tras la autorización la aplicación crea la pull request por sí sola. La clave
-  de acceso la cifra el sistema; *Desvincular* la borra.
+  en la página de GitHub; tras la autorización la aplicación crea la pull request por sí sola. La clave de
+  acceso la cifra el sistema; *Desvincular* la borra.
 
-Cada envío se revisa automáticamente (formato, licencia, duplicados) y entra en la biblioteca solo tras
-la aprobación del responsable.
+Cada envío se revisa automáticamente (formato, licencia, duplicados) y entra en la biblioteca solo tras la
+aprobación del responsable.
 
-**Qué se puede compartir.** Solo los símbolos dibujados por ti. Los importados de EPLAN o de catálogos de
-fabricantes (EDZ, EPLAN Data Portal, DXF), de QElectroTech o de esquemas PDF no se pueden enviar: la
-aplicación los muestra en gris con el motivo. Un DXF dibujado por ti (por ejemplo en AutoCAD) se puede
-compartir si al importarlo eliges *dibujo DXF mío (no de un fabricante)*; la elección también se cambia en
-*Procedencia* en las propiedades del símbolo. **Quien envía un símbolo es responsable de él**: declara
-haberlo dibujado o tener derecho a compartirlo. El responsable de la biblioteca no verifica los derechos
-y retira enseguida un símbolo si recibe una denuncia fundada (formulario *Report a symbol* del
-repositorio).
+**Qué se puede compartir.**
+- **Símbolos** dibujados por ti. Los importados de EPLAN o de catálogos de fabricantes (EDZ, EPLAN Data
+  Portal, DXF), de QElectroTech o de esquemas PDF no se pueden enviar: la aplicación los muestra en gris
+  con el motivo. Un DXF dibujado por ti (por ejemplo en AutoCAD) se puede compartir si al importarlo eliges
+  *dibujo DXF mío (no de un fabricante)*; la elección también se cambia en *Procedencia* en las propiedades
+  del símbolo.
+- **Cajetines** dibujados por ti, sin logotipo, nombres de empresas ni datos de clientes: la aplicación
+  muestra los textos fijos que hay que revisar. Los cajetines incluidos en el programa no se envían.
+- **Artículos** escritos por ti: se envían código, fabricante, tipo, descripción, dimensiones, uso de los
+  bornes y símbolo vinculado, **nunca** precios, proveedores, fotos, fichas técnicas ni atributos de los
+  catálogos. Los artículos importados de EDZ, XML, tarifas o Excel no se pueden enviar. Un artículo
+  vinculado a un símbolo personal trae consigo el símbolo, si se puede compartir.
+
+**Quien envía es responsable**: declara haber dibujado o escrito los elementos o tener derecho a
+compartirlos. El responsable de la biblioteca no verifica los derechos y retira enseguida un elemento si
+recibe una denuncia fundada (formulario *Report an item* del repositorio).
 
 ## Componentes de QElectroTech
 

@@ -2,8 +2,8 @@
 // l'account GitHub (accesso con codice da confermare nel browser, poi fork, ramo, file e pull request).
 // La chiave di accesso si salva cifrata dal sistema operativo; senza cifratura resta solo in memoria.
 import { kvGet, kvSet } from './storage';
-import { COMMUNITY_REPO, COMMUNITY_SITE, DECLARATION, parseIndex, repoFile, type CommunityEntry } from '../model/community';
-import type { SymbolDef } from '../model/types';
+import { COMMUNITY_REPO, COMMUNITY_SITE, DECLARATION } from '../model/community';
+import { parseLibraryIndex, type LibraryIndex } from '../model/communityItems';
 import { tx } from '../i18n/ui';
 
 /**
@@ -23,15 +23,16 @@ async function http(url: string, init: { method?: string; headers?: Record<strin
   return { status: res.status, text: await res.text() };
 }
 
-export async function fetchIndex(): Promise<CommunityEntry[]> {
+export async function fetchIndex(): Promise<LibraryIndex> {
   const r = await http(`${COMMUNITY_SITE}index.json?t=${Date.now()}`);
   if (r.status !== 200) throw new Error(tx('Libreria della comunità non raggiungibile (HTTP {0})', r.status));
-  return parseIndex(r.text);
+  return parseLibraryIndex(r.text);
 }
 
-export async function fetchSymbolText(e: CommunityEntry): Promise<string> {
+/** File di un simbolo, cartiglio o articolo della libreria */
+export async function fetchItemText(e: { path: string }, label: string): Promise<string> {
   const r = await http(COMMUNITY_SITE + e.path.split('/').map(encodeURIComponent).join('/'));
-  if (r.status !== 200) throw new Error(tx('{0}: non scaricato (HTTP {1})', e.name, r.status));
+  if (r.status !== 200) throw new Error(tx('{0}: non scaricato (HTTP {1})', label, r.status));
   return r.text;
 }
 
@@ -111,10 +112,11 @@ const b64 = (s: string) => { const u = new TextEncoder().encode(s); let bin = ''
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /**
- * Pull request con i simboli: nel fork dell'utente (creato se manca) un ramo nuovo con i file, poi la
- * richiesta di unione nel repository della comunità. Il responsabile del repository lavora su un ramo suo.
+ * Pull request con i file (simboli, cartigli, articoli): nel fork dell'utente (creato se manca) un ramo
+ * nuovo con i file, poi la richiesta di unione nel repository della comunità. Il responsabile del
+ * repository lavora su un ramo suo.
  */
-export async function sendPullRequest(symbols: SymbolDef[], author: string, index: CommunityEntry[], log: (s: string) => void): Promise<string> {
+export async function sendPullRequest(build: (github: string) => Promise<{ path: string; text: string; label: string }[]>, author: string, log: (s: string) => void): Promise<string> {
   const token = await savedToken();
   if (!token) throw new Error(tx('Collega prima l\'account GitHub'));
   const { login } = await me(token);
@@ -133,23 +135,22 @@ export async function sendPullRequest(symbols: SymbolDef[], author: string, inde
   }
   const ref = await api<{ object: { sha: string } }>(token, `/repos/${target}/${repo}/git/ref/heads/main`);
   if (ref.status !== 200) throw new Error(tx('Repository non raggiungibile (HTTP {0})', ref.status));
-  const branch = `simboli-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`;
+  const branch = `invio-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`;
   const mk = await api(token, `/repos/${target}/${repo}/git/refs`, 'POST', { ref: `refs/heads/${branch}`, sha: ref.data.object.sha });
   if (mk.status >= 300) throw new Error(tx('Ramo non creato (HTTP {0})', mk.status));
-  const taken = new Set(index.map(e => e.path.toLowerCase()));
-  for (const s of symbols) {
-    const f = await repoFile(s, author, login, index, taken);
-    log(tx('Invio di «{0}»…', s.name));
+  const files = await build(login);
+  for (const f of files) {
+    log(tx('Invio di «{0}»…', f.label));
     const enc = f.path.split('/').map(encodeURIComponent).join('/');
     const old = await api<{ sha?: string }>(token, `/repos/${target}/${repo}/contents/${enc}?ref=${branch}`);
     const put = await api(token, `/repos/${target}/${repo}/contents/${enc}`, 'PUT', {
-      message: `Simbolo: ${s.name}`, content: b64(f.text), branch, ...(old.status === 200 && old.data.sha ? { sha: old.data.sha } : {}),
+      message: `${f.path.split('/')[0]}: ${f.label}`, content: b64(f.text), branch, ...(old.status === 200 && old.data.sha ? { sha: old.data.sha } : {}),
     });
-    if (put.status >= 300) throw new Error(tx('{0}: file non inviato (HTTP {1})', s.name, put.status));
+    if (put.status >= 300) throw new Error(tx('{0}: file non inviato (HTTP {1})', f.label, put.status));
   }
-  const names = symbols.map(s => s.name);
+  const names = files.map(f => f.label);
   const pr = await api<{ html_url?: string; message?: string }>(token, `/repos/${COMMUNITY_REPO}/pulls`, 'POST', {
-    title: `Simboli: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` +${names.length - 3}` : ''}`,
+    title: `Invio: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` +${names.length - 3}` : ''}`,
     head: target === owner ? branch : `${login}:${branch}`, base: 'main',
     body: `Inviati da OpenWiring con l'account @${login} (autore: ${author.trim()}).\n\n- [x] ${DECLARATION}\n`,
   });

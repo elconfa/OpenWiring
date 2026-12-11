@@ -22,7 +22,7 @@ consultano quando servono.
 | 10 | [PLC](10-plc.md) | schede, punti I/O, indirizzi, panoramiche, TIA Portal, CODESYS, PLCopen |
 | 11 | [Reti, luoghi e schema unifilare](11-reti-luoghi-unifilare.md) | schema di rete, bus, cavi di rete, piano IP, luoghi, unifilare |
 | 12 | [Layout del quadro](12-layout-quadro.md) | piastra, guide DIN, canaline, posa automatica, foratura, lunghezze dei fili |
-| 13 | [Macro, simboli e cartigli](13-macro-simboli-cartigli.md) | macro, editor dei componenti, simboli della comunità, QElectroTech, cartigli inclusi e personalizzati |
+| 13 | [Macro, simboli e cartigli](13-macro-simboli-cartigli.md) | macro, editor dei componenti, libreria della comunità, QElectroTech, cartigli inclusi e personalizzati |
 | 14 | [Liste e pagine automatiche](14-liste-e-pagine-automatiche.md) | distinta, lista d'acquisto, liste, pagine di lista, etichette |
 | 15 | [Verifica, ricerca e revisioni](15-verifica-ricerca-revisioni.md) | controlli di progetto, cerca e sostituisci, revisioni, confronto |
 | 16 | [Lingue degli schemi](16-lingue.md) | dizionario, schemi in inglese e tedesco, due lingue insieme |

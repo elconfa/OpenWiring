@@ -84,26 +84,36 @@ article. Utilisé dans un projet, le symbole est copié dans le fichier `.ecad`.
   les fonctions proposées* les complète en une fois, *Unifier les doublons…* les regroupe, *Édition*
   ouvre l'éditeur.
 
-## Symboles de la communauté
+## Bibliothèque de la communauté
 
-La bibliothèque [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) rassemble les
-symboles partagés par les utilisateurs, sous licence **CC BY 4.0**. La galerie se trouve sur
-[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/).
+La bibliothèque [OpenWiring-library](https://github.com/elconfa/OpenWiring-library) rassemble des
+**symboles**, des **cartouches** et des **articles** partagés par les utilisateurs, sous licence
+**CC BY 4.0**, dans des dossiers séparés (`symbols/`, `titleblocks/`, `parts/`). La galerie se trouve sur
+[elconfa.com/OpenWiring-library](https://elconfa.com/OpenWiring-library/).
 
-**Télécharger.** Dans la bibliothèque de symboles, *Symboles de la communauté…* liste les nouveaux
-symboles et ceux mis à jour par rapport aux vôtres, avec aperçu, auteur et recherche. Choisissez ceux
-dont vous avez besoin et appuyez sur *Installer* : ils vont dans le dossier **Communauté** de votre
-bibliothèque personnelle. Si vous avez modifié un symbole installé et qu'une nouvelle version sort, elle
-s'installe comme copie et la vôtre reste telle quelle. Aucun compte GitHub n'est nécessaire. Les symboles
-sont fournis tels quels : vérifiez-les avant de les utiliser.
+Elle s'ouvre avec *Bibliothèque de la communauté…* dans la bibliothèque de symboles, dans la vue
+*Articles* ou avec *Communauté…* à côté des cartouches dans les propriétés de la page. En haut on choisit
+*Télécharger* ou *Partager* et le type : *Symboles*, *Cartouches*, *Articles*.
 
-**Partager.** *Symboles à partager…* (dans la bibliothèque) ou *Partager…* (dans l'éditeur de symbole)
-liste les symboles créés ou modifiés par vous qui ne sont pas encore dans la bibliothèque de la
-communauté. Saisissez le nom de l'auteur, cochez la **déclaration** et choisissez comment les envoyer :
+**Télécharger.** Les éléments nouveaux et ceux mis à jour par rapport aux vôtres sont listés, avec aperçu,
+auteur, recherche et filtre par fabricant. *Installer* :
+- les **symboles** vont dans le dossier **Communauté** de la bibliothèque personnelle ; si vous avez
+  modifié un symbole installé et qu'une nouvelle version sort, elle s'installe comme copie ;
+- les **cartouches** s'ajoutent aux cartouches personnels ;
+- les **articles** s'ajoutent à la bibliothèque d'articles et apportent leur symbole lié. Un code que
+  vous avez déjà n'est pas écrasé.
 
-- **Depuis le navigateur** : l'application copie les symboles dans le presse-papiers et ouvre le
-  formulaire *Nouveau symbole* sur GitHub. Collez dans le champ *Symboles*, cochez la déclaration et
-  envoyez. Il suffit d'un compte GitHub dans le navigateur.
+Aucun compte GitHub n'est nécessaire. Les éléments sont fournis tels quels : vérifiez-les avant de les
+utiliser, et les données des articles sur la documentation du fabricant.
+
+**Partager.** *Partager dans la communauté…* (dans la bibliothèque) ou *Partager…* (dans l'éditeur de
+symbole) liste, pour chaque type, les éléments créés ou modifiés par vous qui ne sont pas encore dans la
+bibliothèque ; le choix reste en changeant de type et tout s'envoie ensemble. Saisissez le nom de
+l'auteur, cochez la **déclaration** et choisissez comment envoyer :
+
+- **Depuis le navigateur** : l'application copie le texte dans le presse-papiers et ouvre le formulaire
+  *New submission* sur GitHub. Collez, cochez la déclaration et envoyez. Il suffit d'un compte GitHub dans
+  le navigateur.
 - **Avec le compte GitHub relié** : *Relier le compte GitHub…* affiche un code à saisir sur la page de
   GitHub ; après l'autorisation, l'application crée elle-même la pull request. La clé d'accès est
   chiffrée par le système ; *Délier* la supprime.
@@ -111,14 +121,22 @@ communauté. Saisissez le nom de l'auteur, cochez la **déclaration** et choisis
 Chaque envoi est contrôlé automatiquement (format, licence, doublons) et n'entre dans la bibliothèque
 qu'après l'approbation du responsable.
 
-**Ce qui peut être partagé.** Seulement les symboles que vous avez dessinés. Ceux importés d'EPLAN ou des
-catalogues de fabricants (EDZ, EPLAN Data Portal, DXF), de QElectroTech ou de schémas PDF ne peuvent pas
-être envoyés : l'application les affiche en gris avec le motif. Un DXF que vous avez dessiné vous-même (par exemple dans
-AutoCAD) peut être partagé si vous choisissez *mon propre dessin DXF (pas d'un fabricant)* à l'import ; le
-choix se modifie aussi dans *Provenance* des propriétés du symbole. **Celui qui envoie un symbole en est
-responsable** : il déclare l'avoir dessiné ou avoir le droit de le partager. Le responsable de la
-bibliothèque ne vérifie pas les droits et retire aussitôt un symbole sur signalement fondé (formulaire
-*Report a symbol* du dépôt).
+**Ce qui peut être partagé.**
+- **Symboles** dessinés par vous. Ceux importés d'EPLAN ou des catalogues de fabricants (EDZ, EPLAN Data
+  Portal, DXF), de QElectroTech ou de schémas PDF ne peuvent pas être envoyés : l'application les affiche
+  en gris avec le motif. Un DXF que vous avez dessiné vous-même (par exemple dans AutoCAD) peut être
+  partagé si vous choisissez *mon propre dessin DXF (pas d'un fabricant)* à l'import ; le choix se modifie
+  aussi dans *Provenance* des propriétés du symbole.
+- **Cartouches** dessinés par vous, sans logo, noms de sociétés ni données des clients : l'application
+  affiche les textes fixes à vérifier. Les cartouches inclus dans le programme ne s'envoient pas.
+- **Articles** écrits par vous : on envoie code, fabricant, type, description, dimensions, usage des
+  bornes et symbole lié, **jamais** de prix, fournisseurs, photos, fiches techniques ou attributs des
+  catalogues. Les articles importés d'EDZ, XML, tarifs ou Excel ne peuvent pas être envoyés. Un article
+  lié à un symbole personnel apporte le symbole, s'il peut être partagé.
+
+**Celui qui envoie en est responsable** : il déclare avoir dessiné ou écrit les éléments ou avoir le
+droit de les partager. Le responsable de la bibliothèque ne vérifie pas les droits et retire aussitôt un
+élément sur signalement fondé (formulaire *Report an item* du dépôt).
 
 ## Composants de QElectroTech
 

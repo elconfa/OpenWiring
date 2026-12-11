@@ -208,8 +208,8 @@ export interface State {
   /** Finestra di dialogo aperta */
   dialog: Dialog;
   /** Finestra «Simboli della comunità»: scheda e simbolo da condividere già scelto */
-  community: { tab: 'get' | 'share'; pick?: string };
-  openCommunity(tab: 'get' | 'share', pick?: string): void;
+  community: { tab: 'get' | 'share'; pick?: string; kind?: 'symbols' | 'titleblocks' | 'parts' };
+  openCommunity(tab: 'get' | 'share', pick?: string, kind?: 'symbols' | 'titleblocks' | 'parts'): void;
   setDialog(d: Dialog): void;
   /** Lingua dell'interfaccia (menu, finestre, messaggi) */
   uiLang: UiLang;
@@ -779,7 +779,7 @@ export const useStore = create<State>((set, get) => {
     dialog: null,
     setDialog(d) { set({ dialog: d }); },
     community: { tab: 'get' },
-    openCommunity(tab, pick) { set({ community: { tab, pick }, dialog: 'community' }); },
+    openCommunity(tab, pick, kind) { set({ community: { tab, pick, kind }, dialog: 'community' }); },
     uiLang: uiLang(),
     setUiLang(l) { setUiLangModule(l); set({ uiLang: l }); },
     highlight: null,

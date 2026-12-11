@@ -1,0 +1,223 @@
+// Libreria della comunità: cartigli (titleblocks/) e articoli (parts/), e l'invio unico che mette insieme
+// simboli, cartigli e articoli. Un articolo collegato a un simbolo personale porta con sé il simbolo
+// (se si può condividere); i campi degli articoli sono solo quelli scritti dall'utente: niente prezzi,
+// fornitori, foto, documenti o attributi dei cataloghi.
+import type { Part, SymbolDef, TitleBlockTemplate } from './types';
+import { BUILTIN_SYMBOLS } from './symbols';
+import {
+  canonicalHash, COMMUNITY_LICENSE, COMMUNITY_REPO, COMMUNITY_SOURCE, COMMUNITY_SOURCE_OLD, ISSUE_MAX_CHARS, localStates, repoDir,
+  repoSafeName, shareBlock, shareCategory, sharedSymbol, type CommunityEntry,
+} from './community';
+import { tx } from '../i18n/ui';
+
+export interface TitleBlockEntry { id: string; path: string; preview: string; name: string; author: string; license: string; h: string; updated?: string }
+export interface PartEntry {
+  id: string; path: string; partNr: string; manufacturer: string; typeNr: string; descr1: string; productGroup: string;
+  symbolId?: string; preview?: string; author: string; license: string; h: string; updated?: string;
+}
+export interface LibraryIndex { symbols: CommunityEntry[]; titleblocks: TitleBlockEntry[]; parts: PartEntry[] }
+export type ItemKind = keyof LibraryIndex;
+
+/** Provenienze degli articoli che si possono condividere (assente = scritto dall'utente) */
+const PART_SOURCES = ['inserimento manuale', 'OpenWiring', COMMUNITY_SOURCE, COMMUNITY_SOURCE_OLD];
+/** Campi degli articoli che si condividono */
+const PART_FIELDS = ['partNr', 'typeNr', 'orderNr', 'manufacturer', 'descr1', 'descr2', 'productGroup', 'width', 'height', 'depth', 'weight', 'powerLoss', 'symbolId', 'functionTemplates', 'cable', 'kit', 'connectorType', 'terminal'] as const;
+const BUILTIN = new Set(BUILTIN_SYMBOLS.map(s => s.id));
+const safePath = (p: unknown, dir: string) => typeof p === 'string' && p.startsWith(`${dir}/`) && !p.includes('..');
+
+export function parseLibraryIndex(text: string): LibraryIndex {
+  const j = JSON.parse(text) as { format?: string; symbols?: CommunityEntry[]; titleblocks?: TitleBlockEntry[]; parts?: PartEntry[] };
+  if (j.format !== 'openwiring-symbols-index' || !Array.isArray(j.symbols)) throw new Error(tx('Indice della libreria della comunità non valido'));
+  const ok = (e: { id?: unknown; path?: unknown }, dir: string) => typeof e.id === 'string' && e.id.startsWith('comm:') && safePath(e.path, dir);
+  return {
+    symbols: j.symbols.filter(e => ok(e, 'symbols') && e.path.endsWith('.ecsym')),
+    titleblocks: (j.titleblocks ?? []).filter(e => ok(e, 'titleblocks') && e.path.endsWith('.ectb')),
+    parts: (j.parts ?? []).filter(e => ok(e, 'parts') && e.path.endsWith('.ecpart')),
+  };
+}
+
+// --- Cartigli ---
+
+export function sharedTitleBlock(t: TitleBlockTemplate, author: string): Record<string, unknown> {
+  const own = t.community && t.community.author?.trim().toLowerCase() === author.trim().toLowerCase();
+  return { ...(own ? { id: t.community!.id } : {}), name: t.name, prims: t.prims, community: { author: author.trim() } };
+}
+
+/** Perché un cartiglio non si può condividere */
+export const titleBlockBlock = (t: TitleBlockTemplate): string | undefined =>
+  t.builtin ? tx('cartiglio incluso nel programma') : !t.prims.length ? tx('senza grafica') : undefined;
+
+/** Testi fissi del cartiglio (senza segnaposto): da controllare che non ci siano nomi di ditte o clienti */
+export const fixedTexts = (t: TitleBlockTemplate): string[] =>
+  [...new Set(t.prims.flatMap(p => (p.t === 'text' && p.s.trim().length > 2 && !/\{[^}]+\}/.test(p.s) ? [p.s.trim()] : [])))];
+
+export function installedTitleBlock(e: TitleBlockEntry, text: string): TitleBlockTemplate {
+  const j = JSON.parse(text) as Partial<TitleBlockTemplate> & { format?: string; community?: { author?: string } };
+  if (j.format !== 'openwiring-cartiglio' || !Array.isArray(j.prims)) throw new Error(tx('{0}: non è un cartiglio OpenWiring', e.path));
+  return { id: e.id, name: j.name || e.name, prims: j.prims, community: { id: e.id, h: e.h, author: j.community?.author ?? e.author } };
+}
+
+// --- Articoli ---
+
+/** Perché un articolo non si può condividere */
+export function partBlock(p: Part): string | undefined {
+  if (p.source !== undefined && p.source !== '' && !PART_SOURCES.includes(p.source)) return tx('importato ({0}): si condividono solo gli articoli scritti da te', p.source);
+  return undefined;
+}
+
+export function sharedPart(p: Part, author: string, symbolId?: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of PART_FIELDS) if (p[k] !== undefined && p[k] !== '') out[k] = p[k];
+  if (symbolId) out.symbolId = symbolId; else delete out.symbolId;
+  if (!out.functionTemplates) out.functionTemplates = [];
+  const own = p.community && p.community.author?.trim().toLowerCase() === author.trim().toLowerCase();
+  if (own) out.id = p.community!.id;
+  out.community = { author: author.trim() };
+  return out;
+}
+
+export function installedPart(e: PartEntry, text: string): Part {
+  const j = JSON.parse(text) as Record<string, unknown> & { format?: string; partNr?: string; community?: { author?: string } };
+  if (j.format !== 'openwiring-articolo' || typeof j.partNr !== 'string') throw new Error(tx('{0}: non è un articolo OpenWiring', e.path));
+  const p: Part = { partNr: j.partNr, functionTemplates: [], attrs: {}, source: COMMUNITY_SOURCE, community: { id: e.id, h: e.h, author: j.community?.author ?? e.author } };
+  for (const k of PART_FIELDS) if (j[k] !== undefined && k !== 'partNr') (p as unknown as Record<string, unknown>)[k] = j[k];
+  return p;
+}
+
+// --- Stati rispetto alla comunità ---
+
+export type ItemState = 'new' | 'update' | 'installed' | 'conflict' | 'present';
+const hashOf = (x: Record<string, unknown>) => canonicalHash(x);
+
+/** Cartigli della comunità rispetto ai propri */
+export async function remoteTitleBlocks(index: TitleBlockEntry[], local: TitleBlockTemplate[]): Promise<{ entry: TitleBlockEntry; state: ItemState }[]> {
+  const byId = new Map(local.filter(t => t.community).map(t => [t.community!.id, t]));
+  const hashes = new Set(await Promise.all(local.map(t => hashOf(sharedTitleBlock(t, '')))));
+  return Promise.all(index.map(async entry => {
+    const l = byId.get(entry.id);
+    if (!l) return { entry, state: (hashes.has(entry.h) ? 'installed' : 'new') as ItemState };
+    if (l.community!.h === entry.h) return { entry, state: 'installed' as ItemState };
+    const h = await hashOf(sharedTitleBlock(l, ''));
+    return { entry, state: (h === entry.h ? 'installed' : h === l.community!.h ? 'update' : 'conflict') as ItemState };
+  }));
+}
+
+/** Articoli della comunità rispetto alla libreria: un codice già presente non si sovrascrive («present») */
+export async function remoteParts(index: PartEntry[], local: Part[]): Promise<{ entry: PartEntry; state: ItemState }[]> {
+  const byNr = new Map(local.map(p => [p.partNr.trim().toLowerCase(), p]));
+  return Promise.all(index.map(async entry => {
+    const l = byNr.get(entry.partNr.trim().toLowerCase());
+    if (!l) return { entry, state: 'new' as ItemState };
+    if (l.community?.id !== entry.id) return { entry, state: 'present' as ItemState };
+    if (l.community.h === entry.h) return { entry, state: 'installed' as ItemState };
+    const h = await hashOf(sharedPart(l, '', l.symbolId));
+    return { entry, state: (h === entry.h ? 'installed' : h === l.community.h ? 'update' : 'conflict') as ItemState };
+  }));
+}
+
+export type ShareState = 'new' | 'modified' | 'shared';
+
+export async function localTitleBlocks(local: TitleBlockTemplate[], index: TitleBlockEntry[]) {
+  const byHash = new Set(index.map(e => e.h));
+  return Promise.all(local.filter(t => !t.builtin).map(async t => {
+    const h = await hashOf(sharedTitleBlock(t, ''));
+    const state: ShareState = byHash.has(h) || (t.community && t.community.h === h) ? 'shared' : t.community ? 'modified' : 'new';
+    return { item: t, state, block: state === 'shared' ? undefined : titleBlockBlock(t), warn: fixedTexts(t) };
+  }));
+}
+
+export async function localParts(local: Part[], index: PartEntry[]) {
+  const byHash = new Set(index.map(e => e.h));
+  const byNr = new Map(index.map(e => [`${e.manufacturer.trim().toLowerCase()}|${e.partNr.trim().toLowerCase()}`, e]));
+  return Promise.all(local.map(async p => {
+    const h = await hashOf(sharedPart(p, '', p.symbolId));
+    const same = byNr.get(`${(p.manufacturer ?? '').trim().toLowerCase()}|${p.partNr.trim().toLowerCase()}`);
+    const state: ShareState = byHash.has(h) || (p.community && p.community.h === h) ? 'shared' : p.community ? 'modified' : 'new';
+    const block = state === 'shared' ? undefined : partBlock(p) ?? (same && same.id !== p.community?.id ? tx('nella comunità c\'è già un articolo con questo produttore e codice') : undefined);
+    return { item: p, state, block };
+  }));
+}
+
+// --- Invio unico ---
+
+export interface ShareSelection { symbols: SymbolDef[]; titleblocks: TitleBlockTemplate[]; parts: Part[] }
+export interface ShareItems { symbols: Record<string, unknown>[]; titleblocks: Record<string, unknown>[]; parts: Record<string, unknown>[]; added: SymbolDef[]; notes: string[] }
+
+/**
+ * Elementi da inviare: simboli, cartigli e articoli scelti; i simboli personali collegati agli articoli
+ * scelti si aggiungono da soli (se si possono condividere), con l'id che avranno nella comunità
+ */
+export async function shareItems(sel: ShareSelection, author: string, ctx: { symbolLibrary: SymbolDef[]; index: LibraryIndex }): Promise<ShareItems> {
+  const symbols = [...sel.symbols], notes: string[] = [], added: SymbolDef[] = [];
+  const states = new Map((await localStates(ctx.symbolLibrary, ctx.index.symbols)).map(r => [r.sym.id, r]));
+  const symIdFor = async (s: SymbolDef) => {
+    const sh = await sharedSymbol(s, author);
+    return typeof sh.id === 'string' ? sh.id : `comm:${await canonicalHash(sh)}`;
+  };
+  const partsOut: Record<string, unknown>[] = [];
+  for (const p of sel.parts) {
+    let sid = p.symbolId;
+    if (sid && !BUILTIN.has(sid) && !sid.startsWith('comm:')) {
+      const s = ctx.symbolLibrary.find(x => x.id === sid);
+      const st = s && states.get(s.id);
+      if (st?.state === 'shared' && st.entry) sid = st.entry.id;
+      else if (s && !shareBlock(s)) {
+        if (!symbols.some(x => x.id === s.id)) { symbols.push(s); added.push(s); }
+        sid = await symIdFor(s);
+      } else {
+        notes.push(tx('{0}: il simbolo collegato non si può condividere, l\'articolo si invia senza simbolo', p.partNr));
+        sid = undefined;
+      }
+    }
+    partsOut.push(sharedPart(p, author, sid));
+  }
+  return {
+    symbols: await Promise.all(symbols.map(async s => ({ ...(await sharedSymbol(s, author)), category: shareCategory(s) }))),
+    titleblocks: sel.titleblocks.map(t => sharedTitleBlock(t, author)),
+    parts: partsOut, added, notes,
+  };
+}
+
+/** Testo da incollare nell'issue «Nuovo invio», diviso in parti se troppo lungo (i simboli prima degli articoli) */
+export function sharePayloadParts(items: ShareItems): string[] {
+  const all = [...items.symbols.map(x => ['symbols', x] as const), ...items.titleblocks.map(x => ['titleblocks', x] as const), ...items.parts.map(x => ['parts', x] as const)];
+  const text = (list: (readonly [ItemKind, Record<string, unknown>])[]) => {
+    const o: Record<string, unknown> = { format: 'openwiring-share', version: 2 };
+    for (const k of ['symbols', 'titleblocks', 'parts'] as const) { const l = list.filter(x => x[0] === k).map(x => x[1]); if (l.length) o[k] = l; }
+    return JSON.stringify(o);
+  };
+  const chunks: (readonly [ItemKind, Record<string, unknown>])[][] = [[]];
+  for (const it of all) {
+    const cur = chunks[chunks.length - 1];
+    if (cur.length && (text([...cur, it]).length > ISSUE_MAX_CHARS || cur.length >= 100)) chunks.push([it]); else cur.push(it);
+  }
+  return chunks.filter(c => c.length).map(text);
+}
+
+export function submissionUrl(names: string[], part?: { i: number; n: number }): string {
+  const title = `Invio: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` +${names.length - 3}` : ''}${part && part.n > 1 ? ` (${part.i}/${part.n})` : ''}`;
+  return `https://github.com/${COMMUNITY_REPO}/issues/new?template=simbolo.yml&title=${encodeURIComponent(title)}`;
+}
+
+/** File del repository per l'invio con l'account GitHub (stessi percorsi dell'invio dal browser) */
+export async function repoFiles(items: ShareItems, github: string, index: LibraryIndex): Promise<{ path: string; text: string; label: string }[]> {
+  const taken = new Set([...index.symbols, ...index.titleblocks, ...index.parts].map(e => e.path.toLowerCase()));
+  const known = new Map([...index.symbols, ...index.titleblocks, ...index.parts].map(e => [e.id, e.path]));
+  const free = (dir: string, base: string, ext: string) => { for (let n = 1; ; n++) { const p = `${dir}/${base}${n > 1 ? ` (${n})` : ''}${ext}`; if (!taken.has(p.toLowerCase())) { taken.add(p.toLowerCase()); return p; } } };
+  const out: { path: string; text: string; label: string }[] = [];
+  const add = async (kind: ItemKind, raw: Record<string, unknown>) => {
+    const { category, ...d } = raw as Record<string, unknown> & { category?: string };
+    const format = kind === 'symbols' ? 'elettrocad-simbolo' : kind === 'titleblocks' ? 'openwiring-cartiglio' : 'openwiring-articolo';
+    if (typeof d.id !== 'string') d.id = `comm:${await canonicalHash(d)}`;
+    const author = (d.community as { author: string }).author;
+    const file = { format, version: 1, ...d, community: { author, github, license: COMMUNITY_LICENSE, declaration: true } };
+    const path = known.get(d.id as string) ?? (kind === 'symbols' ? free(`symbols/${repoDir(category ?? 'Varie')}`, repoSafeName(String(d.name)), '.ecsym')
+      : kind === 'titleblocks' ? free('titleblocks', repoSafeName(String(d.name), 'cartiglio'), '.ectb')
+      : free(`parts/${repoSafeName(String(d.manufacturer || 'Varie'), 'Varie')}`, repoSafeName(String(d.partNr), 'articolo'), '.ecpart'));
+    out.push({ path, text: JSON.stringify(file, null, 1) + '\n', label: String(d.name ?? d.partNr) });
+  };
+  for (const s of items.symbols) await add('symbols', s);
+  for (const t of items.titleblocks) await add('titleblocks', t);
+  for (const p of items.parts) await add('parts', p);
+  return out;
+}

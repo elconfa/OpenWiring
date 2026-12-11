@@ -79,39 +79,57 @@ When used in a project, the symbol is copied into the `.ecad` file.
   without function, connection points or description, and duplicates. *Assign the suggested functions*
   completes them in one go, *Unify duplicates…* merges them, *Edit* opens the editor.
 
-## Community symbols
+## Community library
 
-The [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) library collects the symbols
-shared by users, under the **CC BY 4.0** licence. The gallery is at
-[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/).
+The [OpenWiring-library](https://github.com/elconfa/OpenWiring-library) collects **symbols**, **title
+blocks** and **parts** shared by users, under the **CC BY 4.0** licence, in separate folders (`symbols/`,
+`titleblocks/`, `parts/`). The gallery is at [elconfa.com/OpenWiring-library](https://elconfa.com/OpenWiring-library/).
 
-**Download.** In the symbol library, *Community symbols…* lists the new symbols and those updated
-compared with yours, with preview, author and search. Choose the ones you need and press *Install*:
-they go into the **Community** folder of your personal library. If you modified an installed symbol and
-a new version comes out, it is installed as a copy and yours stays as it is. No GitHub account is
-needed. Symbols are provided as is: check them before using them.
+Open it with *Community library…* in the symbol library, in the *Parts* view, or with *Community…* next
+to the title blocks in the page properties. At the top choose *Download* or *Share* and the type:
+*Symbols*, *Title blocks*, *Parts*.
 
-**Share.** *Symbols to share…* (in the library) or *Share…* (in the symbol editor) lists the symbols you
-created or modified that are not yet in the community library. Enter the author's name, tick the
-**declaration** and choose how to send them:
+**Download.** New items and those updated compared with yours are listed, with preview, author, search
+and manufacturer filter. *Install*:
+- **symbols** go into the **Community** folder of your personal library; if you modified an installed
+  symbol and a new version comes out, it is installed as a copy and yours stays as it is;
+- **title blocks** are added to your personal title blocks;
+- **parts** are added to the parts library and bring their linked symbol with them. A code you already
+  have is not overwritten.
 
-- **From the browser**: the app copies the symbols to the clipboard and opens the *New symbol* form on
-  GitHub. Paste into the *Symbols* field, tick the declaration and submit. You only need a GitHub
-  account in the browser.
+No GitHub account is needed. Items are provided as is: check them before use, and check part data
+against the manufacturer's documentation.
+
+**Share.** *Share in the community…* (in the library) or *Share…* (in the symbol editor) lists, for each
+type, the items you created or modified that are not yet in the community library; the choice is kept
+when switching type and everything is sent together. Enter the author's name, tick the **declaration**
+and choose how to send:
+
+- **From the browser**: the app copies the text to the clipboard and opens the *New submission* form on
+  GitHub. Paste, tick the declaration and submit. You only need a GitHub account in the browser.
 - **With the linked GitHub account**: *Link GitHub account…* shows a code to enter on the GitHub page;
   after authorization the app creates the pull request itself. The access key is encrypted by the
   system; *Unlink* deletes it.
 
-Every submission is checked automatically (format, licence, duplicates) and joins the library only
-after the maintainer's approval.
+Every submission is checked automatically (format, licence, duplicates) and joins the library only after
+the maintainer's approval.
 
-**What can be shared.** Only symbols you drew. Those imported from EPLAN or manufacturer catalogues
-(EDZ, EPLAN Data Portal, DXF), from QElectroTech or from PDF schematics cannot be sent: the app shows
-them in grey with the reason. A DXF you drew yourself (for example in AutoCAD) can be shared if you choose
-*my own DXF drawing (not from a manufacturer)* when importing it; the choice can also be changed in *Origin*
-in the symbol properties. **The submitter is responsible for each symbol**: they declare that they
-drew it or have the right to share it. The library maintainer does not verify rights and removes a
-symbol at once upon a well-founded report (*Report a symbol* form of the repository).
+**What can be shared.**
+- **Symbols** you drew. Those imported from EPLAN or manufacturer catalogues (EDZ, EPLAN Data Portal,
+  DXF), from QElectroTech or from PDF schematics cannot be sent: the app shows them in grey with the
+  reason. A DXF you drew yourself (for example in AutoCAD) can be shared if you choose *my own DXF drawing
+  (not from a manufacturer)* when importing it; the choice can also be changed in *Origin* in the symbol
+  properties.
+- **Title blocks** you drew, without logos, company names or customer data: the app shows the fixed
+  texts to check. Title blocks included in the program are not sent.
+- **Parts** you wrote: code, manufacturer, type, description, dimensions, terminal use and linked symbol
+  are sent, **never** prices, suppliers, pictures, datasheets or catalogue attributes. Parts imported from
+  EDZ, XML, price lists or Excel cannot be sent. A part linked to a personal symbol brings the symbol with
+  it, if it can be shared.
+
+**The submitter is responsible**: they declare that they drew or wrote the items or have the right to
+share them. The library maintainer does not verify rights and removes an item at once upon a
+well-founded report (*Report an item* form of the repository).
 
 ## QElectroTech components
 

@@ -2054,6 +2054,7 @@ export function TitleBlockSection() {
       <Row label="">
         <button onClick={() => void importTitleBlocks()} title={tx('Cartigli da file .ectb, o i cartigli personalizzati di un progetto .ecad: vanno nella libreria personale')}>{tx('Importa…')}</button>{' '}
         <button onClick={() => void exportTitleBlock(templateFor(project))} title={tx('Salva il cartiglio scelto in un file .ectb, da copiare su un altro computer o dare a un collega')}>{tx('Esporta…')}</button>{' '}
+        <button onClick={() => useStore.getState().openCommunity('get', undefined, 'titleblocks')} title={tx('Cartigli condivisi dagli utenti di OpenWiring, e invio dei tuoi')}>{tx('Comunità…')}</button>{' '}
         {tbDir && <button onClick={openTitleBlockFolder} title={tx('Cartella dei cartigli personali: {0}. Un file .ectb per cartiglio; quelli copiati qui compaiono da soli nel programma', tbDir)}>{tx('Cartella')}</button>}
         {tbDir && <button className="mini" onClick={() => void chooseTitleBlockFolder()} title={tx('Usa un\'altra cartella per i cartigli (es. condivisa in rete tra più installazioni)')}>…</button>}
       </Row>

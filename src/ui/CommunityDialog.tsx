@@ -1,20 +1,28 @@
-// Finestra «Simboli della comunità»: scaricare i simboli della libreria condivisa (nuovi e aggiornati) e
-// condividere i propri, dal browser (issue già pronta, testo negli appunti) o con l'account GitHub
-// collegato (pull request automatica). Chi invia dichiara di avere i diritti e ne risponde.
-import { useEffect, useMemo, useRef, useState } from 'react';
+// Finestra «Libreria della comunità»: scaricare simboli, cartigli e articoli della libreria condivisa
+// (nuovi e aggiornati) e condividere i propri, dal browser (issue già pronta, testo negli appunti) o con
+// l'account GitHub collegato (pull request automatica). Chi invia dichiara di avere i diritti e ne risponde.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DialogShell, useDialogOpen } from './DialogShell';
 import { useStore } from '../model/store';
 import { kvGet, kvSet } from '../io/storage';
-import { COMMUNITY_REPO, COMMUNITY_SITE, DECLARATION, installedSymbol, issueUrl, localStates, remoteStates, sharePayloads, type CommunityEntry, type LocalState, type RemoteState } from '../model/community';
-import { accountAvailable, fetchIndex, fetchSymbolText, forgetToken, me, savedToken, sendPullRequest, startLogin, waitLogin, type DeviceCode } from '../io/communityNet';
+import { COMMUNITY_REPO, COMMUNITY_SITE, DECLARATION, installedSymbol, localStates, remoteStates } from '../model/community';
+import {
+  installedPart, installedTitleBlock, localParts, localTitleBlocks, remoteParts, remoteTitleBlocks, repoFiles, shareItems, sharePayloadParts,
+  submissionUrl, type ItemKind, type LibraryIndex,
+} from '../model/communityItems';
+import { accountAvailable, fetchIndex, fetchItemText, forgetToken, me, savedToken, sendPullRequest, startLogin, waitLogin, type DeviceCode } from '../io/communityNet';
 import { SymbolPreview } from './SymbolLibrary';
-import type { SymbolDef } from '../model/types';
+import { getSymbol } from '../model/geometry';
+import type { Part, SymbolDef, TitleBlockTemplate } from '../model/types';
 import { tx, tn } from '../i18n/ui';
 
 const openUrl = (u: string) => { window.open(u, '_blank', 'noopener'); };
-const STATE_LABEL: Record<RemoteState | LocalState, string> = {
-  new: tn('nuovo'), update: tn('aggiornato'), installed: tn('installato'), conflict: tn('aggiornato (hai una copia modificata)'), modified: tn('modificato'), shared: tn('già nella comunità'),
+const STATE_LABEL: Record<string, string> = {
+  new: tn('nuovo'), update: tn('aggiornato'), installed: tn('installato'), conflict: tn('aggiornato (hai una copia modificata)'),
+  present: tn('già nella tua libreria (stesso codice)'), modified: tn('modificato'), shared: tn('già nella comunità'),
 };
+const KIND_LABEL: Record<ItemKind, string> = { symbols: tn('Simboli'), titleblocks: tn('Cartigli'), parts: tn('Articoli') };
+const KINDS: ItemKind[] = ['symbols', 'titleblocks', 'parts'];
 
 export function CommunityDialog() {
   const open = useDialogOpen('community');
@@ -25,54 +33,101 @@ export function CommunityDialog() {
 function CommunityBody() {
   const st = useStore.getState;
   const req = useStore(s => s.community);
-  const library = useStore(s => s.symbolLibrary);
   const [tab, setTab] = useState(req.tab);
-  const [index, setIndex] = useState<CommunityEntry[] | null>(null);
+  const [kind, setKind] = useState<ItemKind>(req.kind ?? 'symbols');
+  const [index, setIndex] = useState<LibraryIndex | null>(null);
   const [error, setError] = useState('');
   const close = () => st().setDialog(null);
   useEffect(() => { fetchIndex().then(setIndex, e => setError((e as Error).message)); }, []);
   return (
-    <DialogShell className="wide community" label={tx('Simboli della comunità')} onClose={close}>
-      <h3>{tx('Simboli della comunità')}</h3>
+    <DialogShell className="wide community" label={tx('Libreria della comunità')} onClose={close}>
+      <h3>{tx('Libreria della comunità')}</h3>
       <div className="tabs-row">
         <button className={tab === 'get' ? 'on' : ''} onClick={() => setTab('get')}>{tx('Scarica')}</button>
-        <button className={tab === 'share' ? 'on' : ''} onClick={() => setTab('share')}>{tx('Condividi i tuoi simboli')}</button>
+        <button className={tab === 'share' ? 'on' : ''} onClick={() => setTab('share')}>{tx('Condividi')}</button>
+        <span className="tabs-sep" />
+        {KINDS.map(k => <button key={k} className={`kind${kind === k ? ' on' : ''}`} onClick={() => setKind(k)}>{tx(KIND_LABEL[k])}{index ? ` (${index[k].length})` : ''}</button>)}
         <span className="muted small" style={{ marginLeft: 'auto' }}>
           {tx('Libreria {0}, licenza CC BY 4.0', COMMUNITY_REPO)} · <a href={COMMUNITY_SITE} onClick={e => { e.preventDefault(); openUrl(COMMUNITY_SITE); }}>{tx('galleria')}</a>
         </span>
       </div>
       {error && <p className="warn small">{error}</p>}
       {!index && !error && <p className="muted">{tx('Lettura della libreria della comunità…')}</p>}
-      {index && tab === 'get' && <GetTab index={index} library={library} />}
-      {index && tab === 'share' && <ShareTab index={index} library={library} pick={req.pick} />}
+      {index && tab === 'get' && <GetTab index={index} kind={kind} />}
+      {index && <div hidden={tab !== 'share'} className="community-share"><ShareTab index={index} kind={kind} pick={req.pick} /></div>}
       <div className="modal-actions"><button onClick={close}>{tx('Chiudi')}</button></div>
     </DialogShell>
   );
 }
 
-function GetTab({ index, library }: { index: CommunityEntry[]; library: SymbolDef[] }) {
+interface Row { key: string; state: string; title: string; sub: string; extra?: string; img?: string; node?: ReactNode; search: string; maker?: string; blocked?: string; warn?: string }
+
+function Item({ r, checked, disabled, onToggle, wide }: { r: Row; checked: boolean; disabled: boolean; onToggle: () => void; wide?: boolean }) {
+  return (
+    <label className={`community-item${r.blocked ? ' blocked' : ''}${checked ? ' on' : ''}${wide ? ' wide' : ''}`} title={r.blocked ?? r.warn ?? r.title}>
+      <input type="checkbox" checked={checked && !disabled} disabled={disabled} onChange={onToggle} />
+      {r.img ? <img src={r.img} alt="" width={wide ? 120 : 56} height={wide ? 30 : 56} loading="lazy" /> : <span className="community-thumb">{r.node}</span>}
+      <span><b>{r.title}</b>{r.sub && <span className="muted small">{r.sub}</span>}{r.extra && <span className="muted small">{r.extra}</span>}
+        <span className={`badge ${r.blocked ? 'blocked' : r.state}`}>{r.blocked ?? tx(STATE_LABEL[r.state] ?? r.state)}</span>
+        {r.warn && !r.blocked && <span className="badge modified">{r.warn}</span>}</span>
+    </label>
+  );
+}
+
+function GetTab({ index, kind }: { index: LibraryIndex; kind: ItemKind }) {
   const st = useStore.getState;
-  const [rows, setRows] = useState<{ entry: CommunityEntry; state: RemoteState }[] | null>(null);
+  const symbolLibrary = useStore(s => s.symbolLibrary);
+  const tbLibrary = useStore(s => s.tbLibrary);
+  const parts = useStore(s => s.library);
+  const [rows, setRows] = useState<Row[] | null>(null);
   const [all, setAll] = useState(false);
   const [q, setQ] = useState('');
   const [mk, setMk] = useState('');
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState('');
-  useEffect(() => { void remoteStates(index, library).then(setRows); }, [index, library]);
-  const shown = useMemo(() => (rows ?? []).filter(r => (all || r.state !== 'installed') && (!mk || r.entry.maker === mk)
-    && `${r.entry.name} ${r.entry.category} ${r.entry.author} ${r.entry.description} ${r.entry.func} ${(r.entry.keywords ?? []).join(' ')} ${r.entry.maker ?? ''} ${r.entry.series ?? ''}`.toLowerCase().includes(q.toLowerCase())), [rows, all, q, mk]);
-  const makers = useMemo(() => [...new Set(index.map(e => e.maker).filter((x): x is string => !!x))].sort(), [index]);
+  useEffect(() => { setSel(new Set()); setMk(''); }, [kind]);
+  useEffect(() => {
+    setRows(null);
+    if (kind === 'symbols') void remoteStates(index.symbols, symbolLibrary).then(l => setRows(l.map(({ entry: e, state }) => ({
+      key: e.id, state, title: e.name, sub: `${e.category} · ${e.author}`, extra: e.maker ? [e.maker, e.series].filter(Boolean).join(' · ') : undefined,
+      img: COMMUNITY_SITE + e.preview, maker: e.maker, search: `${e.name} ${e.category} ${e.author} ${e.description} ${e.func} ${(e.keywords ?? []).join(' ')} ${e.maker ?? ''} ${e.series ?? ''}`,
+    }))));
+    else if (kind === 'titleblocks') void remoteTitleBlocks(index.titleblocks, tbLibrary).then(l => setRows(l.map(({ entry: e, state }) => ({
+      key: e.id, state, title: e.name, sub: e.author, img: COMMUNITY_SITE + e.preview, search: `${e.name} ${e.author}`,
+    }))));
+    else void remoteParts(index.parts, parts).then(l => setRows(l.map(({ entry: e, state }) => ({
+      key: e.id, state, title: e.partNr, sub: [e.manufacturer, e.descr1].filter(Boolean).join(' · '), extra: e.author,
+      img: e.preview ? COMMUNITY_SITE + e.preview : undefined, maker: e.manufacturer || undefined, search: `${e.partNr} ${e.manufacturer} ${e.typeNr} ${e.descr1} ${e.productGroup} ${e.author}`,
+    }))));
+  }, [index, kind, symbolLibrary, tbLibrary, parts]);
+  const shown = useMemo(() => (rows ?? []).filter(r => (all || (r.state !== 'installed' && r.state !== 'present')) && (!mk || r.maker === mk) && r.search.toLowerCase().includes(q.toLowerCase())), [rows, all, q, mk]);
+  const makers = useMemo(() => [...new Set((rows ?? []).map(r => r.maker).filter((x): x is string => !!x))].sort(), [rows]);
   if (!rows) return <p className="muted">{tx('Confronto con la tua libreria…')}</p>;
   const toggle = (id: string) => setSel(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const install = async () => {
-    const pick = rows.filter(r => sel.has(r.entry.id));
-    const out: SymbolDef[] = [];
     try {
-      for (const r of pick) {
-        setBusy(tx('Scarico «{0}»…', r.entry.name));
-        out.push(installedSymbol(r.entry, await fetchSymbolText(r.entry), { copy: r.state === 'conflict' }));
+      if (kind === 'symbols') {
+        const states = new Map(rows.map(r => [r.key, r.state]));
+        const out: SymbolDef[] = [];
+        for (const e of index.symbols.filter(x => sel.has(x.id))) { setBusy(tx('Scarico «{0}»…', e.name)); out.push(installedSymbol(e, await fetchItemText(e, e.name), { copy: states.get(e.id) === 'conflict' })); }
+        st().addSymbolsToLibrary(out, tx('libreria della comunità'));
+      } else if (kind === 'titleblocks') {
+        const out: TitleBlockTemplate[] = [];
+        for (const e of index.titleblocks.filter(x => sel.has(x.id))) { setBusy(tx('Scarico «{0}»…', e.name)); out.push(installedTitleBlock(e, await fetchItemText(e, e.name))); }
+        st().addTitleBlocksToLibrary(out);
+        st().logMsg(tx('{0} cartigli installati dalla libreria della comunità', out.length));
+      } else {
+        const out: Part[] = [], syms: SymbolDef[] = [];
+        for (const e of index.parts.filter(x => sel.has(x.id))) {
+          setBusy(tx('Scarico «{0}»…', e.partNr));
+          out.push(installedPart(e, await fetchItemText(e, e.partNr)));
+          // Il simbolo della comunità collegato si installa insieme all'articolo, se manca
+          const se = e.symbolId?.startsWith('comm:') ? index.symbols.find(s => s.id === e.symbolId) : undefined;
+          if (se && !symbolLibrary.some(s => s.id === se.id || s.community?.id === se.id) && !syms.some(s => s.id === se.id)) syms.push(installedSymbol(se, await fetchItemText(se, se.name)));
+        }
+        if (syms.length) st().addSymbolsToLibrary(syms, tx('libreria della comunità'));
+        st().addPartsToLibrary(out, tx('libreria della comunità'));
       }
-      st().addSymbolsToLibrary(out, tx('libreria della comunità'));
       setSel(new Set());
     } catch (e) {
       st().logMsg((e as Error).message, 'error');
@@ -91,39 +146,54 @@ function GetTab({ index, library }: { index: CommunityEntry[]; library: SymbolDe
           </select>
         )}
         <label className="small"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> {tx('Mostra anche quelli già installati')}</label>
-        <span className="muted small">{tx('{0} simboli nella comunità, {1} nuovi o aggiornati per te', rows.length, fresh)}</span>
+        <span className="muted small">{tx('{0} nella comunità, {1} nuovi o aggiornati per te', rows.length, fresh)}</span>
       </div>
-      <div className="community-list">
-        {shown.map(({ entry: e, state }) => (
-          <label key={e.id} className={`community-item${sel.has(e.id) ? ' on' : ''}`} title={e.description || e.name}>
-            <input type="checkbox" checked={sel.has(e.id)} disabled={state === 'installed'} onChange={() => toggle(e.id)} />
-            <img src={COMMUNITY_SITE + e.preview} alt="" width={56} height={56} loading="lazy" />
-            <span><b>{e.name}</b><span className="muted small">{e.category} · {e.author}</span>{e.maker && <span className="muted small">{[e.maker, e.series].filter(Boolean).join(' · ')}</span>}<span className={`badge ${state}`}>{tx(STATE_LABEL[state])}</span></span>
-          </label>
-        ))}
-        {!shown.length && <p className="muted">{rows.length ? tx('Hai già tutti i simboli della comunità.') : tx('La libreria della comunità è ancora vuota: condividi i tuoi simboli!')}</p>}
+      <div className={`community-list${kind === 'titleblocks' ? ' wide' : ''}`}>
+        {shown.map(r => <Item key={r.key} r={r} wide={kind === 'titleblocks'} checked={sel.has(r.key)} disabled={r.state === 'installed' || r.state === 'present'} onToggle={() => toggle(r.key)} />)}
+        {!shown.length && <p className="muted">{rows.length ? tx('Hai già tutto quello che c\'è nella comunità.') : tx('Questa parte della libreria della comunità è ancora vuota: condividi i tuoi!')}</p>}
       </div>
       <div className="community-bar">
-        <span className="muted small">{busy || tx('I simboli vanno nella cartella «Comunità» della tua libreria. Sono forniti così come sono: controllali prima di usarli in un progetto.')}</span>
+        <span className="muted small">{busy || (kind === 'symbols' ? tx('I simboli vanno nella cartella «Comunità» della tua libreria. Sono forniti così come sono: controllali prima di usarli in un progetto.')
+          : kind === 'parts' ? tx('Gli articoli portano con sé il simbolo collegato. Un codice che hai già non viene sovrascritto. Controlla i dati sulla documentazione del produttore.')
+          : tx('I cartigli si aggiungono ai tuoi cartigli personali. Sono forniti così come sono.'))}</span>
         <button className="primary" style={{ marginLeft: 'auto' }} disabled={!sel.size || !!busy} onClick={() => void install()}>{tx('Installa ({0})', sel.size)}</button>
       </div>
     </>
   );
 }
 
-function ShareTab({ index, library, pick }: { index: CommunityEntry[]; library: SymbolDef[]; pick?: string }) {
+function ShareTab({ index, kind, pick }: { index: LibraryIndex; kind: ItemKind; pick?: string }) {
   const st = useStore.getState;
-  const [rows, setRows] = useState<Awaited<ReturnType<typeof localStates>> | null>(null);
-  const [sel, setSel] = useState<Set<string>>(new Set(pick ? [pick] : []));
+  const symbolLibrary = useStore(s => s.symbolLibrary);
+  const tbLibrary = useStore(s => s.tbLibrary);
+  const parts = useStore(s => s.library);
+  const [rows, setRows] = useState<Record<ItemKind, Row[]> | null>(null);
+  const [sel, setSel] = useState<Record<ItemKind, Set<string>>>({ symbols: new Set(pick ? [pick] : []), titleblocks: new Set(), parts: new Set() });
   const [author, setAuthor] = useState('');
   const [declared, setDeclared] = useState(false);
   const [mode, setMode] = useState<'browser' | 'account'>('browser');
   const [login, setLogin] = useState<string | undefined>();
   const [code, setCode] = useState<DeviceCode | null>(null);
   const [status, setStatus] = useState('');
-  const [parts, setParts] = useState<{ list: string[]; names: string[]; i: number } | null>(null);
+  const [chunks, setChunks] = useState<{ list: string[]; names: string[]; i: number } | null>(null);
   const cancel = useRef(false);
-  useEffect(() => { void localStates(library, index).then(setRows); }, [index, library]);
+  useEffect(() => {
+    void (async () => {
+      const [s, t, p] = await Promise.all([localStates(symbolLibrary, index.symbols), localTitleBlocks(tbLibrary, index.titleblocks), localParts(parts, index.parts)]);
+      setRows({
+        symbols: s.map(r => ({ key: r.sym.id, state: r.state, title: r.sym.name, sub: r.sym.category, node: <SymbolPreview sym={r.sym} size={56} />, search: '', blocked: r.block })),
+        titleblocks: t.map(r => ({
+          key: r.item.id, state: r.state, title: r.item.name, sub: '', search: '', blocked: r.block,
+          node: <SymbolPreview sym={{ id: r.item.id, name: r.item.name, category: '', letter: '', role: 'single', prims: r.item.prims, pins: [] }} size={56} />,
+          warn: r.warn.length ? tx('Testi fissi: {0} (togli nomi di ditte o clienti)', r.warn.slice(0, 4).join(', ')) : undefined,
+        })),
+        parts: p.map(r => {
+          const s = r.item.symbolId ? getSymbol(r.item.symbolId, useStore.getState().project) : undefined;
+          return { key: r.item.partNr, state: r.state, title: r.item.partNr, sub: [r.item.manufacturer, r.item.descr1].filter(Boolean).join(' · '), node: s ? <SymbolPreview sym={s} size={56} /> : <span className="muted">—</span>, search: '', blocked: r.block };
+        }),
+      });
+    })();
+  }, [index, symbolLibrary, tbLibrary, parts]);
   useEffect(() => { void kvGet<string>('communityAuthor').then(a => a && setAuthor(a)); void kvGet<string>('communityMode').then(m => m === 'account' && setMode('account')); }, []);
   useEffect(() => {
     if (!accountAvailable()) return;
@@ -131,27 +201,37 @@ function ShareTab({ index, library, pick }: { index: CommunityEntry[]; library: 
     return () => { cancel.current = true; };
   }, []);
   if (!rows) return <p className="muted">{tx('Confronto con la libreria della comunità…')}</p>;
-  const list = rows.filter(r => r.state !== 'shared');
-  const shared = rows.length - list.length;
-  const toggle = (id: string) => setSel(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const chosen = list.filter(r => sel.has(r.sym.id) && !r.block).map(r => r.sym);
-  const ready = chosen.length > 0 && author.trim().length > 1 && declared && (mode === 'browser' || !!login);
+  const list = rows[kind].filter(r => r.state !== 'shared');
+  const shared = rows[kind].length - list.length;
+  const toggle = (id: string) => setSel(s => { const n = new Set(s[kind]); if (n.has(id)) n.delete(id); else n.add(id); return { ...s, [kind]: n }; });
+  const chosenKeys = (k: ItemKind) => rows[k].filter(r => sel[k].has(r.key) && !r.blocked && r.state !== 'shared').map(r => r.key);
+  const count = KINDS.reduce((n, k) => n + chosenKeys(k).length, 0);
+  const ready = count > 0 && author.trim().length > 1 && declared && (mode === 'browser' || !!login);
+  const selection = () => ({
+    symbols: symbolLibrary.filter(s => chosenKeys('symbols').includes(s.id)),
+    titleblocks: tbLibrary.filter(t => chosenKeys('titleblocks').includes(t.id)),
+    parts: parts.filter(p => chosenKeys('parts').includes(p.partNr)),
+  });
   const copyAndOpen = async (p: { list: string[]; names: string[]; i: number }) => {
     await navigator.clipboard.writeText(p.list[p.i]);
-    openUrl(issueUrl(p.names, { i: p.i + 1, n: p.list.length }));
-    setStatus(tx('Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo «Simboli», spunta la dichiarazione e invia (parte {0} di {1}).', p.i + 1, p.list.length));
+    openUrl(submissionUrl(p.names, { i: p.i + 1, n: p.list.length }));
+    setStatus(tx('Testo copiato negli appunti e modulo aperto nel browser: incollalo nel campo del testo copiato, spunta la dichiarazione e invia (parte {0} di {1}).', p.i + 1, p.list.length));
   };
   const send = async () => {
     void kvSet('communityAuthor', author.trim());
     void kvSet('communityMode', mode);
     try {
+      const items = await shareItems(selection(), author, { symbolLibrary, index });
+      const extra = [...(items.added.length ? [tx('Aggiunti i simboli collegati agli articoli: {0}', items.added.map(s => s.name).join(', '))] : []), ...items.notes];
+      const names = [...items.symbols, ...items.titleblocks, ...items.parts].map(x => String(x.name ?? x.partNr));
       if (mode === 'browser') {
-        const p = { list: await sharePayloads(chosen, author), names: chosen.map(s => s.name), i: 0 };
-        setParts(p);
+        const p = { list: sharePayloadParts(items), names, i: 0 };
+        setChunks(p);
         await copyAndOpen(p);
+        if (extra.length) setStatus(s => `${s} ${extra.join(' · ')}`);
       } else {
-        const url = await sendPullRequest(chosen, author, index, setStatus);
-        setStatus(tx('Pull request creata: {0}. I simboli entrano nella libreria dopo il controllo.', url));
+        const url = await sendPullRequest(gh => repoFiles(items, gh, index), author, setStatus);
+        setStatus([tx('Pull request creata: {0}. Gli elementi entrano nella libreria dopo il controllo.', url), ...extra].join(' · '));
         openUrl(url);
       }
     } catch (e) {
@@ -171,24 +251,21 @@ function ShareTab({ index, library, pick }: { index: CommunityEntry[]; library: 
     }
     setCode(null);
   };
+  const intro = kind === 'symbols' ? tx('Simboli creati o modificati da te che non sono ancora nella comunità. Quelli importati (EPLAN, produttori, QElectroTech, PDF, DXF) non si possono condividere.')
+    : kind === 'titleblocks' ? tx('I tuoi cartigli che non sono ancora nella comunità. Prima di inviarli togli logo, nomi di ditte e dati dei clienti: restano grafica e segnaposto.')
+    : tx('Articoli scritti da te che non sono ancora nella comunità. Si inviano codice, produttore, descrizione, dimensioni, uso dei morsetti e simbolo collegato; mai prezzi, fornitori, foto o documenti. Quelli importati da EDZ, XML, listini o Excel non si possono condividere.');
   return (
     <>
-      <p className="muted small">{tx('Simboli creati o modificati da te che non sono ancora nella comunità. Quelli importati (EPLAN, produttori, QElectroTech, PDF, DXF) non si possono condividere.')}{shared ? ` ${tx('{0} dei tuoi simboli sono già nella comunità.', shared)}` : ''} <button className="mini" onClick={() => st().setDialog('libraryCheck')} title={tx('Simboli senza funzione, senza punti di connessione, senza descrizione o doppi')}>{tx('Controlla la libreria…')}</button></p>
-      <div className="community-list">
-        {list.map(({ sym, state, block }) => (
-          <label key={sym.id} className={`community-item${block ? ' blocked' : ''}${sel.has(sym.id) ? ' on' : ''}`} title={block ?? sym.name}>
-            <input type="checkbox" checked={sel.has(sym.id) && !block} disabled={!!block} onChange={() => toggle(sym.id)} />
-            <span className="community-thumb"><SymbolPreview sym={sym} size={56} /></span>
-            <span><b>{sym.name}</b><span className="muted small">{sym.category}</span><span className={`badge ${block ? 'blocked' : state}`}>{block ?? tx(STATE_LABEL[state])}</span></span>
-          </label>
-        ))}
-        {!list.length && <p className="muted">{tx('Nessun simbolo da condividere: crea o modifica un simbolo nell\'editor dei simboli.')}</p>}
+      <p className="muted small">{intro}{shared ? ` ${tx('{0} dei tuoi sono già nella comunità.', shared)}` : ''} {kind === 'symbols' && <button className="mini" onClick={() => st().setDialog('libraryCheck')} title={tx('Simboli senza funzione, senza punti di connessione, senza descrizione o doppi')}>{tx('Controlla la libreria…')}</button>}</p>
+      <div className={`community-list${kind === 'titleblocks' ? ' wide' : ''}`}>
+        {list.map(r => <Item key={r.key} r={r} checked={sel[kind].has(r.key)} disabled={!!r.blocked} onToggle={() => toggle(r.key)} />)}
+        {!list.length && <p className="muted">{tx('Niente da condividere qui.')}</p>}
       </div>
       <div className="community-form">
         <label className="community-author">{tx('Autore (nome mostrato nella libreria)')}<input type="text" value={author} onChange={e => setAuthor(e.target.value)} placeholder={tx('es. Mario Rossi o il tuo nome utente')} maxLength={80} /></label>
         <div className="community-mode">
-          <label><input type="radio" checked={mode === 'browser'} onChange={() => setMode('browser')} /> {tx('Dal browser')} <span className="muted small">{tx('(copia i simboli e apre il modulo di GitHub: serve solo un account GitHub nel browser)')}</span></label>
-          <label title={accountAvailable() ? '' : tx('Non disponibile in questa versione: usa l\'invio dal browser')}>
+          <label><input type="radio" checked={mode === 'browser'} onChange={() => setMode('browser')} /> {tx('Dal browser')} <span className="muted small">{tx('(copia il testo e apre il modulo di GitHub: serve solo un account GitHub nel browser)')}</span></label>
+          <label title={accountAvailable() ? '' : tx('Disponibile nell\'app installata: qui usa l\'invio dal browser')}>
             <input type="radio" checked={mode === 'account'} disabled={!accountAvailable()} onChange={() => setMode('account')} /> {tx('Con l\'account GitHub collegato')} <span className="muted small">{tx('(l\'app crea da sola la pull request)')}</span>
           </label>
           {mode === 'account' && (
@@ -200,16 +277,16 @@ function ShareTab({ index, library, pick }: { index: CommunityEntry[]; library: 
           )}
         </div>
         <label className="community-decl"><input type="checkbox" checked={declared} onChange={e => setDeclared(e.target.checked)} />
-          <span>{tx(DECLARATION)} <span className="muted">{tx('Il simbolo resta registrato con il tuo nome; il responsabile della libreria non verifica i diritti e lo toglie se riceve una segnalazione fondata.')}</span></span>
+          <span>{tx(DECLARATION)} <span className="muted">{tx('Ogni elemento resta registrato con il tuo nome; il responsabile della libreria non verifica i diritti e lo toglie se riceve una segnalazione fondata.')}</span></span>
         </label>
       </div>
       <div className="community-bar">
-        <span className="small">{status}</span>
-        {parts && parts.i + 1 < parts.list.length && (
-          <button onClick={() => { const p = { ...parts, i: parts.i + 1 }; setParts(p); void copyAndOpen(p); }}>{tx('Copia e apri la parte {0}', parts.i + 2)}</button>
+        <span className="small">{status || tx('Scelti: {0} simboli, {1} cartigli, {2} articoli', chosenKeys('symbols').length, chosenKeys('titleblocks').length, chosenKeys('parts').length)}</span>
+        {chunks && chunks.i + 1 < chunks.list.length && (
+          <button onClick={() => { const p = { ...chunks, i: chunks.i + 1 }; setChunks(p); void copyAndOpen(p); }}>{tx('Copia e apri la parte {0}', chunks.i + 2)}</button>
         )}
         <button className="primary" style={{ marginLeft: 'auto' }} disabled={!ready} onClick={() => void send()}
-          title={!declared ? tx('Spunta la dichiarazione dell\'autore') : author.trim().length < 2 ? tx('Scrivi il nome dell\'autore') : ''}>{tx('Invia ({0})', chosen.length)}</button>
+          title={!declared ? tx('Spunta la dichiarazione dell\'autore') : author.trim().length < 2 ? tx('Scrivi il nome dell\'autore') : ''}>{tx('Invia ({0})', count)}</button>
       </div>
     </>
   );

@@ -81,40 +81,59 @@ dieses Artikels. Wird es in einem Projekt verwendet, wird das Symbol in die `.ec
   zuweisen* ergänzt sie auf einmal, *Duplikate vereinheitlichen…* führt sie zusammen, *Bearbeiten*
   öffnet den Editor.
 
-## Community-Symbole
+## Community-Bibliothek
 
-Die Bibliothek [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) sammelt die von den
-Nutzern geteilten Symbole unter der Lizenz **CC BY 4.0**. Die Galerie ist unter
-[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/) zu finden.
+Die Bibliothek [OpenWiring-library](https://github.com/elconfa/OpenWiring-library) sammelt von den
+Nutzern geteilte **Symbole**, **Schriftfelder** und **Artikel** unter der Lizenz **CC BY 4.0**, in
+getrennten Ordnern (`symbols/`, `titleblocks/`, `parts/`). Die Galerie ist unter
+[elconfa.com/OpenWiring-library](https://elconfa.com/OpenWiring-library/) zu finden.
 
-**Herunterladen.** In der Symbolbibliothek listet *Community-Symbole…* die neuen und die gegenüber deinen
-aktualisierten Symbole mit Vorschau, Autor und Suche. Wähle die benötigten aus und drücke *Installieren*:
-sie kommen in den Ordner **Community** deiner persönlichen Bibliothek. Hast du ein installiertes Symbol
-geändert und erscheint eine neue Version, wird sie als Kopie installiert und deine bleibt unverändert. Ein
-GitHub-Konto ist nicht nötig. Die Symbole werden ohne Gewähr bereitgestellt: vor der Verwendung prüfen.
+Sie öffnet sich mit *Community-Bibliothek…* in der Symbolbibliothek, in der Ansicht *Artikel* oder mit
+*Community…* neben den Schriftfeldern in den Seiteneigenschaften. Oben wählt man *Herunterladen* oder
+*Teilen* und den Typ: *Symbole*, *Schriftfelder*, *Artikel*.
 
-**Teilen.** *Symbole zum Teilen…* (in der Bibliothek) oder *Teilen…* (im Symboleditor) listet die von dir
-erstellten oder geänderten Symbole, die noch nicht in der Community-Bibliothek sind. Gib den Namen des
-Autors ein, kreuze die **Erklärung** an und wähle, wie du sie sendest:
+**Herunterladen.** Gelistet werden die neuen und die gegenüber deinen aktualisierten Elemente, mit
+Vorschau, Autor, Suche und Herstellerfilter. *Installieren*:
+- **Symbole** kommen in den Ordner **Community** der persönlichen Bibliothek; hast du ein installiertes
+  Symbol geändert und erscheint eine neue Version, wird sie als Kopie installiert;
+- **Schriftfelder** kommen zu den persönlichen Schriftfeldern;
+- **Artikel** kommen in die Artikelbibliothek und bringen ihr verknüpftes Symbol mit. Ein Code, den du
+  schon hast, wird nicht überschrieben.
 
-- **Aus dem Browser**: die App kopiert die Symbole in die Zwischenablage und öffnet das Formular *Neues
-  Symbol* auf GitHub. In das Feld *Symbole* einfügen, Erklärung ankreuzen und absenden. Nur ein
-  GitHub-Konto im Browser ist nötig.
-- **Mit dem verknüpften GitHub-Konto**: *GitHub-Konto verknüpfen…* zeigt einen Code, der auf der
-  GitHub-Seite einzugeben ist; nach der Autorisierung erstellt die App den Pull Request selbst. Der
-  Zugangsschlüssel wird vom System verschlüsselt; *Trennen* löscht ihn.
+Ein GitHub-Konto ist nicht nötig. Die Elemente werden ohne Gewähr bereitgestellt: vor der Verwendung
+prüfen, Artikeldaten anhand der Herstellerdokumentation.
+
+**Teilen.** *In der Community teilen…* (in der Bibliothek) oder *Teilen…* (im Symboleditor) listet für
+jeden Typ die von dir erstellten oder geänderten Elemente, die noch nicht in der Bibliothek sind; die
+Auswahl bleibt beim Wechsel des Typs erhalten und alles wird zusammen gesendet. Gib den Namen des Autors
+ein, kreuze die **Erklärung** an und wähle, wie du sendest:
+
+- **Aus dem Browser**: die App kopiert den Text in die Zwischenablage und öffnet das Formular *New
+  submission* auf GitHub. Einfügen, Erklärung ankreuzen und absenden. Nur ein GitHub-Konto im Browser ist
+  nötig.
+- **Mit dem verknüpften GitHub-Konto**: *GitHub-Konto verknüpfen…* zeigt einen Code für die GitHub-Seite;
+  nach der Autorisierung erstellt die App den Pull Request selbst. Der Zugangsschlüssel wird vom System
+  verschlüsselt; *Trennen* löscht ihn.
 
 Jede Einsendung wird automatisch geprüft (Format, Lizenz, Duplikate) und kommt erst nach der Freigabe
 durch den Verantwortlichen in die Bibliothek.
 
-**Was geteilt werden kann.** Nur selbst gezeichnete Symbole. Aus EPLAN oder Herstellerkatalogen (EDZ,
-EPLAN Data Portal, DXF), aus QElectroTech oder aus PDF-Schaltplänen importierte Symbole können nicht
-gesendet werden: die App zeigt sie grau mit dem Grund. Eine selbst gezeichnete DXF (z. B. in AutoCAD) kann geteilt werden,
-wenn beim Import *meine eigene DXF-Zeichnung (nicht von einem Hersteller)* gewählt wird; die Wahl lässt sich
-auch unter *Herkunft* in den Symboleigenschaften ändern. **Wer ein Symbol einsendet, ist dafür
-verantwortlich**: er erklärt, es gezeichnet zu haben oder das Recht zum Teilen zu besitzen. Der
-Verantwortliche der Bibliothek prüft keine Rechte und entfernt ein Symbol sofort bei einer begründeten
-Meldung (Formular *Report a symbol* im Repository).
+**Was geteilt werden kann.**
+- **Symbole**, die du gezeichnet hast. Aus EPLAN oder Herstellerkatalogen (EDZ, EPLAN Data Portal, DXF),
+  aus QElectroTech oder aus PDF-Schaltplänen importierte Symbole können nicht gesendet werden: die App
+  zeigt sie grau mit dem Grund. Eine selbst gezeichnete DXF (z. B. in AutoCAD) kann geteilt werden, wenn
+  beim Import *meine eigene DXF-Zeichnung (nicht von einem Hersteller)* gewählt wird; die Wahl lässt sich
+  auch unter *Herkunft* in den Symboleigenschaften ändern.
+- **Schriftfelder**, die du gezeichnet hast, ohne Logo, Firmennamen oder Kundendaten: die App zeigt die
+  festen Texte zur Kontrolle. Im Programm enthaltene Schriftfelder werden nicht gesendet.
+- **Artikel**, die du geschrieben hast: gesendet werden Code, Hersteller, Typ, Beschreibung, Abmessungen,
+  Klemmenbelegung und verknüpftes Symbol, **nie** Preise, Lieferanten, Fotos, Datenblätter oder
+  Katalogattribute. Aus EDZ, XML, Preislisten oder Excel importierte Artikel können nicht gesendet werden.
+  Ein mit einem persönlichen Symbol verknüpfter Artikel bringt das Symbol mit, wenn es geteilt werden kann.
+
+**Wer einsendet, ist verantwortlich**: er erklärt, die Elemente gezeichnet oder geschrieben zu haben oder
+das Recht zum Teilen zu besitzen. Der Verantwortliche der Bibliothek prüft keine Rechte und entfernt ein
+Element sofort bei einer begründeten Meldung (Formular *Report an item* im Repository).
 
 ## Bauteile aus QElectroTech
 

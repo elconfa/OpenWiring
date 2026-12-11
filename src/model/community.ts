@@ -1,4 +1,5 @@
-// Libreria dei simboli della comunità: repository pubblico elconfa/OpenWiring-symbols (licenza CC BY 4.0).
+// Libreria della comunità: repository pubblico elconfa/OpenWiring-library (licenza CC BY 4.0), con simboli,
+// cartigli e articoli (questi ultimi in communityItems.ts). Qui i simboli:
 // - Scaricare: l'indice del sito della libreria dice quali simboli ci sono; confrontandolo con la
 //   libreria personale si vedono i nuovi e gli aggiornati, che si installano nella cartella «Comunità».
 // - Condividere: i simboli creati o modificati qui (non quelli importati da EPLAN, produttori,
@@ -8,17 +9,19 @@ import type { SymbolDef } from './types';
 import { guessFunction } from './symbolFunctions';
 import { tx, tn } from '../i18n/ui';
 
-export const COMMUNITY_REPO = 'elconfa/OpenWiring-symbols';
-export const COMMUNITY_SITE = 'https://elconfa.com/OpenWiring-symbols/';
+export const COMMUNITY_REPO = 'elconfa/OpenWiring-library';
+export const COMMUNITY_SITE = 'https://elconfa.com/OpenWiring-library/';
 export const COMMUNITY_LICENSE = 'CC-BY-4.0';
 /** Cartella della libreria personale dove vanno i simboli installati */
 export const COMMUNITY_CATEGORY = 'Comunità';
 /** Provenienza dei simboli installati dalla comunità */
-export const COMMUNITY_SOURCE = 'OpenWiring-symbols';
+export const COMMUNITY_SOURCE = 'OpenWiring-library';
+/** Provenienza dei simboli installati con la 2.2.0 (prima del cambio di nome del repository) */
+export const COMMUNITY_SOURCE_OLD = 'OpenWiring-symbols';
 /** Provenienze che si possono condividere (assente = disegnato qui) */
 /** Disegno DXF dichiarato proprio da chi l'ha importato (non di un produttore) */
 export const DXF_OWN = 'DXF (disegno proprio)';
-const ALLOWED_SOURCES = ['Formato testo', COMMUNITY_SOURCE, DXF_OWN];
+const ALLOWED_SOURCES = ['Formato testo', COMMUNITY_SOURCE, COMMUNITY_SOURCE_OLD, DXF_OWN];
 /** Testo massimo incollato in una sola issue (il corpo di un'issue arriva a 65 536 caratteri) */
 export const ISSUE_MAX_CHARS = 60000;
 
@@ -31,7 +34,7 @@ export interface CommunityEntry {
   updated?: string;
 }
 
-const NOT_CONTENT = new Set(['id', 'category', 'community', 'aliases', 'textDef', 'format', 'version', 'replaces', 'source', 'modified']);
+const NOT_CONTENT = new Set(['id', 'category', 'community', 'aliases', 'textDef', 'format', 'version', 'replaces', 'source', 'modified', 'builtin']);
 
 function stable(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
@@ -52,12 +55,6 @@ export async function canonicalHash(sym: SymbolDef | Record<string, unknown>): P
 
 /** Impronta del simbolo come verrebbe inviato (con la funzione proposta se manca): per riconoscerlo nell'indice */
 export const shareHash = (s: SymbolDef) => canonicalHash({ ...s, func: s.func && s.func !== 'altro' ? s.func : guessFunction(s) });
-
-export function parseIndex(text: string): CommunityEntry[] {
-  const j = JSON.parse(text) as { format?: string; symbols?: CommunityEntry[] };
-  if (j.format !== 'openwiring-symbols-index' || !Array.isArray(j.symbols)) throw new Error(tx('Indice della libreria della comunità non valido'));
-  return j.symbols.filter(e => typeof e.id === 'string' && e.id.startsWith('comm:') && typeof e.path === 'string' && /^symbols\/[^]+\.ecsym$/.test(e.path) && !e.path.includes('..'));
-}
 
 /** Perché un simbolo non si può condividere (undefined = si può) */
 export function shareBlock(s: SymbolDef): string | undefined {
@@ -146,7 +143,7 @@ export function repoDir(category: string): string {
 export async function sharedSymbol(s: SymbolDef, author: string): Promise<Record<string, unknown>> {
   const { category: _c, textDef: _t, community, aliases: _a, replaces: _r, source, id: _id, modified: _m, ...rest } = s;
   const sym: Record<string, unknown> = { ...rest, func: s.func && s.func !== 'altro' ? s.func : guessFunction(s) };
-  if (source && source !== COMMUNITY_SOURCE) sym.source = source;
+  if (source && source !== COMMUNITY_SOURCE && source !== COMMUNITY_SOURCE_OLD) sym.source = source;
   // Aggiornamento di un proprio simbolo già nella comunità: stesso id; un simbolo di altri modificato è nuovo
   const own = community && community.author?.trim().toLowerCase() === author.trim().toLowerCase();
   if (own) sym.id = community!.id;
@@ -154,39 +151,5 @@ export async function sharedSymbol(s: SymbolDef, author: string): Promise<Record
   return sym;
 }
 
-/** Testo da incollare nell'issue «Nuovo simbolo», diviso in parti se troppo lungo */
-export async function sharePayloads(symbols: SymbolDef[], author: string): Promise<string[]> {
-  const items = await Promise.all(symbols.map(async s => ({ ...(await sharedSymbol(s, author)), category: shareCategory(s) })));
-  const parts: Record<string, unknown>[][] = [[]];
-  const text = (list: Record<string, unknown>[]) => JSON.stringify({ format: 'openwiring-share', version: 1, symbols: list });
-  for (const it of items) {
-    const cur = parts[parts.length - 1];
-    if (cur.length && (text([...cur, it]).length > ISSUE_MAX_CHARS || cur.length >= 50)) parts.push([it]);
-    else cur.push(it);
-  }
-  return parts.filter(p => p.length).map(text);
-}
-
-/** Indirizzo dell'issue «Nuovo simbolo» con il titolo già scritto (solo nomi dei simboli) */
-export function issueUrl(names: string[], part?: { i: number; n: number }): string {
-  const title = `Simboli: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` +${names.length - 3}` : ''}${part && part.n > 1 ? ` (${part.i}/${part.n})` : ''}`;
-  return `https://github.com/${COMMUNITY_REPO}/issues/new?template=simbolo.yml&title=${encodeURIComponent(title)}`;
-}
-
-/** File del repository per un simbolo inviato con l'account GitHub (stesso percorso che sceglierebbe l'issue) */
-export async function repoFile(s: SymbolDef, author: string, github: string, index: CommunityEntry[], taken: Set<string>): Promise<{ path: string; text: string; id: string }> {
-  const sym = await sharedSymbol(s, author);
-  if (typeof sym.id !== 'string') sym.id = `comm:${await canonicalHash(sym)}`;
-  const id = sym.id as string;
-  const out = { format: 'elettrocad-simbolo', version: 1, ...sym, community: { author: author.trim(), github, license: COMMUNITY_LICENSE, declaration: true } };
-  let path = index.find(e => e.id === id)?.path;
-  if (!path) {
-    const dir = `symbols/${repoDir(shareCategory(s))}`, base = repoSafeName(s.name);
-    for (let n = 1; ; n++) { path = `${dir}/${base}${n > 1 ? ` (${n})` : ''}.ecsym`; if (!taken.has(path.toLowerCase())) break; }
-  }
-  taken.add(path.toLowerCase());
-  return { path, text: JSON.stringify(out, null, 1) + '\n', id };
-}
-
 /** Testo della dichiarazione dell'autore (uguale a quello del repository) */
-export const DECLARATION = tn('Dichiaro di aver disegnato io questi simboli o di avere il diritto di condividerli; non li ho copiati da EPLAN, da cataloghi di produttori o da altre librerie protette. Li rilascio con licenza CC BY 4.0 e ne rispondo personalmente.');
+export const DECLARATION = tn('Dichiaro di aver disegnato io questi simboli, cartigli e articoli (o di averli scritti io) o di avere il diritto di condividerli; non li ho copiati da EPLAN, da cataloghi o listini di produttori o da altre librerie protette. Li rilascio con licenza CC BY 4.0 e ne rispondo personalmente.')

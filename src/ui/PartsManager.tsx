@@ -139,6 +139,7 @@ export function PartsManager() {
           <label className="small nowrap" title={tx('Crea anche i simboli dalle macro di schema EPLAN del costruttore; senza, gli articoli tengono il modello funzione (morsetti) da associare ai tuoi simboli')}>
             <input type="checkbox" checked={edz.symbols} onChange={edzOpt('symbols')} /> {tx('simboli dalle macro')}</label>
           <button onClick={newPart}>{tx('Nuovo articolo')}</button>
+          <button onClick={() => st().openCommunity('get', undefined, 'parts')} title={tx('Articoli condivisi dagli utenti di OpenWiring (con il loro simbolo), e invio dei tuoi')}>{tx('Libreria della comunità…')}</button>
           <button onClick={() => setSearchIn(sel ?? q)} title={tx('Dove è usato un articolo, nel progetto aperto e nei progetti di una cartella')}>{tx('Cerca nei progetti…')}</button>
           <button onClick={() => void A.exportPartsXlsx()} title={tx('Tutti gli articoli in un foglio Excel, da modificare e reimportare')}>{tx('Esporta Excel')}</button>
           <button onClick={() => void A.importPartsXlsx()} title={tx('Aggiunge e aggiorna gli articoli dal foglio Excel (colonna «Codice articolo» come chiave)')}>{tx('Importa Excel')}</button>

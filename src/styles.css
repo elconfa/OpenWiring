@@ -1061,7 +1061,7 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 .community-item > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .community-item b, .community-item .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .community-thumb { display: flex; justify-content: center; color: var(--text, #1f2328); }
-.community-item .badge { font-size: 11px; align-self: flex-start; padding: 0 6px; border-radius: 8px; background: var(--panel2, #eaeef2); }
+.community-item .badge { font-size: 11px; align-self: flex-start; padding: 0 6px; border-radius: 8px; background: var(--panel-2); }
 .community-item .badge.new, .community-item .badge.update { background: #dafbe1; color: #1a7f37; }
 .community-item .badge.conflict, .community-item .badge.modified { background: #fff8c5; color: #7d4e00; }
 .community-item .badge.blocked { background: #ffebe9; color: #cf222e; white-space: normal; }
@@ -1076,3 +1076,7 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 /* Controlla la libreria */
 .library-check-list { overflow: auto; max-height: 56vh; }
 .library-check-list td { vertical-align: middle; }
+.modal.community .tabs-row .tabs-sep { width: 1px; align-self: stretch; background: var(--border, #d1d9e0); margin: 0 4px; }
+.modal.community .tabs-row > button.kind.on { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+.community-list.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.community-item.wide { grid-template-columns: auto 120px minmax(0, 1fr); }
