@@ -25,7 +25,7 @@ chapitres se consultent au besoin.
 | 10 | [API](10-plc.md) | cartes, points E/S, adresses, vues d'ensemble, TIA Portal, CODESYS, PLCopen |
 | 11 | [Réseaux, emplacements et schéma unifilaire](11-reti-luoghi-unifilare.md) | schéma réseau, bus, câbles réseau, plan IP, emplacements, unifilaire |
 | 12 | [Implantation de l'armoire](12-layout-quadro.md) | plaque, rails DIN, goulottes, placement automatique, perçage, longueurs des fils |
-| 13 | [Macros, symboles et cartouches](13-macro-simboli-cartigli.md) | macros, éditeur de composants, QElectroTech, cartouches inclus et personnalisés |
+| 13 | [Macros, symboles et cartouches](13-macro-simboli-cartigli.md) | macros, éditeur de composants, symboles de la communauté, QElectroTech, cartouches inclus et personnalisés |
 | 14 | [Listes et pages automatiques](14-liste-e-pagine-automatiche.md) | nomenclature, liste d'achat, listes, pages de liste, étiquettes |
 | 15 | [Vérification, recherche et révisions](15-verifica-ricerca-revisioni.md) | contrôles du projet, rechercher et remplacer, révisions, comparaison |
 | 16 | [Langues des schémas](16-lingue.md) | dictionnaire, schémas en anglais et en allemand, deux langues ensemble |

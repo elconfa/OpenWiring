@@ -1045,3 +1045,28 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 
 /* Finestra stretta: schede più strette (Ribbon.tsx) */
 @media (max-width: 1100px) { .rb-tab { padding: 4px 7px 5px; } .rb-file { padding: 4px 10px; } .rb-title { min-width: 0; padding: 0 2px 3px; } .tab { padding: 5px 8px; } }
+
+/* Simboli della comunità */
+.modal.community .tabs-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.modal.community .tabs-row > button.on { background: var(--accent, #0969da); color: #fff; border-color: transparent; }
+.community-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.community-bar input[type=search] { flex: 1 1 200px; max-width: 320px; }
+.community-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; overflow: auto; min-height: 120px; max-height: 46vh; padding: 2px; }
+.community-item { display: grid; grid-template-columns: auto 56px minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--border, #d1d9e0); border-radius: 6px; cursor: pointer; }
+.community-item.on { border-color: var(--accent, #0969da); background: color-mix(in srgb, var(--accent, #0969da) 8%, transparent); }
+.community-item.blocked { opacity: .6; cursor: default; }
+.community-item img { background: #fff; border-radius: 4px; }
+.community-item > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.community-item b, .community-item .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.community-thumb { display: flex; justify-content: center; color: var(--text, #1f2328); }
+.community-item .badge { font-size: 11px; align-self: flex-start; padding: 0 6px; border-radius: 8px; background: var(--panel2, #eaeef2); }
+.community-item .badge.new, .community-item .badge.update { background: #dafbe1; color: #1a7f37; }
+.community-item .badge.conflict, .community-item .badge.modified { background: #fff8c5; color: #7d4e00; }
+.community-item .badge.blocked { background: #ffebe9; color: #cf222e; white-space: normal; }
+.community-form { display: flex; flex-direction: column; gap: 8px; }
+.modal.community .community-form > label.community-author { display: flex; flex-direction: column; align-items: stretch; gap: 2px; max-width: 420px; }
+.community-list > p { grid-column: 1 / -1; }
+.community-mode { display: flex; flex-direction: column; gap: 4px; }
+.community-account { margin-left: 22px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.modal.community label.community-decl { display: flex; flex-direction: row; gap: 8px; align-items: flex-start; font-size: 13px; }
+.modal.community label.community-decl input { margin-top: 3px; flex: none; }

@@ -58,6 +58,8 @@ interface ElettroBridge {
   aiCli?(req: { id: string; provider: string; model?: string; configDir?: string; system: string; prompt: string }): Promise<{ text: string; cost?: number }>;
   aiCliCheck?(req: { provider: string; configDir?: string }): Promise<{ ok: boolean; version?: string; error?: string }>;
   aiCancel?(id: string): Promise<void>;
+  /** Libreria dei simboli della comunità: sito della libreria e API di GitHub */
+  communityHttp?(req: { url: string; method?: string; headers?: Record<string, string>; body?: string }): Promise<{ status: number; text: string }>;
   encrypt?(text: string): Promise<string | null>;
   decrypt?(data: string): Promise<string | null>;
   titleBar?(colors: { color: string; symbol: string; height: number }): void;

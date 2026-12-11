@@ -62,6 +62,39 @@ nuevo de la biblioteca se obtiene la versión modificada. *Volver al símbolo b�
 el original a la biblioteca. La caja negra modificada de un artículo EPLAN sigue siendo el
 símbolo de ese artículo. Al usarlo en un proyecto, el símbolo se copia en el archivo `.ecad`.
 
+## Símbolos de la comunidad
+
+La biblioteca [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) reúne los símbolos
+compartidos por los usuarios, con licencia **CC BY 4.0**. La galería está en
+[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/).
+
+**Descargar.** En la biblioteca de símbolos, *Símbolos de la comunidad…* muestra los símbolos nuevos y
+los actualizados respecto a los tuyos, con vista previa, autor y búsqueda. Elige los que necesites y
+pulsa *Instalar*: van a la carpeta **Comunidad** de tu biblioteca personal. Si has modificado un símbolo
+instalado y sale una versión nueva, se instala como copia y la tuya queda como está. No hace falta una
+cuenta de GitHub. Los símbolos se ofrecen tal cual: revísalos antes de usarlos.
+
+**Compartir.** *Símbolos para compartir…* (en la biblioteca) o *Compartir…* (en el editor de símbolos)
+muestra los símbolos creados o modificados por ti que aún no están en la biblioteca de la comunidad.
+Escribe el nombre del autor, marca la **declaración** y elige cómo enviarlos:
+
+- **Desde el navegador**: la aplicación copia los símbolos al portapapeles y abre el formulario *Nuevo
+  símbolo* en GitHub. Pega en el campo *Símbolos*, marca la declaración y envía. Solo hace falta una
+  cuenta de GitHub en el navegador.
+- **Con la cuenta de GitHub vinculada**: *Vincular la cuenta de GitHub…* muestra un código que se escribe
+  en la página de GitHub; tras la autorización la aplicación crea la pull request por sí sola. La clave
+  de acceso la cifra el sistema; *Desvincular* la borra.
+
+Cada envío se revisa automáticamente (formato, licencia, duplicados) y entra en la biblioteca solo tras
+la aprobación del responsable.
+
+**Qué se puede compartir.** Solo los símbolos dibujados por ti. Los importados de EPLAN o de catálogos de
+fabricantes (EDZ, EPLAN Data Portal, DXF), de QElectroTech o de esquemas PDF no se pueden enviar: la
+aplicación los muestra en gris con el motivo. **Quien envía un símbolo es responsable de él**: declara
+haberlo dibujado o tener derecho a compartirlo. El responsable de la biblioteca no verifica los derechos
+y retira enseguida un símbolo si recibe una denuncia fundada (formulario *Report a symbol* del
+repositorio).
+
 ## Componentes de QElectroTech
 
 *Archivo ▸ Importar ▸ Símbolos QElectroTech…* (o *Importar componentes…* en la biblioteca) lee los

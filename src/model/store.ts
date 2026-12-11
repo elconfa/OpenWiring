@@ -117,7 +117,7 @@ export interface OpenProject {
   pageId: string;
 }
 
-export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | null;
+export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | 'community' | null;
 
 /** Oggetto a cui va il valore di una proprietà definita dall'utente */
 export type UserPropTarget = { kind: 'device'; instId: string } | { kind: 'page'; pageId: string } | { kind: 'project' } | { kind: 'wire'; wireId: string } | { kind: 'part'; partNr: string };
@@ -207,6 +207,9 @@ export interface State {
   syncDrawingPages(kind: DrawingKind): void;
   /** Finestra di dialogo aperta */
   dialog: Dialog;
+  /** Finestra «Simboli della comunità»: scheda e simbolo da condividere già scelto */
+  community: { tab: 'get' | 'share'; pick?: string };
+  openCommunity(tab: 'get' | 'share', pick?: string): void;
   setDialog(d: Dialog): void;
   /** Lingua dell'interfaccia (menu, finestre, messaggi) */
   uiLang: UiLang;
@@ -775,6 +778,8 @@ export const useStore = create<State>((set, get) => {
     setTheme(t) { savePref('theme', t); set({ theme: t }); },
     dialog: null,
     setDialog(d) { set({ dialog: d }); },
+    community: { tab: 'get' },
+    openCommunity(tab, pick) { set({ community: { tab, pick }, dialog: 'community' }); },
     uiLang: uiLang(),
     setUiLang(l) { setUiLangModule(l); set({ uiLang: l }); },
     highlight: null,

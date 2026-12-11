@@ -25,7 +25,7 @@ looked up when needed.
 | 10 | [PLC](10-plc.md) | cards, I/O points, addresses, overviews, TIA Portal, CODESYS, PLCopen |
 | 11 | [Networks, locations and single-line diagram](11-reti-luoghi-unifilare.md) | network diagram, buses, network cables, IP plan, locations, single-line |
 | 12 | [Cabinet layout](12-layout-quadro.md) | mounting plate, DIN rails, cable ducts, automatic placement, drilling, wire lengths |
-| 13 | [Macros, symbols and title blocks](13-macro-simboli-cartigli.md) | macros, component editor, QElectroTech, custom title blocks |
+| 13 | [Macros, symbols and title blocks](13-macro-simboli-cartigli.md) | macros, component editor, community symbols, QElectroTech, custom title blocks |
 | 14 | [Lists and automatic pages](14-liste-e-pagine-automatiche.md) | bill of materials, purchase list, lists, list pages, labels |
 | 15 | [Check, search and revisions](15-verifica-ricerca-revisioni.md) | project checks, find and replace, revisions, comparison |
 | 16 | [Schematic languages](16-lingue.md) | dictionary, schematics in English and German, two languages together |

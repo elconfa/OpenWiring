@@ -26,7 +26,7 @@ Für den Einstieg genügen die Kapitel 1–3: in einer halben Stunde ist der ers
 | 10 | [SPS](10-plc.md) | Karten, E/A-Punkte, Adressen, Übersichten, TIA Portal, CODESYS, PLCopen |
 | 11 | [Netze, Orte und einpoliger Plan](11-reti-luoghi-unifilare.md) | Netzwerkplan, Busse, Netzwerkkabel, IP-Plan, Orte, einpolige Darstellung |
 | 12 | [Schaltschrankaufbau](12-layout-quadro.md) | Montageplatte, Hutschienen, Kabelkanäle, automatisches Platzieren, Bohrbild, Drahtlängen |
-| 13 | [Makros, Symbole und Schriftfelder](13-macro-simboli-cartigli.md) | Makros, Bauteileditor, QElectroTech, mitgelieferte und eigene Schriftfelder |
+| 13 | [Makros, Symbole und Schriftfelder](13-macro-simboli-cartigli.md) | Makros, Bauteileditor, Community-Symbole, QElectroTech, mitgelieferte und eigene Schriftfelder |
 | 14 | [Listen und automatische Seiten](14-liste-e-pagine-automatiche.md) | Stückliste, Einkaufsliste, Listen, Listenseiten, Etiketten |
 | 15 | [Prüfung, Suche und Revisionen](15-verifica-ricerca-revisioni.md) | Projektprüfung, Suchen und Ersetzen, Revisionen, Vergleich |
 | 16 | [Sprachen der Schaltpläne](16-lingue.md) | Wörterbuch, Schaltpläne auf Englisch und Deutsch, zwei Sprachen zugleich |

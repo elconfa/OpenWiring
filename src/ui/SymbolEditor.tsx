@@ -509,7 +509,8 @@ export function SymbolEditor() {
     if (!(k > 0)) { st().logMsg(tx('Scala non valida: {0}', r[0]), 'warn'); return; }
     const prims = dxfSymbolPrims(text, k);
     const keep = r[1] === 'replace' ? [] : sym.prims;
-    const next = { ...sym, prims: [...keep, ...prims] };
+    // Provenienza: il disegno viene da un DXF (spesso di un produttore), non si condivide nella libreria della comunità
+    const next = { ...sym, prims: [...keep, ...prims], source: sym.source ?? 'DXF' };
     apply(next);
     setTool('select');
     // Il disegno importato resta selezionato: si sposta, si scala o si elimina subito
@@ -1207,6 +1208,13 @@ export function SymbolEditor() {
       ? tx('Simbolo "{0}" salvato: {1} componenti dello schema aggiornati', s.name, n)
       : tx('Simbolo "{0}" salvato nella libreria personale', s.name));
   };
+  /** Condividi: salva se serve, poi la finestra della comunità con il simbolo già scelto */
+  const share = () => {
+    const inLib = st().symbolLibrary.some(x => x.id === sym.id);
+    const s = dirty || !inLib ? st().saveSymbol({ ...sym, name: sym.name.trim() || tx('Nuovo simbolo') }) : sym;
+    setDirty(false);
+    st().openCommunity('share', s.id);
+  };
   const saveAs = async () => {
     const name = (await askText(tx('Nome del nuovo simbolo'), tx('{0} (copia)', sym.name)))?.trim();
     if (!name) return;
@@ -1333,6 +1341,7 @@ export function SymbolEditor() {
             <button onClick={() => void exportDxf()} title={tx('Grafica, livelli e punti di connessione del simbolo in un file DXF')}>{tx('Esporta DXF…')}</button>
             <button onClick={save} title={tx('Stesso nome: il simbolo cambia anche in tutti i componenti dello schema che lo usano')}>{tx('Salva')}</button>
             <button onClick={() => void saveAs()} title={tx('Nome nuovo: un simbolo in più nella libreria personale; lo schema non cambia')}>{tx('Salva come…')}</button>
+            <button onClick={share} title={tx('Salva il simbolo e invialo alla libreria della comunità (OpenWiring-symbols)')}>{tx('Condividi…')}</button>
             {sym.replaces && st().symbolLibrary.some(x => x.id === sym.id) && (
               <button onClick={restore} title={tx('La libreria torna a mostrare il simbolo di base; i componenti già nello schema non cambiano')}>{tx('Torna al simbolo di base')}</button>
             )}

@@ -62,6 +62,39 @@ libreria si usa la versione modificata. *Torna al simbolo di base* (nell'editor)
 libreria. La scatola nera modificata di un articolo EPLAN resta il simbolo
 di quell'articolo. Usandolo in un progetto, il simbolo viene copiato nel file `.ecad`.
 
+## Simboli della comunità
+
+La libreria [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) raccoglie i simboli
+condivisi dagli utenti, con licenza **CC BY 4.0**. La galleria è su
+[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/).
+
+**Scaricare.** Nella libreria dei simboli, *Simboli della comunità…* elenca i simboli nuovi e quelli
+aggiornati rispetto ai tuoi, con anteprima, autore e ricerca. Scegli quelli che ti servono e premi
+*Installa*: vanno nella cartella **Comunità** della libreria personale. Se hai modificato un simbolo
+installato e nella comunità ne esce una versione nuova, si installa come copia e la tua resta com'è.
+Non serve un account GitHub. I simboli sono forniti così come sono: controllali prima di usarli.
+
+**Condividere.** *Simboli da condividere…* (nella libreria) o *Condividi…* (nell'editor del simbolo)
+elenca i simboli creati o modificati da te che non sono ancora nella comunità. Scrivi il nome
+dell'autore, spunta la **dichiarazione** e scegli come inviarli:
+
+- **Dal browser**: l'app copia i simboli negli appunti e apre il modulo *Nuovo simbolo* su GitHub.
+  Incolli nel campo *Simboli*, spunti la dichiarazione e invii. Serve solo un account GitHub nel
+  browser.
+- **Con l'account GitHub collegato**: *Collega l'account GitHub…* mostra un codice da scrivere nella
+  pagina di GitHub; dopo l'autorizzazione l'app crea da sola la pull request. La chiave di accesso è
+  cifrata dal sistema; *Scollega* la cancella.
+
+Ogni invio è controllato in automatico (formato, licenza, doppioni) e entra nella libreria solo dopo
+l'approvazione del responsabile.
+
+**Cosa si può condividere.** Solo i simboli disegnati da te. Quelli importati da EPLAN o dai cataloghi
+dei produttori (EDZ, EPLAN Data Portal, DXF), da QElectroTech o da schemi PDF non si possono inviare:
+l'app li mostra in grigio con il motivo. **Chi invia un simbolo ne è responsabile**: dichiara di averlo
+disegnato o di avere il diritto di condividerlo. Il responsabile della libreria non verifica i diritti
+e toglie subito un simbolo se riceve una segnalazione fondata (modulo *Segnalare un simbolo* del
+repository).
+
 ## Componenti di QElectroTech
 
 *File ▸ Importa ▸ Simboli QElectroTech…* (o *Importa componenti…* nella libreria) legge i componenti di

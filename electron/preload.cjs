@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('elettro', {
   aiCli: req => ipcRenderer.invoke('ai-cli', req),
   aiCliCheck: provider => ipcRenderer.invoke('ai-cli-check', provider),
   aiCancel: id => ipcRenderer.invoke('ai-cancel', id),
+  communityHttp: req => ipcRenderer.invoke('community-http', req),
   encrypt: text => ipcRenderer.invoke('secret-encrypt', text),
   decrypt: data => ipcRenderer.invoke('secret-decrypt', data),
   // Ponte di controllo per gli agenti IA (server MCP): disattivato finché l'utente non lo accende

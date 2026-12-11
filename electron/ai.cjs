@@ -138,6 +138,15 @@ function register(ipcMain, net, safeStorage) {
     const res = await net.fetch(url, { method, headers, body });
     return { status: res.status, text: await res.text() };
   });
+  // Libreria dei simboli della comunità: sito della libreria, API di GitHub e accesso con codice (device flow)
+  const COMMUNITY_HOSTS = ['elconfa.com', 'elconfa.github.io', 'api.github.com', 'github.com'];
+  ipcMain.handle('community-http', async (_ev, { url, method = 'GET', headers = {}, body }) => {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || !COMMUNITY_HOSTS.includes(u.hostname)) throw new Error(`Indirizzo non consentito: ${u.hostname}`);
+    if (u.hostname === 'github.com' && !u.pathname.startsWith('/login/')) throw new Error('Indirizzo non consentito');
+    const res = await net.fetch(url, { method, headers: { 'User-Agent': 'OpenWiring', ...headers }, body });
+    return { status: res.status, text: await res.text() };
+  });
   ipcMain.handle('ai-cli', (_ev, req) => askCli(req));
   ipcMain.handle('ai-cli-check', async (_ev, { provider, configDir }) => {
     const spec = CLI[provider];

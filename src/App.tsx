@@ -57,6 +57,7 @@ import { CoverDialog, CableStyleDialog } from './ui/PageStyleDialogs';
 import { ReportPagesDialog } from './ui/ReportPagesDialog';
 import { NetAddressDialog } from './ui/NetAddressDialog';
 import { VoltagesDialog } from './ui/VoltagesDialog';
+import { CommunityDialog } from './ui/CommunityDialog';
 import { projectReports } from './model/reports';
 import { reportPagesOutdated } from './model/templates';
 import { SettingsDialog } from './ui/SettingsDialog';
@@ -433,6 +434,7 @@ export function App() {
       <ReportPagesDialog />
       <NetAddressDialog />
       <VoltagesDialog />
+      <CommunityDialog />
       <RevisionsDialog />
       <ReleaseDialog />
       <ListStyleDialog />

@@ -210,6 +210,11 @@ export interface SymbolDef {
   rotations?: (0 | 90 | 180 | 270)[];
   /** Il simbolo non si specchia sullo schema */
   noMirror?: boolean;
+  /**
+   * Simbolo della libreria della comunità (repository OpenWiring-symbols, vedi community.ts): id nella
+   * libreria, impronta del contenuto quando è stato installato o collegato, autore e licenza
+   */
+  community?: { id: string; h: string; author?: string; license?: string; github?: string };
   /** Posizione dei testi sullo schema scelta per ogni rotazione (assente = automatica) */
   orientTexts?: Partial<Record<0 | 90 | 180 | 270, Partial<Record<TextMoveKey, TextPlace>>>>;
 }

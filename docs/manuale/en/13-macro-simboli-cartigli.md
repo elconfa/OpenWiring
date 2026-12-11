@@ -61,6 +61,38 @@ library gives the modified version. *Back to the basic symbol* (in the editor) p
 the library. The modified black box of an EPLAN part remains the symbol of that part.
 When used in a project, the symbol is copied into the `.ecad` file.
 
+## Community symbols
+
+The [OpenWiring-symbols](https://github.com/elconfa/OpenWiring-symbols) library collects the symbols
+shared by users, under the **CC BY 4.0** licence. The gallery is at
+[elconfa.com/OpenWiring-symbols](https://elconfa.com/OpenWiring-symbols/).
+
+**Download.** In the symbol library, *Community symbols…* lists the new symbols and those updated
+compared with yours, with preview, author and search. Choose the ones you need and press *Install*:
+they go into the **Community** folder of your personal library. If you modified an installed symbol and
+a new version comes out, it is installed as a copy and yours stays as it is. No GitHub account is
+needed. Symbols are provided as is: check them before using them.
+
+**Share.** *Symbols to share…* (in the library) or *Share…* (in the symbol editor) lists the symbols you
+created or modified that are not yet in the community library. Enter the author's name, tick the
+**declaration** and choose how to send them:
+
+- **From the browser**: the app copies the symbols to the clipboard and opens the *New symbol* form on
+  GitHub. Paste into the *Symbols* field, tick the declaration and submit. You only need a GitHub
+  account in the browser.
+- **With the linked GitHub account**: *Link GitHub account…* shows a code to enter on the GitHub page;
+  after authorization the app creates the pull request itself. The access key is encrypted by the
+  system; *Unlink* deletes it.
+
+Every submission is checked automatically (format, licence, duplicates) and joins the library only
+after the maintainer's approval.
+
+**What can be shared.** Only symbols you drew. Those imported from EPLAN or manufacturer catalogues
+(EDZ, EPLAN Data Portal, DXF), from QElectroTech or from PDF schematics cannot be sent: the app shows
+them in grey with the reason. **The submitter is responsible for each symbol**: they declare that they
+drew it or have the right to share it. The library maintainer does not verify rights and removes a
+symbol at once upon a well-founded report (*Report a symbol* form of the repository).
+
 ## QElectroTech components
 
 *File ▸ Import ▸ QElectroTech symbols…* (or *Import components…* in the library) reads the components of
