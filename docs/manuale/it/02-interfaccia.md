@@ -36,7 +36,7 @@ con la rotella. Allargando la finestra i gruppi tornano come prima.
 
 | Scheda | Contiene |
 |---|---|
-| *File* | nuovo, apri, apri accanto, salva, **Importa** (articoli EDZ/XML/CSV, simboli QElectroTech, schema da PDF, macro) ed **Esporta** (PDF, DXF, etichette, PLCopen, articoli, dizionario), stampa, impostazioni, informazioni |
+| *File* | nuovo, apri, apri accanto, salva, **Importa** (articoli EDZ/XML/CSV, simboli QElectroTech, schema da PDF, macro) ed **Esporta** (PDF, DXF, etichette, PLCopen, articoli, dizionario), stampa, impostazioni, informazioni, **Libreria della comunità** (scarica e condividi simboli, cartigli e articoli) |
 | *Home* | appunti, disegno (seleziona, filo, fili rapidi, morsetti in fila, testo), modifica (ruota, specchia, allinea, elimina), trova (cerca, adatta, pagina precedente e successiva), verifica, PDF e stampa |
 | *Inserisci* | simboli e macro, collegamenti (bus fili, bus di rete, cavo, sezione), luoghi, grafica (testo, immagine, disegno DXF) |
 | *Pagine* | nuova pagina di ogni tipo, pagine automatiche (liste, disegni dei cavi, piedinature), organizza, foglio (cartiglio, formato e cornice) |

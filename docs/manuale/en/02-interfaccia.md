@@ -36,7 +36,7 @@ scrolls with the wheel too. Widening the window brings the groups back.
 
 | Tab | Contains |
 |---|---|
-| *File* | new, open, open alongside, save, **Import** (EDZ/XML/CSV parts, QElectroTech symbols, schematic from PDF, macros) and **Export** (PDF, DXF, labels, PLCopen, parts, dictionary), print, settings, about |
+| *File* | new, open, open alongside, save, **Import** (EDZ/XML/CSV parts, QElectroTech symbols, schematic from PDF, macros) and **Export** (PDF, DXF, labels, PLCopen, parts, dictionary), print, settings, about, **Community library** (download and share symbols, title blocks and parts) |
 | *Home* | clipboard, drawing (select, wire, quick wires, terminal row, text), edit (rotate, mirror, align, delete), find (search, fit, previous and next page), check, PDF and print |
 | *Insert* | symbols and macros, connections (wire bus, network bus, cable, cross-section), locations, graphics (text, image, DXF drawing) |
 | *Pages* | new page of every type, automatic pages (lists, cable drawings, pinouts), organize, sheet (title block, format and frame) |

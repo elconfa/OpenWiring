@@ -9,11 +9,12 @@ import { StartBody } from './StartScreen';
 import { openSettingsAt } from './SettingsDialog';
 import { keyLabel } from './shortcuts';
 import { Icon } from './icons';
+import { COMMUNITY_SITE } from '../model/community';
 import { tx } from '../i18n/ui';
 
 declare const __APP_VERSION__: string | undefined;
 
-type Pane = 'start' | 'import' | 'export';
+type Pane = 'start' | 'import' | 'export' | 'community';
 
 /** Voci del menu File sotto un titolo (Importa, Esporta) */
 function section(items: Item[], header: string): Extract<Item, { run: () => void }>[] {
@@ -71,6 +72,7 @@ export function Backstage() {
         <div className="bs-sep" />
         {nav('import', tx('Importa'), () => setPane('import'), { on: pane === 'import' })}
         {nav('export', tx('Esporta'), () => setPane('export'), { on: pane === 'export' })}
+        {nav('web', tx('Libreria della comunità'), () => setPane('community'), { on: pane === 'community' })}
         {nav('print', tx('Stampa…'), go(() => st().setDialog('print')), { key: keyLabel('print') })}
         {nav('pdf', 'PDF…', go(A.exportPdfAction))}
         <div className="bs-fill" />
@@ -84,6 +86,21 @@ export function Backstage() {
         </>}
         {pane === 'import' && <><h2>{tx('Importa')}</h2>{list(tx('Importa'))}</>}
         {pane === 'export' && <><h2>{tx('Esporta')}</h2>{list(tx('Esporta'))}</>}
+        {pane === 'community' && <>
+          <h2>{tx('Libreria della comunità')}</h2>
+          <p className="muted small">{tx('Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring (licenza CC BY 4.0).')}</p>
+          <div className="bs-list">
+            {([
+              [tx('Scarica dalla comunità…'), tx('Simboli, cartigli e articoli nuovi e aggiornati, da installare nella tua libreria'), () => st().openCommunity('get')],
+              [tx('Condividi nella comunità…'), tx('I simboli, cartigli e articoli creati da te: inviali alla libreria della comunità'), () => st().openCommunity('share')],
+              [tx('Condividi un cartiglio…'), tx('I tuoi cartigli, senza logo né dati di ditte o clienti'), () => st().openCommunity('share', undefined, 'titleblocks')],
+              [tx('Condividi un articolo…'), tx('Gli articoli scritti da te, con il loro simbolo; mai prezzi, fornitori o foto'), () => st().openCommunity('share', undefined, 'parts')],
+              [tx('Apri la galleria online'), COMMUNITY_SITE, () => { window.open(COMMUNITY_SITE, '_blank', 'noopener'); }],
+            ] as [string, string, () => void][]).map(([label, title, run]) => (
+              <button key={label} className="bs-row" onClick={go(run)}><b>{label}</b><span className="small muted">{title}</span></button>
+            ))}
+          </div>
+        </>}
       </main>
     </div>
   );

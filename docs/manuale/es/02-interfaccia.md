@@ -37,7 +37,7 @@ grupos vuelven a ser como antes.
 
 | Pestaña | Contiene |
 |---|---|
-| *Archivo* | nuevo, abrir, abrir al lado, guardar, **Importar** (artículos EDZ/XML/CSV, símbolos QElectroTech, esquema desde PDF, macros) y **Exportar** (PDF, DXF, etiquetas, PLCopen, artículos, diccionario), imprimir, ajustes, información |
+| *Archivo* | nuevo, abrir, abrir al lado, guardar, **Importar** (artículos EDZ/XML/CSV, símbolos QElectroTech, esquema desde PDF, macros) y **Exportar** (PDF, DXF, etiquetas, PLCopen, artículos, diccionario), imprimir, ajustes, información, **Biblioteca de la comunidad** (descargar y compartir símbolos, cajetines y artículos) |
 | *Inicio* | portapapeles, dibujo (seleccionar, cable, cables rápidos, fila de bornes, texto), edición (girar, simetría, alinear, eliminar), buscar (búsqueda, ajustar, página anterior y siguiente), verificación, PDF e impresión |
 | *Insertar* | símbolos y macros, conexiones (haz de cables, bus de red, manguera, sección), ubicaciones, gráficos (texto, imagen, dibujo DXF) |
 | *Páginas* | nueva página de cada tipo, páginas automáticas (listas, dibujos de mangueras, asignación de pines), organizar, hoja (cajetín, formato y marco) |

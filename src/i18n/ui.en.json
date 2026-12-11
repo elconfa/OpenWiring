@@ -4242,5 +4242,13 @@
   "es. Manuale RCX3 U/M E V3.16, pag. 3-10": "e.g. RCX3 manual U/M E V3.16, p. 3-10",
   "Questo testo indica un import (EPLAN, EDZ, Data Portal, QElectroTech, PDF): il simbolo non si potrà condividere": "This text indicates an import (EPLAN, EDZ, Data Portal, QElectroTech, PDF): the symbol cannot be shared",
   "Riferimento / provenienza": "Reference / origin",
-  "Simbolo importato: la provenienza non si modifica e il simbolo non si condivide nella libreria della comunità": "Imported symbol: the origin cannot be changed and the symbol is not shared in the community library"
+  "Simbolo importato: la provenienza non si modifica e il simbolo non si condivide nella libreria della comunità": "Imported symbol: the origin cannot be changed and the symbol is not shared in the community library",
+  "Apri la galleria online": "Open the online gallery",
+  "Condividi un articolo…": "Share a part…",
+  "Condividi un cartiglio…": "Share a title block…",
+  "Gli articoli scritti da te, con il loro simbolo; mai prezzi, fornitori o foto": "Parts you wrote, with their symbol; never prices, suppliers or pictures",
+  "I tuoi cartigli, senza logo né dati di ditte o clienti": "Your title blocks, without logos or company or customer data",
+  "Scarica dalla comunità…": "Download from the community…",
+  "Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring (licenza CC BY 4.0).": "Symbols, title blocks and parts shared by OpenWiring users (CC BY 4.0 licence).",
+  "Simboli, cartigli e articoli nuovi e aggiornati, da installare nella tua libreria": "New and updated symbols, title blocks and parts, to install in your library"
 }

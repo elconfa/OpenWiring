@@ -37,7 +37,7 @@ breiter, kehren die Gruppen zurück.
 
 | Registerkarte | Inhalt |
 |---|---|
-| *Datei* | neu, öffnen, daneben öffnen, speichern, **Importieren** (Artikel EDZ/XML/CSV, QElectroTech-Symbole, Schaltplan aus PDF, Makros) und **Exportieren** (PDF, DXF, Beschriftungen, PLCopen, Artikel, Wörterbuch), drucken, Einstellungen, Info |
+| *Datei* | neu, öffnen, daneben öffnen, speichern, **Importieren** (Artikel EDZ/XML/CSV, QElectroTech-Symbole, Schaltplan aus PDF, Makros) und **Exportieren** (PDF, DXF, Beschriftungen, PLCopen, Artikel, Wörterbuch), drucken, Einstellungen, Info, **Community-Bibliothek** (Symbole, Schriftfelder und Artikel herunterladen und teilen) |
 | *Start* | Zwischenablage, Zeichnen (Auswahl, Draht, Schnelldrähte, Klemmenreihe, Text), Bearbeiten (drehen, spiegeln, ausrichten, löschen), Suchen (Suche, einpassen, vorherige und nächste Seite), Prüfung, PDF und Druck |
 | *Einfügen* | Symbole und Makros, Verbindungen (Drahtbündel, Netzwerkbus, Kabel, Querschnitt), Orte, Grafik (Text, Bild, DXF-Zeichnung) |
 | *Seiten* | neue Seite jeder Art, automatische Seiten (Listen, Kabelzeichnungen, Steckerbelegungen), organisieren, Blatt (Schriftfeld, Format und Rahmen) |

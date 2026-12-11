@@ -37,7 +37,7 @@ les groupes reviennent comme avant.
 
 | Onglet | Contenu |
 |---|---|
-| *Fichier* | nouveau, ouvrir, ouvrir à côté, enregistrer, **Importer** (articles EDZ/XML/CSV, symboles QElectroTech, schéma depuis PDF, macros) et **Exporter** (PDF, DXF, étiquettes, PLCopen, articles, dictionnaire), imprimer, paramètres, à propos |
+| *Fichier* | nouveau, ouvrir, ouvrir à côté, enregistrer, **Importer** (articles EDZ/XML/CSV, symboles QElectroTech, schéma depuis PDF, macros) et **Exporter** (PDF, DXF, étiquettes, PLCopen, articles, dictionnaire), imprimer, paramètres, à propos, **Bibliothèque de la communauté** (télécharger et partager symboles, cartouches et articles) |
 | *Accueil* | presse-papiers, dessin (sélection, fil, fils rapides, rangée de bornes, texte), édition (rotation, miroir, aligner, supprimer), rechercher (recherche, ajuster, page précédente et suivante), vérification, PDF et impression |
 | *Insertion* | symboles et macros, liaisons (faisceau de fils, bus réseau, câble, section), emplacements, graphisme (texte, image, dessin DXF) |
 | *Pages* | nouvelle page de chaque type, pages automatiques (listes, dessins de câbles, brochages), organiser, feuille (cartouche, format et cadre) |
