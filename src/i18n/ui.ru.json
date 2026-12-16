@@ -854,6 +854,7 @@
   "Gateway": "Шлюз",
   "Genera schemi morsettiere": "Создать схемы клеммников",
   "Generazione PDF in corso…": "Создаётся PDF…",
+  "Generazione PDF in corso… pagina {0} di {1}": "Создаётся PDF… страница {0} из {1}",
   "Generico (cavo speciale)": "Общий (специальный кабель)",
   "Generico (Excel/CSV)": "Универсальный (Excel/CSV)",
   "Gestione": "Управление",

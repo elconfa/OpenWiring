@@ -11,3 +11,15 @@ describe('PDF', () => {
     expect(selectPages(p, '3').map(x => x.name)).toEqual(['3']);
   });
 });
+
+describe('tela condivisa durante l\'export', () => {
+  it('le richieste di una tela ricevono la stessa, poi tutto torna come prima', async () => {
+    const { shareCanvas } = await import('../src/io/pdfCanvas');
+    const restore = shareCanvas();
+    const a = document.createElement('canvas'), b = document.createElement('CANVAS');
+    expect(a).toBe(b);
+    expect(document.createElement('div').tagName).toBe('DIV');
+    restore();
+    expect(document.createElement('canvas')).not.toBe(a);
+  });
+});

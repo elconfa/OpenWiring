@@ -578,9 +578,14 @@ export function exportPdfAction() {
 export async function runPdfExport(opts: PdfOptions) {
   const { project, library, pageId } = st();
   st().logMsg(tx('Generazione PDF in corso…'));
+  // Avanzamento nella stessa riga del messaggio: «pagina 45 di 229»
+  const progress = (done: number, total: number) => {
+    const { log } = st(), last = log[log.length - 1];
+    if (last?.msg.startsWith(tx('Generazione PDF in corso…'))) useStore.setState({ log: [...log.slice(0, -1), { ...last, msg: tx('Generazione PDF in corso… pagina {0} di {1}', done + 1, total) }] });
+  };
   try {
     const { exportPdf } = await import('../io/pdf');
-    const r = await exportPdf(project, allReports(), library, { ...opts, currentPageId: opts.currentPageId ?? pageId });
+    const r = await exportPdf(project, allReports(), library, { ...opts, currentPageId: opts.currentPageId ?? pageId }, progress);
     const p = await saveFile(`${safeName(project.info.name)}.pdf`, r.data, [{ name: 'PDF', extensions: ['pdf'] }]);
     if (p) st().logMsg(tx('PDF esportato: {0} ({1} pagine, {2} collegamenti cliccabili)', p, r.pages, r.links));
     if (r.attached) st().logMsg(tx('Allegati {0} documenti degli articoli in fondo al PDF', r.attached));

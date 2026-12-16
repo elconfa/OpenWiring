@@ -658,6 +658,7 @@
   "Gateway": "Gateway",
   "Genera schemi morsettiere": "Generate terminal strip diagrams",
   "Generazione PDF in corso…": "Generating PDF…",
+  "Generazione PDF in corso… pagina {0} di {1}": "Generating PDF… page {0} of {1}",
   "Generico (cavo speciale)": "Generic (special cable)",
   "Generico (Excel/CSV)": "Generic (Excel/CSV)",
   "Gestione": "Management",

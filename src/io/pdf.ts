@@ -22,6 +22,7 @@ export { DEFAULT_PDF_OPTIONS, selectPages, type PdfOptions } from './pdfOptions'
 import { DEFAULT_PDF_OPTIONS, type PdfOptions } from './pdfOptions';
 import { printPlan } from './printPlan';
 import { pdfFontWeights } from './pdfFonts';
+import { shareCanvas, yieldUi } from './pdfCanvas';
 
 export interface PdfResult {
   data: Uint8Array; pages: number; links: number;
@@ -31,7 +32,7 @@ export interface PdfResult {
 
 interface Outline { add(parent: unknown, title: string, o: { pageNumber: number }): unknown }
 
-export async function exportPdf(project: Project, tables: Table[], library: Part[] = [], opts: PdfOptions = DEFAULT_PDF_OPTIONS): Promise<PdfResult> {
+export async function exportPdf(project: Project, tables: Table[], library: Part[] = [], opts: PdfOptions = DEFAULT_PDF_OPTIONS, onProgress?: (done: number, total: number) => void): Promise<PdfResult> {
   // Lingua del PDF scelta nel dialogo: vale solo per questo export
   if (opts.lang) project = { ...project, languages: { display: opts.lang, second: opts.second || undefined } };
   // Pagine scelte; senza alcuni quadri anche le liste hanno solo le righe dei quadri rimasti
@@ -66,9 +67,11 @@ export async function exportPdf(project: Project, tables: Table[], library: Part
   // Contenitore nascosto per disegnare le pagine (solo se ce ne sono: senza pagine il PDF si fa anche fuori dal browser)
   const host = pages.length ? document.createElement('div') : undefined;
   if (host) { host.style.cssText = 'position:fixed;left:-10000px;top:0;width:420px;height:297px;'; document.body.appendChild(host); }
+  const unshare = host ? shareCanvas() : () => {};
   try {
     for (let i = 0; i < pages.length; i++) {
       const page = pages[i];
+      if (onProgress && i % 5 === 0) { onProgress(i, pages.length); await yieldUi(); }
       if (i > 0 || indexPages) doc.addPage([PAGE_W, PAGE_H], sheetOrientation());
       const pageIndex = project.pages.indexOf(page);
       const pd = d.pages.get(page.id)!;
@@ -91,6 +94,7 @@ export async function exportPdf(project: Project, tables: Table[], library: Part
       }
     }
   } finally {
+    unshare();
     host?.remove();
   }
 
