@@ -7,8 +7,9 @@ import fr from './ui.fr.json';
 import de from './ui.de.json';
 import es from './ui.es.json';
 import ru from './ui.ru.json';
+import zh from './ui.zh.json';
 
-export type UiLang = 'it' | 'en' | 'fr' | 'de' | 'es' | 'ru';
+export type UiLang = 'it' | 'en' | 'fr' | 'de' | 'es' | 'ru' | 'zh';
 
 export const UI_LANGS: { id: UiLang; name: string }[] = [
   { id: 'it', name: 'Italiano' },
@@ -17,9 +18,11 @@ export const UI_LANGS: { id: UiLang; name: string }[] = [
   { id: 'de', name: 'Deutsch' },
   { id: 'es', name: 'Español' },
   { id: 'ru', name: 'Русский' },
+  { id: 'zh', name: '简体中文' },
 ];
 
-const CATALOGS: Record<Exclude<UiLang, 'it'>, Record<string, string>> = { en, fr, de, es, ru };
+const CATALOGS: Record<Exclude<UiLang, 'it'>, Record<string, string>> = { en, fr, de, es, ru, zh };
+const FALLBACK: Partial<Record<UiLang, Exclude<UiLang, 'it'>>> = { zh: 'en' };
 const KEY = 'elettrocad.uiLang';
 
 function initial(): UiLang {
@@ -53,14 +56,15 @@ export function tx(s: string, ...args: (string | number | undefined | null)[]): 
   // "testo##contesto": stesso testo italiano con significati diversi (es. Annulla = annulla l'ultima modifica)
   let out = s.includes('##') ? s.slice(0, s.indexOf('##')) : s;
   if (lang !== 'it') {
-    const v = CATALOGS[lang][s];
-    if (v) out = v; else missing.add(s);
+    const v = CATALOGS[lang][s] || (FALLBACK[lang] ? CATALOGS[FALLBACK[lang]!][s] : undefined);
+    if (!CATALOGS[lang][s]) missing.add(s);
+    if (v) out = v;
   }
   return args.length ? out.replace(/\{(\d+)\}/g, (_m, i) => (args[+i] ?? '') + '') : out;
 }
 
 /** Nome della lingua dell'interfaccia in italiano, per le istruzioni agli assistenti IA */
-export const UI_LANG_NAME_IT: Record<UiLang, string> = { it: 'italiano', en: 'inglese', fr: 'francese', de: 'tedesco', es: 'spagnolo', ru: 'russo' };
+export const UI_LANG_NAME_IT: Record<UiLang, string> = { it: 'italiano', en: 'inglese', fr: 'francese', de: 'tedesco', es: 'spagnolo', ru: 'russo', zh: 'cinese semplificato' };
 
 /** Segna un testo da tradurre che si mostra più avanti con tx(valore) (es. elenchi di voci) */
 export const tn = (s: string) => s;

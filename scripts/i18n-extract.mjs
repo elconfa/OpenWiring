@@ -17,7 +17,7 @@ const STR = String.raw`'((?:[^'\\]|\\.)*)'`;
 for (const f of files) {
   const src = fs.readFileSync(f, 'utf8');
   for (const m of src.matchAll(new RegExp(String.raw`\bt[xn]\(` + STR, 'g'))) keys.add(unq(m[1]));
-  const rel = path.relative(ROOT, f);
+  const rel = path.relative(ROOT, f).replace(/\\/g, '/'); // separatore sempre '/' (Windows e Linux)
   // Testi del modello mostrati nell'interfaccia con tx(valore)
   if (rel === 'src/model/symbols.ts') for (const m of src.matchAll(new RegExp(String.raw`\b(?:name|category): ` + STR, 'g'))) keys.add(unq(m[1]));
   if (rel === 'src/model/plc.ts') for (const m of src.matchAll(new RegExp(String.raw`\bname: ` + STR, 'g'))) keys.add(unq(m[1]));
