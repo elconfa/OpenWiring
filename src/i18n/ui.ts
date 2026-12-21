@@ -68,3 +68,11 @@ export const UI_LANG_NAME_IT: Record<UiLang, string> = { it: 'italiano', en: 'in
 
 /** Segna un testo da tradurre che si mostra più avanti con tx(valore) (es. elenchi di voci) */
 export const tn = (s: string) => s;
+
+// Manuale online: docs/manuale/<lingua>. Le lingue senza manuale (es. il cinese) aprono quello italiano.
+const manualIndex = import.meta.glob('../../docs/manuale/*/00-indice.md', { query: '?raw', import: 'default' });
+/** Lingua del manuale da aprire per la lingua dell'interfaccia */
+export const manualLang = (): string => {
+  const l = uiLang();
+  return Object.keys(manualIndex).some(k => k.includes(`/manuale/${l}/`)) ? l : 'it';
+};
