@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Open-source electrical CAD for multi-line schematics, control cabinets, terminal strips, cables and PLCs</b><br>
-  macOS · Windows · user interface in English, Italiano, Français, Deutsch, Español, Русский
+  macOS · Windows · user interface in English, Italiano, Français, Deutsch, Español, Русский, Português (Brasil), 简体中文
 </p>
 
 <p align="center">

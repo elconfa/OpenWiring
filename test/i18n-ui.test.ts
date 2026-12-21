@@ -10,7 +10,7 @@ const catalog: string[] = JSON.parse(readFileSync(join(ROOT, 'src/i18n/catalog.j
 const ph = (s: string) => (s.match(/\{\d+\}/g) ?? []).sort().join();
 
 describe('lingue dell\'interfaccia', () => {
-  for (const lang of ['en', 'fr', 'de', 'es', 'ru', 'pt']) {
+  for (const lang of ['en', 'fr', 'de', 'es', 'ru', 'pt', 'zh']) {
     it(`${lang}: tutti i testi tradotti con gli stessi segnaposto`, () => {
       const dict: Record<string, string> = JSON.parse(readFileSync(join(ROOT, `src/i18n/ui.${lang}.json`), 'utf8'));
       expect(catalog.filter(k => !dict[k])).toEqual([]);

@@ -1,6 +1,7 @@
 // Lingua dell'interfaccia (menu, finestre, messaggi): italiano, inglese, francese, tedesco, spagnolo, russo,
-// portoghese del Brasile (contributo della comunità, issue #1; un testo nuovo non ancora tradotto si
-// mostra in inglese).
+// portoghese del Brasile (contributo della comunità, issue #1) e cinese semplificato (contributo di tbscer,
+// PR #5; glossario in docs/GLOSSARIO_ZH.md). Per queste due un testo nuovo non ancora tradotto si mostra
+// in inglese.
 // I testi si scrivono in italiano nel codice con tx('…'); i cataloghi ui.<lingua>.json li traducono.
 // I segnaposto {0}, {1}… ricevono i valori passati dopo il testo. Un testo senza traduzione resta in
 // italiano. La lingua degli schemi e dei documenti è un'altra impostazione (vedi model/i18n.ts).
@@ -10,8 +11,9 @@ import de from './ui.de.json';
 import es from './ui.es.json';
 import ru from './ui.ru.json';
 import pt from './ui.pt.json';
+import zh from './ui.zh.json';
 
-export type UiLang = 'it' | 'en' | 'fr' | 'de' | 'es' | 'ru' | 'pt';
+export type UiLang = 'it' | 'en' | 'fr' | 'de' | 'es' | 'ru' | 'pt' | 'zh';
 
 export const UI_LANGS: { id: UiLang; name: string }[] = [
   { id: 'it', name: 'Italiano' },
@@ -21,11 +23,12 @@ export const UI_LANGS: { id: UiLang; name: string }[] = [
   { id: 'es', name: 'Español' },
   { id: 'ru', name: 'Русский' },
   { id: 'pt', name: 'Português (Brasil)' },
+  { id: 'zh', name: '简体中文' },
 ];
 
-const CATALOGS: Record<Exclude<UiLang, 'it'>, Record<string, string>> = { en, fr, de, es, ru, pt };
+const CATALOGS: Record<Exclude<UiLang, 'it'>, Record<string, string>> = { en, fr, de, es, ru, pt, zh };
 /** Lingue con catalogo incompleto: i testi mancanti si prendono da quest'altra lingua */
-const FALLBACK: Partial<Record<UiLang, Exclude<UiLang, 'it'>>> = { pt: 'en' };
+const FALLBACK: Partial<Record<UiLang, Exclude<UiLang, 'it'>>> = { pt: 'en', zh: 'en' };
 const KEY = 'elettrocad.uiLang';
 
 function initial(): UiLang {
@@ -67,7 +70,13 @@ export function tx(s: string, ...args: (string | number | undefined | null)[]): 
 }
 
 /** Nome della lingua dell'interfaccia in italiano, per le istruzioni agli assistenti IA */
-export const UI_LANG_NAME_IT: Record<UiLang, string> = { it: 'italiano', en: 'inglese', fr: 'francese', de: 'tedesco', es: 'spagnolo', ru: 'russo', pt: 'portoghese del Brasile' };
+export const UI_LANG_NAME_IT: Record<UiLang, string> = { it: 'italiano', en: 'inglese', fr: 'francese', de: 'tedesco', es: 'spagnolo', ru: 'russo', pt: 'portoghese del Brasile', zh: 'cinese semplificato' };
 
 /** Segna un testo da tradurre che si mostra più avanti con tx(valore) (es. elenchi di voci) */
 export const tn = (s: string) => s;
+
+/** Lingue con il manuale in docs/manuale/<lingua>; per le altre si apre quello inglese */
+const MANUAL_LANGS: UiLang[] = ['it', 'en', 'fr', 'de', 'es', 'ru'];
+/** Indirizzo del manuale online nella lingua dell'interfaccia */
+export const manualUrl = () =>
+  `https://github.com/elconfa/OpenWiring/blob/main/docs/manuale/${MANUAL_LANGS.includes(lang) ? lang : 'en'}/00-indice.md`;

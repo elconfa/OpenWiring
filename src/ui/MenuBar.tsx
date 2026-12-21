@@ -15,7 +15,7 @@ import { settingsOf } from '../model/numbering';
 import { ALIGN_MODES } from '../model/align';
 import { insertImageFromFile, insertDxfDrawing } from './images';
 import { usePanelStore, canDetach } from './panels';
-import { tx, tn, UI_LANGS, uiLang } from '../i18n/ui';
+import { tx, tn, UI_LANGS, manualUrl } from '../i18n/ui';
 import { Icon } from './icons';
 import { startTour } from './Tour';
 import { assignFunctionsAsk, checkProjectSymbols, openUnifySymbols } from './LibrarySync';
@@ -257,7 +257,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
     },
     {
       name: 'Aiuto', items: [
-        { label: tx('Manuale'), run: () => window.open(`https://github.com/elconfa/OpenWiring/blob/main/docs/manuale/${uiLang()}/00-indice.md`, '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
+        { label: tx('Manuale'), run: () => window.open(manualUrl(), '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
         { label: tx('Cerca aggiornamenti…'), run: () => void checkUpdates(true), title: tx('Controlla se su GitHub c\'è una versione più nuova') },
         { label: tx('Giro guidato'), run: startTour, title: tx('Le parti della finestra, passo per passo') },
         { label: tx('Scorciatoie da tastiera…'), run: () => openSettingsAt('shortcuts'), title: tx('Elenco dei tasti dei comandi, da cambiare e da stampare') },

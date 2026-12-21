@@ -31,7 +31,7 @@ import { Icon } from './icons';
 import { tipProps } from './RichTooltip';
 import { fitMenu } from './fitMenu';
 import { startTour } from './Tour';
-import { tx, tn, UI_LANGS, uiLang } from '../i18n/ui';
+import { tx, tn, UI_LANGS, manualUrl } from '../i18n/ui';
 
 /** Un comando della barra: grande (icona sopra, scritta sotto) o piccolo (icona e scritta su una riga) */
 export interface RButton {
@@ -298,7 +298,7 @@ export function ribbonTabs(s: State): RTab[] {
     {
       id: 'help', name: tn('Aiuto'), groups: [
         { name: tn('Aiuto'), items: [
-          { icon: 'help', label: tx('Manuale'), big: true, run: () => window.open(`https://github.com/elconfa/OpenWiring/blob/main/docs/manuale/${uiLang()}/00-indice.md`, '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
+          { icon: 'help', label: tx('Manuale'), big: true, run: () => window.open(manualUrl(), '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
           { icon: 'next', label: tx('Giro guidato'), run: startTour, title: tx('Le parti della finestra, passo per passo') },
           { icon: 'keyboard', label: tx('Scorciatoie da tastiera…'), run: () => openSettingsAt('shortcuts'), title: tx('Elenco dei tasti dei comandi, da cambiare e da stampare') },
           { icon: 'ai', label: tx('Guida per agenti IA (.md)…'), run: () => void A.saveAgentGuide() },
