@@ -4085,5 +4085,22 @@
   "ora: {0}": "现在：{0}",
   "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "从库中物料列表中选择使用该符号的物料",
   "Scollega l'articolo da questo simbolo": "取消此符号与物料的链接",
-  "Usa già un altro simbolo: scegliendolo passa a questo": "已使用其他符号：选择后会改用此符号"
+  "Usa già un altro simbolo: scegliendolo passa a questo": "已使用其他符号：选择后会改用此符号",
+  "{0} elementi del file (articoli, simboli, macro, modelli o cartigli) ci sono già qui ma con dati diversi. Gli elementi nuovi si aggiungono comunque.": "文件中的 {0} 个项目（器件、符号、宏、模板或标题栏）已存在于此处，但数据不同。新项目仍会添加。",
+  "+ Riga libera": "+ 空行",
+  "Allegate {0} schede tecniche in fondo al PDF": "在 PDF 末尾附加 {0} 份数据表",
+  "Collega uno o più file PDF (il file resta nella sua cartella: si allega al PDF dello schema)": "关联一个或多个 PDF 文件（文件保留在其文件夹中，并附加到电气图 PDF 末尾）",
+  "Connessione": "连接",
+  "Dati utente esportati in {0}: {1} articoli, {2} simboli, {3} macro, {4} modelli di progetto, {5} cartigli": "用户数据已导出到 {0}：{1} 个器件、{2} 个符号、{3} 个宏、{4} 个项目模板、{5} 个标题栏",
+  "I file PDF collegati agli articoli usati (Articoli ▸ Schede tecniche e documenti), con una pagina di elenco; solo nell'app desktop": "将已使用器件关联的 PDF 文件（器件 ▸ 数据表和文档）附加，并添加目录页；仅桌面应用支持",
+  "Il file {0} non è un profilo di impostazioni di OpenWiring.": "文件 {0} 不是 OpenWiring 设置配置文件。",
+  "Importa nomi e commenti: Excel esportato da TIA Portal, GVL di CODESYS o CSV (Nome; Indirizzo; Commento)": "导入名称和注释：从 TIA Portal 导出的 Excel、CODESYS 的 GVL 或 CSV（名称；地址；注释）",
+  "Ingresso": "输入",
+  "Legge un file .ecadprofile e mostra cosa cambia prima di applicarlo": "读取 .ecadprofile 文件，并在应用前显示更改内容",
+  "Schede tecniche degli articoli allegate in fondo": "在末尾附加器件数据表",
+  "Schede tecniche e documenti": "数据表和文档",
+  "Schede tecniche non allegate (file non trovato o non PDF): {0}": "未附加的数据表（文件未找到或不是 PDF）：{0}",
+  "Si cambia nei dati del progetto o del cartiglio": "在项目或标题栏数据中更改",
+  "TESTI SULLO SCHEMA A {0}°: trascina i testi o spostali con le frecce (in blu quelli messi a mano; Canc o ↺ nel pannello: posizione automatica). Qui grafica e punti di connessione non si modificano: «Disegno», Esc, uno strumento o un comando tornano al disegno": "图纸上按 {0}° 旋转的文字：拖动文字或用箭头移动（蓝色表示手动放置；在面板中按 Delete 或 ↺ 可恢复自动位置）。此处不能修改图形和连接点；点击“绘图”、按 Esc、选择工具或执行命令即可返回绘图。",
+  "Uscita": "输出"
 }
