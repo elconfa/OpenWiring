@@ -4289,5 +4289,12 @@
   "non è un catalogo di articoli di OpenECraft": "kein OpenECraft-Artikelkatalog",
   "non è un file JSON valido": "keine gültige JSON-Datei",
   "Articoli EDZ / XML / CSV / JSON…": "Artikel EDZ / XML / CSV / JSON…",
-  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Herstellerartikel importieren (EDZ-Pakete, XML oder CSV) und OpenECraft-Kataloge (JSON)"
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Herstellerartikel importieren (EDZ-Pakete, XML oder CSV) und OpenECraft-Kataloge (JSON)",
+  "{0} simboli di QElectroTech hanno forme piene. Scegli la cartella della collezione originale (file .elmt) da cui li hai importati: i simboli con lo stesso disegno prendono i riempimenti giusti, quelli che hai cambiato a mano restano come sono.": "{0} QElectroTech-Symbole haben gefüllte Formen. Wählen Sie den Ordner der Originalsammlung (.elmt-Dateien), aus dem Sie sie importiert haben: Symbole mit derselben Zeichnung erhalten die richtigen Füllungen, von Hand geänderte bleiben unverändert.",
+  "Nessun simbolo di QElectroTech con forme piene nella libreria": "Keine QElectroTech-Symbole mit gefüllten Formen in der Bibliothek",
+  "Ripara i simboli di QElectroTech": "QElectroTech-Symbole reparieren",
+  "Ripara QElectroTech ({0})": "QElectroTech reparieren ({0})",
+  "Scegli la cartella…": "Ordner wählen…",
+  "Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un'altra versione): {1}": "Reparierte QElectroTech-Symbole: {0}; nicht in der Sammlung gefunden (von Hand geändert oder andere Version): {1}",
+  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Entfernt falsche schwarze Füllungen von Symbolen, die mit früheren Versionen aus QElectroTech importiert wurden"
 }

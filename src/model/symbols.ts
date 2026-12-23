@@ -147,6 +147,11 @@ const plcVarFields = (y0: number): SymbolDef['fields'] => [
 const A = (cx: number, cy: number, r: number, a0: number, a1: number): Prim => ({ t: 'arc', cx, cy, r, a0, a1 });
 const R = (x: number, y: number, w: number, h: number, fill = false): Prim => ({ t: 'rect', x, y, w, h, ...(fill ? { fill: true } : {}) });
 const C = (cx: number, cy: number, r: number): Prim => ({ t: 'circle', cx, cy, r });
+/**
+ * Funzione di contattore (IEC 60617 S00284) sul contatto fisso di un polo: semicircolo con il
+ * diametro sulla fine del contatto fisso, dal lato della lama (come una «d»)
+ */
+const contactorArc = (dx: number): Prim => A(dx, 4, 1, 90, 270);
 
 // Elementi di qualificazione IEC 60617 sul contatto fisso (in alto, y 5) dei poli di potenza
 /** Funzione di sezionatore: trattino trasversale */
@@ -178,7 +183,7 @@ export function contactPole(kind: string): Pick<SymbolDef, 'prims' | 'pins'> {
     const co = BUILTIN_SYMBOLS.find(s => s.id === 'co')!;
     return { prims: co.prims, pins: co.pins };
   }
-  const prims = kind === 'NC' ? ncContact() : kind === 'power' || kind === 'P' ? [...noContact(), A(0, 6.5, 1.5, 180, 360)] : noContact();
+  const prims = kind === 'NC' ? ncContact() : kind === 'power' || kind === 'P' ? [...noContact(), contactorArc(0)] : noContact();
   return { prims, pins: pins2('1', '2') };
 }
 
@@ -204,7 +209,7 @@ export const BUILTIN_SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'contactor3', name: 'Contatti di potenza 3P', category: 'Bobine e contatti', letter: 'K', role: 'aux', contact: 'power',
-    prims: [...poles3(noContact), A(0, 6.5, 1.5, 180, 360), A(8, 6.5, 1.5, 180, 360), A(16, 6.5, 1.5, 180, 360), L(-2.2, 8, 13.8, 8, true)],
+    prims: [...poles3(noContact), contactorArc(0), contactorArc(8), contactorArc(16), L(-2.2, 8, 13.8, 8, true)],
     pins: pins3(['1', '2', '3', '4', '5', '6']), tagPos: { x: -7, y: 9 },
   },
   {
@@ -617,7 +622,7 @@ export const BUILTIN_SYMBOLS: SymbolDef[] = [
   },
   {
     id: 'ol_contactor', name: 'Contattore (unifilare)', category: 'Unifilare', letter: 'K', role: 'oneline',
-    prims: [L(0, 0, 0, 5), L(0, 16, 0, 11), L(0, 11, -4.5, 4.5), A(0, 6.5, 1.5, 180, 360)],
+    prims: [L(0, 0, 0, 5), L(0, 16, 0, 11), L(0, 11, -4.5, 4.5), contactorArc(0)],
     pins: pins2('', ''), tagPos: { x: -7, y: 9 },
   },
   {

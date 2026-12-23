@@ -4289,5 +4289,12 @@
   "non è un catalogo di articoli di OpenECraft": "не является каталогом изделий OpenECraft",
   "non è un file JSON valido": "не является корректным файлом JSON",
   "Articoli EDZ / XML / CSV / JSON…": "Артикулы EDZ / XML / CSV / JSON…",
-  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Импорт артикулов производителей (пакеты EDZ, XML или CSV) и каталогов OpenECraft (JSON)"
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Импорт артикулов производителей (пакеты EDZ, XML или CSV) и каталогов OpenECraft (JSON)",
+  "{0} simboli di QElectroTech hanno forme piene. Scegli la cartella della collezione originale (file .elmt) da cui li hai importati: i simboli con lo stesso disegno prendono i riempimenti giusti, quelli che hai cambiato a mano restano come sono.": "У {0} символов QElectroTech есть залитые фигуры. Выберите папку исходной коллекции (файлы .elmt), из которой вы их импортировали: символы с тем же рисунком получат правильную заливку, изменённые вручную останутся как есть.",
+  "Nessun simbolo di QElectroTech con forme piene nella libreria": "В библиотеке нет символов QElectroTech с залитыми фигурами",
+  "Ripara i simboli di QElectroTech": "Исправить символы QElectroTech",
+  "Ripara QElectroTech ({0})": "Исправить QElectroTech ({0})",
+  "Scegli la cartella…": "Выбрать папку…",
+  "Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un'altra versione): {1}": "Исправлено символов QElectroTech: {0}; не найдено в коллекции (изменены вручную или из другой версии): {1}",
+  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Убирает ошибочную чёрную заливку у символов, импортированных из QElectroTech прежними версиями"
 }

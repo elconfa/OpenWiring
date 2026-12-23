@@ -8,6 +8,8 @@ import { checkLibrary, type LibraryIssue } from '../model/libraryCheck';
 import { functionById } from '../model/symbolFunctions';
 import { SymbolPreview } from './SymbolLibrary';
 import { openUnifySymbols } from './LibrarySync';
+import { qetFilledSymbols } from '../io/qetRepair';
+import * as A from './actions';
 import { tx, tn } from '../i18n/ui';
 
 const ISSUE: Record<LibraryIssue, string> = {
@@ -30,6 +32,7 @@ function LibraryCheckBody() {
   const count = (k: LibraryIssue) => rows.filter(r => r.issues.includes(k)).length;
   const shown = rows.filter(r => !only || r.issues.includes(only)).slice(0, 300);
   const proposals = rows.filter(r => r.proposedFunc).length;
+  const qetFilled = useMemo(() => qetFilledSymbols(library).length, [library]);
   const live = library.filter(s => !s.category.startsWith('Eliminare') && !s.hidden).length;
   return (
     <DialogShell className="wide library-check" label={tx('Controlla la libreria')} onClose={close}>
@@ -43,6 +46,8 @@ function LibraryCheckBody() {
         <button disabled={!proposals} onClick={() => { const n = st().assignSymbolFunctions(false); st().logMsg(tx('Funzione assegnata a {0} simboli', n)); }}
           title={tx('A ogni simbolo senza funzione quella proposta dal nome e dalla cartella')}>{tx('Assegna le funzioni proposte ({0})', proposals)}</button>
         <button disabled={!count('duplicate')} onClick={() => { close(); openUnifySymbols(); }}>{tx('Unifica i doppi…')}</button>
+        {qetFilled > 0 && <button onClick={() => { close(); void A.repairQetFillsAction(); }}
+          title={tx('Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti')}>{tx('Ripara QElectroTech ({0})', qetFilled)}</button>}
       </div>
       <div className="library-check-list">
         <table className="grid">

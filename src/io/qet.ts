@@ -15,7 +15,9 @@ const r2 = (v: number) => Math.round(v * 1000) / 1000;
 function styleOf(el: Element) {
   const st = el.getAttribute('style') ?? '';
   return {
-    fill: /filling:(black|gray|white|red|green|blue|darkgray|lightgray|hor|ver|bdiag|fdiag)/.test(st) && !/filling:none/.test(st),
+    // Pieno solo il riempimento scuro (punti, frecce): il bianco in QElectroTech copre le linee dietro,
+    // i tratteggi (hor, ver, bdiag, fdiag) e i colori chiari non sono campiture piene sullo schema
+    fill: /filling:(black|gray|darkgray)\b/.test(st),
     dash: /line-style:(dashed|dotted|dashdotted)/.test(st),
   };
 }

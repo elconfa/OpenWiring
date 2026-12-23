@@ -11,7 +11,8 @@ import { exampleProject } from '../model/example';
 import { openFiles, openSymbolFolder, saveFile, PROJECT_FILTER, serializeProject, parseProject, safeName, saveFolder, isElectron, openDocument } from '../io/fileio';
 import { importEdz, importFromFiles, importExtracted, toDataUrl, extractArchive, decodeXml, type EdzResult, type EdzOptions } from '../io/edz';
 import { edzPrefs } from './edzPrefs';
-import { parseQetXml } from '../io/qet';
+import { parseQetXml, repairQetSymbol } from '../io/qet';
+import { repairQetFills, qetFilledSymbols } from '../io/qetRepair';
 import { symbolsFromFolder, symbolsFromFolderAsync, isSymbolFile } from '../io/symbolImport';
 import type { SymbolDef, TitleBlockTemplate } from '../model/types';
 import { parsePartsXml, exportPartsXml } from '../io/eplanXml';
@@ -760,6 +761,26 @@ export async function importSymbolFolder() {
   if (!symbols.length) { st().logMsg(tx('Nessun simbolo trovato nella cartella {0} (file .elmt, .qet o .ecsym)', r.name), 'warn'); return; }
   st().addSymbolsToLibrary(withFunctions(symbols), '');
   st().logMsg(tx('{0} simboli importati dalla cartella {1}, in {2} gruppi della libreria', symbols.length, r.name, folders));
+}
+
+/**
+ * Simboli di QElectroTech importati pieni di nero (versioni fino alla 2.2.7): si sceglie la cartella
+ * della collezione originale, la si rilegge con l'import corretto e si tolgono i riempimenti sbagliati
+ * ai simboli con lo stesso disegno; quelli cambiati a mano restano come sono
+ */
+export async function repairQetFillsAction() {
+  const n = qetFilledSymbols(st().symbolLibrary).length;
+  if (!n) { st().logMsg(tx('Nessun simbolo di QElectroTech con forme piene nella libreria')); return; }
+  if (await askChoice(tx('Ripara i simboli di QElectroTech'), tx('{0} simboli di QElectroTech hanno forme piene. Scegli la cartella della collezione originale (file .elmt) da cui li hai importati: i simboli con lo stesso disegno prendono i riempimenti giusti, quelli che hai cambiato a mano restano come sono.', n), [tx('Scegli la cartella…'), tx('Annulla')]) !== 0) return;
+  const r = await openSymbolFolder();
+  if (!r) return;
+  st().logMsg(tx('Lettura della cartella {0}: {1} file…', r.name, r.files.length));
+  const { symbols } = await symbolsFromFolderAsync(r.name, r.files, uiLang(), (done, total) => {
+    if (done % 3000 === 0) st().logMsg(tx('{0} file su {1}…', done, total));
+  });
+  const res = repairQetFills(st().symbolLibrary, symbols.map(repairQetSymbol));
+  if (res.fixed.length) st().addSymbolsToLibrary(res.fixed, '');
+  st().logMsg(tx('Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un\'altra versione): {1}', res.fixed.length, res.unmatched.length), res.unmatched.length ? 'warn' : 'info');
 }
 
 export async function exportPlcopenAction() {

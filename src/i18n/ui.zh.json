@@ -4127,5 +4127,12 @@
   "non è un catalogo di articoli di OpenECraft": "不是 OpenECraft 物料目录",
   "non è un file JSON valido": "不是有效的 JSON 文件",
   "Articoli EDZ / XML / CSV / JSON…": "EDZ / XML / CSV / JSON 物料…",
-  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "从制造商导入物料（EDZ、XML 或 CSV 包）以及 OpenECraft 目录（JSON）"
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "从制造商导入物料（EDZ、XML 或 CSV 包）以及 OpenECraft 目录（JSON）",
+  "{0} simboli di QElectroTech hanno forme piene. Scegli la cartella della collezione originale (file .elmt) da cui li hai importati: i simboli con lo stesso disegno prendono i riempimenti giusti, quelli che hai cambiato a mano restano come sono.": "{0} 个 QElectroTech 符号带有实心填充。请选择导入时所用的原始符号库文件夹（.elmt 文件）：图形相同的符号会恢复正确的填充，你手动修改过的符号保持不变。",
+  "Nessun simbolo di QElectroTech con forme piene nella libreria": "库中没有带实心填充的 QElectroTech 符号",
+  "Ripara i simboli di QElectroTech": "修复 QElectroTech 符号",
+  "Ripara QElectroTech ({0})": "修复 QElectroTech（{0}）",
+  "Scegli la cartella…": "选择文件夹…",
+  "Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un'altra versione): {1}": "已修复的 QElectroTech 符号：{0}；在符号库中未找到（手动修改过或来自其他版本）：{1}",
+  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "去除用旧版本从 QElectroTech 导入的符号中错误的黑色填充"
 }
