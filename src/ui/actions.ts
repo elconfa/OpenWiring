@@ -19,7 +19,7 @@ import { repairQetFills, qetFilledSymbols } from '../io/qetRepair';
 import { symbolsFromFolder, symbolsFromFolderAsync, isSymbolFile } from '../io/symbolImport';
 import type { SymbolDef, TitleBlockTemplate } from '../model/types';
 import { parsePartsXml, exportPartsXml } from '../io/eplanXml';
-import { parseOpenEcraftCatalog } from '../io/openecraftParts';
+import { parseOpenEcraftCatalog, partsOfCatalog, openEcraftFromFiles, openEcraftFromZip } from '../io/openecraftParts';
 import { pageToDxf } from '../io/dxf';
 import type { PdfOptions } from '../io/pdfOptions';
 import { projectReports, plcIoReport, type Table } from '../model/reports';
@@ -315,15 +315,21 @@ function addEdzResult(r: EdzResult, name: string, opts: EdzOptions = {}) {
 export async function importParts() {
   const all = await openFiles([{ name: tx('Dati articolo (EPLAN, cataloghi OpenECraft)'), extensions: ['edz', 'xml', 'zip', 'ema', 'ems', 'html', 'htm', 'csv', 'json'] }], true);
   // Cataloghi di OpenECraft (JSON, licenza Apache-2.0): articoli nuovi o aggiornati nella libreria
+  // Cataloghi di OpenECraft: file unico, file di articolo scelti insieme (con catalog.json) o ZIP del loro server
+  const oecZips = all.filter(f => /\.zip$/i.test(f.name)).map(f => ({ f, cat: openEcraftFromZip(f.data) })).filter(x => x.cat);
+  const jsonTexts = all.filter(f => /\.json$/i.test(f.name)).map(f => ({ name: f.name, text: new TextDecoder().decode(f.data) }));
+  const fromParts = openEcraftFromFiles(jsonTexts);
   const json = all.filter(f => /\.json$/i.test(f.name));
-  for (const f of json) {
-    const r = parseOpenEcraftCatalog(new TextDecoder().decode(f.data), f.name);
-    if (r.error) { st().logMsg(tx('{0}: {1}', f.name, tx(r.error)), 'warn'); continue; }
-    st().addPartsToLibrary(r.parts, r.name ? `OpenECraft ${r.name}` : f.name);
-    st().logMsg(tx('Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)', r.name ?? f.name, r.parts.length));
-  }
-  const files = all.filter(f => !/\.json$/i.test(f.name));
-  if (json.length && !files.length) { st().setView('parts'); return; }
+  const done = (r: ReturnType<typeof partsOfCatalog>, name: string) => {
+    if (r.error) { st().logMsg(tx('{0}: {1}', name, tx(r.error)), 'warn'); return; }
+    st().addPartsToLibrary(r.parts, r.name ? `OpenECraft ${r.name}` : name);
+    st().logMsg(tx('Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)', r.name ?? name, r.parts.length));
+  };
+  if (fromParts) done(partsOfCatalog(fromParts, tx('{0} file JSON', json.length)), tx('{0} file JSON', json.length));
+  else for (const f of json) done(parseOpenEcraftCatalog(new TextDecoder().decode(f.data), f.name), f.name);
+  for (const z of oecZips) done(partsOfCatalog(z.cat, z.f.name), z.f.name);
+  const files = all.filter(f => !/\.json$/i.test(f.name) && !oecZips.some(z => z.f === f));
+  if ((json.length || oecZips.length) && !files.length) { st().setView('parts'); return; }
   // Dati commerciali in CSV (EPLAN Data Portal): completano gli articoli già in libreria
   const csv = files.filter(f => /\.csv$/i.test(f.name));
   if (csv.length) {

@@ -4155,5 +4155,6 @@
   "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "此位置没有已连接的设备：请更新接线图",
   "Schemi di collegamento": "接线图",
   "Sigle e descrizioni dei dispositivi": "设备标识和说明",
-  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "每个位置一页：设备以方框表示并带端子，每根导线上竖向写出去向"
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "每个位置一页：设备以方框表示并带端子，每根导线上竖向写出去向",
+  "{0} file JSON": "{0} 个 JSON 文件"
 }

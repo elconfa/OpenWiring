@@ -4317,5 +4317,6 @@
   "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "В этом месте нет подключённых устройств: обновите схемы подключения",
   "Schemi di collegamento": "Схемы подключения",
   "Sigle e descrizioni dei dispositivi": "Обозначения и описания устройств",
-  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "Одна страница на место: устройства в рамках с клеммами и на каждом проводе — назначение, написанное вертикально"
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "Одна страница на место: устройства в рамках с клеммами и на каждом проводе — назначение, написанное вертикально",
+  "{0} file JSON": "{0} файлов JSON"
 }

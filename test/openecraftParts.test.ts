@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseOpenEcraftCatalog, isOpenEcraftCatalog } from '../src/io/openecraftParts';
+import { parseOpenEcraftCatalog, isOpenEcraftCatalog, openEcraftFromZip, partsOfCatalog } from '../src/io/openecraftParts';
+import { zipSync, strToU8 } from 'fflate';
 import { functionKind } from '../src/model/articlePins';
 
 // Catalogo scritto a mano con lo stesso formato dei file di OpenECraft (crates/openecraft-parts/catalogs)
@@ -36,5 +37,16 @@ describe('cataloghi di OpenECraft', () => {
     // Senza codice d'ordine niente collegamento che lo usa; il morsetto è un articolo morsetto
     expect(parts[1].docs).toEqual([]);
     expect(parts[1].terminal).toEqual({ levels: 1 });
+  });
+  it('formato a cartelle (catalog.json e un file per articolo), anche in ZIP', () => {
+    const files: Record<string, Uint8Array> = {
+      'demo/catalog.json': strToU8(JSON.stringify({ catalog: CATALOG.catalog, part_links: CATALOG.part_links })),
+      ...Object.fromEntries(CATALOG.parts.map(p => [`demo/parts/DEMO/${p.type_number}.json`, strToU8(JSON.stringify({ format: 1, kind: 'part', key: p.number, item: p }))])),
+      'demo/parts/DEMO/foto.png': new Uint8Array([1, 2, 3]),
+    };
+    const { parts, name } = partsOfCatalog(openEcraftFromZip(zipSync(files)), 'demo.zip');
+    expect(name).toBe('Demo 2026.1');
+    expect(parts.map(p => p.partNr).sort()).toEqual(['DEMO.CT9', 'DEMO.TB4']);
+    expect(parts.find(p => p.partNr === 'DEMO.CT9')!.docs?.[0].path).toBe('https://example.com/p/CT9%2024');
   });
 });

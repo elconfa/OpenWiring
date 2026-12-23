@@ -4317,5 +4317,6 @@
   "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "Aucun appareil raccordé dans ce lieu : mettez à jour les schémas de raccordement",
   "Schemi di collegamento": "Schémas de raccordement",
   "Sigle e descrizioni dei dispositivi": "Repères et descriptions des appareils",
-  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "Une page par lieu : les appareils en cadres avec leurs bornes et, sur chaque fil, la destination écrite à la verticale"
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "Une page par lieu : les appareils en cadres avec leurs bornes et, sur chaque fil, la destination écrite à la verticale",
+  "{0} file JSON": "{0} fichiers JSON"
 }

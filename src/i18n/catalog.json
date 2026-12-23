@@ -147,6 +147,7 @@
  "{0} errori, ",
  "{0} errori: il rilascio è bloccato",
  "{0} file CSV",
+ "{0} file JSON",
  "{0} file sono fuori dalla cartella Documenti ({1}). Copiarli nella sottocartella del loro tipo (Data Sheet, Dichiarazioni, Manuali)? Così il progetto li ritrova anche su un altro computer. Con Annulla restano collegati dove sono.",
  "{0} file su {1}…",
  "{0} fili",
