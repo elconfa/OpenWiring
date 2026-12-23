@@ -101,7 +101,7 @@ export async function openSymbolFolder(): Promise<{ name: string; files: { rel: 
       const all = Array.from(input.files ?? []);
       const name = all[0]?.webkitRelativePath.split('/')[0] ?? '';
       const files = all.map(f => ({ f, rel: f.webkitRelativePath.split('/').slice(1).join('/') }))
-        .filter(x => /\.(elmt|qet|ecsym)$/i.test(x.rel) || /(^|\/)qet_directory$/.test(x.rel));
+        .filter(x => /\.(elmt|qet|ecsym)$/i.test(x.rel) || (/\.json$/i.test(x.rel) && x.f.size <= 1024 * 1024) || /(^|\/)qet_directory$/.test(x.rel));
       resolve(all.length ? { name, files: await Promise.all(files.map(async x => ({ rel: x.rel, text: await x.f.text() }))) } : null);
     };
     input.click();

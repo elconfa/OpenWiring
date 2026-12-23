@@ -4196,5 +4196,10 @@
   "Scheda tecnica (link)": "技术资料（链接）",
   "Scrivi la licenza: OpenECraft non accetta articoli senza": "请填写许可证：OpenECraft 不接受没有许可证的物料",
   "Tipo di connettore": "连接器类型",
-  "Tutti gli articoli elencati hanno già il prefisso del produttore (o non hanno il produttore)": "所列物料都已有制造商前缀（或没有制造商）"
+  "Tutti gli articoli elencati hanno già il prefisso del produttore (o non hanno il produttore)": "所列物料都已有制造商前缀（或没有制造商）",
+  "{0}: non è un simbolo di OpenECraft": "{0}：不是 OpenECraft 符号",
+  "Componenti QElectroTech (file .elmt, progetti .qet), simboli di OpenECraft (.json) o archivi .zip/.7z di cartelle": "QElectroTech 元件（.elmt 文件、.qet 项目）、OpenECraft 符号（.json）或文件夹的 .zip/.7z 压缩包",
+  "Nessun simbolo trovato nella cartella {0} (file .elmt, .qet, .ecsym o .json di OpenECraft)": "文件夹 {0} 中未找到符号（.elmt、.qet、.ecsym 或 OpenECraft 的 .json 文件）",
+  "Simboli QElectroTech o OpenECraft…": "QElectroTech 或 OpenECraft 符号…",
+  "simbolo di OpenECraft: è già nella libreria della comunità con la sua licenza": "OpenECraft 符号：已以其许可证收录在社区库中"
 }

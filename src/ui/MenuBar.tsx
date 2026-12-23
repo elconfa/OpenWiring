@@ -69,7 +69,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         { header: tx('Importa') },
         { label: tx('Articoli EDZ / XML / CSV…'), run: () => void A.importParts() },
         { label: tx('Articoli da Excel…'), run: () => void A.importPartsXlsx(), title: tx('Aggiunge e aggiorna gli articoli dal foglio Excel (colonna «Codice articolo» come chiave)') },
-        { label: tx('Simboli QElectroTech…'), run: () => void A.importSymbols() },
+        { label: tx('Simboli QElectroTech o OpenECraft…'), run: () => void A.importSymbols() },
         { label: tx('Simboli da una cartella…'), run: () => void A.importSymbolFolder(), title: tx('Tutti i simboli della cartella scelta e delle sottocartelle, in un albero con i nomi delle sottocartelle') },
         { label: tx('Schema da PDF (SEE Electrical…)…'), run: () => void A.importPdfSchematic(), title: tx('Ricostruisce un progetto da uno schema esportato in PDF vettoriale: fili, componenti, morsetti e rimandi') },
         { label: tx('Macro…'), run: () => void A.importMacros() },

@@ -4197,5 +4197,10 @@
   "Scheda tecnica (link)": "Ficha técnica (link)",
   "Scrivi la licenza: OpenECraft non accetta articoli senza": "Escreva a licença: o OpenECraft não aceita artigos sem ela",
   "Tipo di connettore": "Tipo de conector",
-  "Tutti gli articoli elencati hanno già il prefisso del produttore (o non hanno il produttore)": "Todos os artigos listados já têm o prefixo do fabricante (ou não têm fabricante)"
+  "Tutti gli articoli elencati hanno già il prefisso del produttore (o non hanno il produttore)": "Todos os artigos listados já têm o prefixo do fabricante (ou não têm fabricante)",
+  "{0}: non è un simbolo di OpenECraft": "{0}: não é um símbolo do OpenECraft",
+  "Componenti QElectroTech (file .elmt, progetti .qet), simboli di OpenECraft (.json) o archivi .zip/.7z di cartelle": "Componentes QElectroTech (arquivos .elmt, projetos .qet), símbolos do OpenECraft (.json) ou arquivos .zip/.7z de pastas",
+  "Nessun simbolo trovato nella cartella {0} (file .elmt, .qet, .ecsym o .json di OpenECraft)": "Nenhum símbolo encontrado na pasta {0} (arquivos .elmt, .qet, .ecsym ou .json do OpenECraft)",
+  "Simboli QElectroTech o OpenECraft…": "Símbolos do QElectroTech ou OpenECraft…",
+  "simbolo di OpenECraft: è già nella libreria della comunità con la sua licenza": "símbolo do OpenECraft: já está na biblioteca da comunidade com a sua licença"
 }

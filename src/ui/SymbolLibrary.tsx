@@ -383,7 +383,7 @@ export function SymbolLibrary() {
       {tab === 'symbols' ? (
         <div className="lib-scroll">
           <div className="lib-import">
-            <button onClick={importSymbols} title={tx('Componenti QElectroTech: file .elmt, progetti .qet o archivi .zip/.7z di cartelle')}>{tx('Importa componenti…')}</button>
+            <button onClick={importSymbols} title={tx('Componenti QElectroTech (file .elmt, progetti .qet), simboli di OpenECraft (.json) o archivi .zip/.7z di cartelle')}>{tx('Importa componenti…')}</button>
             <button onClick={() => void importSymbolFolder()} title={tx('Tutti i simboli di una cartella e delle sottocartelle (.elmt, .qet, .ecsym): le sottocartelle diventano i rami dell\'albero')}>{tx('Importa cartella…')}</button>
             <button onClick={() => st().openSymbolEditor()} title={tx('Disegna un simbolo nuovo (clic destro su un simbolo per modificarlo)')}>{tx('Nuovo simbolo…')}</button>
             <button onClick={() => st().openCommunity('get')} title={tx('Simboli, cartigli e articoli condivisi dagli utenti di OpenWiring: nuovi e aggiornati, da installare nella tua libreria')}>{tx('Libreria della comunità…')}</button>

@@ -5,6 +5,7 @@ import { withFullParts, flushParts, applyFromDb, shrinkPicture } from './partsDb
 import { prefixChanges } from '../model/partPrefix';
 import { kvGet } from '../io/storage';
 import { openEcraftZip } from '../io/openecraftExport';
+import { isOpenEcraftSymbol, symbolFromOpenEcraft } from '../io/openecraftSymbols';
 import { partBlock } from '../model/communityItems';
 import { isWebDoc } from '../model/partDocs';
 import { parseCommercialCsv, mergeCommercial } from '../io/commercialCsv';
@@ -782,9 +783,9 @@ export function fitView() {
   window.dispatchEvent(new Event('elettrocad:fit'));
 }
 
-/** Importa componenti QElectroTech: file .elmt, progetti .qet o archivi .zip/.7z di cartelle */
+/** Importa componenti QElectroTech (file .elmt, progetti .qet), simboli di OpenECraft (.json) o archivi .zip/.7z di cartelle */
 export async function importSymbols() {
-  const files = await openFiles([{ name: 'Componenti QElectroTech', extensions: ['elmt', 'qet', 'zip', '7z'] }], true);
+  const files = await openFiles([{ name: 'QElectroTech, OpenECraft', extensions: ['elmt', 'qet', 'json', 'zip', '7z'] }], true);
   const all: SymbolDef[] = [];
   for (const f of files) {
     try {
@@ -796,6 +797,10 @@ export async function importSymbols() {
         const entries = await extractArchive(f.data, f.name);
         const files = entries.filter(e => isSymbolFile(e.path)).map(e => ({ rel: e.path.replace(/\\/g, '/'), text: new TextDecoder().decode(e.data) }));
         all.push(...symbolsFromFolder(f.name.replace(/\.(zip|7z)$/i, ''), files, uiLang()).symbols);
+      } else if (/\.json$/i.test(f.name)) {
+        const d: unknown = JSON.parse(new TextDecoder().decode(f.data));
+        if (isOpenEcraftSymbol(d)) all.push(symbolFromOpenEcraft(d));
+        else st().logMsg(tx('{0}: non è un simbolo di OpenECraft', f.name), 'warn');
       } else {
         all.push(...parseQetXml(new TextDecoder().decode(f.data), f.name));
       }
@@ -819,7 +824,7 @@ export async function importSymbolFolder() {
   });
   for (const e of errors.slice(0, 10)) st().logMsg(e, 'warn');
   if (errors.length > 10) st().logMsg(tx('… altri {0} file non importati', errors.length - 10), 'warn');
-  if (!symbols.length) { st().logMsg(tx('Nessun simbolo trovato nella cartella {0} (file .elmt, .qet o .ecsym)', r.name), 'warn'); return; }
+  if (!symbols.length) { st().logMsg(tx('Nessun simbolo trovato nella cartella {0} (file .elmt, .qet, .ecsym o .json di OpenECraft)', r.name), 'warn'); return; }
   st().addSymbolsToLibrary(withFunctions(symbols), '');
   st().logMsg(tx('{0} simboli importati dalla cartella {1}, in {2} gruppi della libreria', symbols.length, r.name, folders));
 }

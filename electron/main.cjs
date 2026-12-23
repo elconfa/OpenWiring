@@ -186,8 +186,12 @@ ipcMain.handle('symbols-folder', async ev => {
       if (it.name.startsWith('.') || files.length >= 50000) continue;
       const rel = sub ? `${sub}/${it.name}` : it.name;
       if (it.isDirectory()) await walk(rel, depth + 1);
-      else if (/\.(elmt|qet|ecsym)$/i.test(it.name) || it.name === 'qet_directory') {
-        try { files.push({ rel, text: await fs.readFile(path.join(dir, rel), 'utf8') }); } catch { /* file non leggibile */ }
+      else if (/\.(elmt|qet|ecsym|json)$/i.test(it.name) || it.name === 'qet_directory') {
+        // .json: simboli di OpenECraft (gli altri JSON si scartano nell'import); quelli grandi non sono simboli
+        try {
+          if (/\.json$/i.test(it.name) && (await fs.stat(path.join(dir, rel))).size > 1024 * 1024) continue;
+          files.push({ rel, text: await fs.readFile(path.join(dir, rel), 'utf8') });
+        } catch { /* file non leggibile */ }
       }
     }
   };

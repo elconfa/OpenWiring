@@ -2,14 +2,16 @@
 // progetti .qet) e simboli OpenWiring (.ecsym). Le sottocartelle diventano i rami dell'albero della
 // libreria: "Simboli/Contatti/NA/x.elmt" → categoria "Simboli / Contatti / NA".
 // Nelle collezioni QElectroTech la cartella ha un file qet_directory con il nome tradotto.
+// I simboli di OpenECraft (file .json della loro libreria) prendono la loro categoria sotto «OpenECraft».
 import type { SymbolDef } from '../model/types';
 import { parseQetXml } from './qet';
+import { isOpenEcraftSymbol, symbolFromOpenEcraft } from './openecraftSymbols';
 import { symbolFromFile } from './symbolFolder';
 
 export interface FolderFile { rel: string; text: string }
 
 /** File letti dall'import della cartella */
-export const isSymbolFile = (rel: string) => /\.(elmt|qet|ecsym)$/i.test(rel) || /(^|\/)qet_directory$/i.test(rel);
+export const isSymbolFile = (rel: string) => /\.(elmt|qet|ecsym|json)$/i.test(rel) || /(^|\/)qet_directory$/i.test(rel);
 
 /** Nome della cartella nel file qet_directory: nella lingua scelta, poi italiano, inglese, il primo */
 export function qetDirectoryName(xml: string, lang: string): string | undefined {
@@ -76,6 +78,12 @@ function folderReader(root: string, files: FolderFile[], lang: string) {
       } else if (/\.ecsym$/i.test(f.rel)) {
         const s = symbolFromFile(f.rel, f.text);
         found = [{ ...s, id: s.id.startsWith('file:') ? `file:${root}/${f.rel}` : s.id, category: cat }];
+      } else if (/\.json$/i.test(f.rel)) {
+        // Altri JSON nella cartella (indici, ordini, alias): si saltano senza errore
+        let d: unknown;
+        try { d = JSON.parse(f.text); } catch { return; }
+        if (!isOpenEcraftSymbol(d)) return;
+        found = [symbolFromOpenEcraft(d)];
       } else return;
       if (!found.length) errors.push(`${f.rel}: nessun simbolo leggibile`);
       for (const s of found) { symbols.push(s); folders.add(s.category); }

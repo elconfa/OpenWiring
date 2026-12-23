@@ -27,6 +27,8 @@ export const DXF_OWN = 'DXF (disegno proprio)';
  * il simbolo) e non blocca l'invio. Uguale a IMPORTED in scripts/lib.mjs del repository.
  */
 export const IMPORTED_SOURCE = /EPLAN|\bEDZ\b|Data Portal|QElectroTech|^Import PDF$|^DXF$/i;
+/** Simboli presi da OpenECraft: sono già nella libreria della comunità con la loro licenza */
+export const OPENECRAFT_SOURCE = /^OpenECraft\b/;
 /** Dimensione massima di un file della libreria (come MAX_BYTES del repository) */
 export const MAX_FILE_BYTES = 1024 * 1024;
 /** Testo massimo incollato in una sola issue (il corpo di un'issue arriva a 65 536 caratteri) */
@@ -67,6 +69,7 @@ export const shareHash = (s: SymbolDef) => canonicalHash({ ...s, func: s.func &&
 export function shareBlock(s: SymbolDef): string | undefined {
   if (s.hidden || s.plcGroup) return tx('simbolo interno del programma');
   if (s.source && IMPORTED_SOURCE.test(s.source)) return tx('importato ({0}): si condividono solo i simboli disegnati da te', s.source);
+  if (s.source && OPENECRAFT_SOURCE.test(s.source)) return tx('simbolo di OpenECraft: è già nella libreria della comunità con la sua licenza');
   if (!s.prims.length) return tx('senza grafica');
   const kb = Math.round(JSON.stringify(s, null, 1).length / 1024);
   if (kb * 1024 > MAX_FILE_BYTES) return tx('troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica', kb);
@@ -152,7 +155,7 @@ export function installedSymbol(entry: CommunityEntry, text: string, opts: { cop
     category: `${COMMUNITY_CATEGORY} / ${entry.category}`,
     letter: sym.letter ?? '', role: sym.role ?? 'single',
     source: COMMUNITY_SOURCE,
-    community: { id: entry.id, h: entry.h, author: community?.author ?? entry.author, license: COMMUNITY_LICENSE, ...(community?.github ? { github: community.github } : {}) },
+    community: { id: entry.id, h: entry.h, author: community?.author ?? entry.author, license: (community as { license?: string } | undefined)?.license ?? entry.license ?? COMMUNITY_LICENSE, ...(community?.github ? { github: community.github } : {}) },
   };
   return out;
 }
