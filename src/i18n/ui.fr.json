@@ -4302,5 +4302,15 @@
   "lo stesso testo della colonna prima unisce le due celle": "le même texte que la colonne précédente fusionne les deux cellules",
   "Testi delle colonne": "Textes des colonnes",
   "Testi delle colonne della pagina {0}": "Textes des colonnes de la page {0}",
-  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "Une bande avec le texte de fonction de chaque colonne (ex. « Arrêt d'urgence »), en haut ou en bas ; les colonnes voisines au même texte forment une seule cellule"
+  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "Une bande avec le texte de fonction de chaque colonne (ex. « Arrêt d'urgence »), en haut ou en bas ; les colonnes voisines au même texte forment une seule cellule",
+  "Coperchio": "Capot",
+  "Disegno del connettore": "Dessin du connecteur",
+  "Disegno del connettore…": "Dessin du connecteur…",
+  "Elenco dei pin, tabella con inserto, custodia e coperchio e faccia del connettore, come blocco nella pagina di schema corrente": "Liste des broches, tableau avec insert, boîtier et capot, et face du connecteur, comme bloc dans la page de schéma courante",
+  "Elenco dei pin, tabella con inserto, custodia e coperchio e faccia di un connettore, come blocco nella pagina": "Liste des broches, tableau avec insert, boîtier et capot, et face d'un connecteur, comme bloc dans la page",
+  "es. ILME CHO 06 L16 (in fondo alla tabella del connettore)": "ex. ILME CHO 06 L16 (en bas du tableau du connecteur)",
+  "Il disegno del connettore va in una pagina di schema": "Le dessin du connecteur se place dans une page de schéma",
+  "Inserisci nella pagina": "Insérer dans la page",
+  "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "Le projet n'a pas de connecteurs : dessinez d'abord les broches (symboles de prise et fiche)",
+  "Num": "N°"
 }

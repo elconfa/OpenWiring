@@ -4141,5 +4141,15 @@
   "lo stesso testo della colonna prima unisce le due celle": "o mesmo texto da coluna anterior une as duas células",
   "Testi delle colonne": "Textos das colunas",
   "Testi delle colonne della pagina {0}": "Textos das colunas da página {0}",
-  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "Uma faixa com o texto de função de cada coluna (ex. «Parada de emergência»), em cima ou embaixo; colunas vizinhas com o mesmo texto viram uma célula"
+  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "Uma faixa com o texto de função de cada coluna (ex. «Parada de emergência»), em cima ou embaixo; colunas vizinhas com o mesmo texto viram uma célula",
+  "Coperchio": "Tampa",
+  "Disegno del connettore": "Desenho do conector",
+  "Disegno del connettore…": "Desenho do conector…",
+  "Elenco dei pin, tabella con inserto, custodia e coperchio e faccia del connettore, come blocco nella pagina di schema corrente": "Lista de pinos, tabela com inserto, caixa e tampa, e face do conector, como bloco na página de esquema atual",
+  "Elenco dei pin, tabella con inserto, custodia e coperchio e faccia di un connettore, come blocco nella pagina": "Lista de pinos, tabela com inserto, caixa e tampa, e face de um conector, como bloco na página",
+  "es. ILME CHO 06 L16 (in fondo alla tabella del connettore)": "ex. ILME CHO 06 L16 (no fim da tabela do conector)",
+  "Il disegno del connettore va in una pagina di schema": "O desenho do conector vai em uma página de esquema",
+  "Inserisci nella pagina": "Inserir na página",
+  "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "O projeto não tem conectores: desenhe primeiro os pinos (símbolos de tomada e plugue)",
+  "Num": "Nº"
 }

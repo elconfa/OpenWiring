@@ -4,6 +4,8 @@
 // finché non se ne scrive nessuna si ricavano dai punti di potenziale dello schema (e dai rimandi con un
 // nome da potenziale: L1, N, PE, +24V…), con colore e tipo di
 // linea dei fili collegati e tensione e descrizione suggerite dal nome (L1, N, PE, +24V, 0V…).
+import { connectorBlockDrawing } from './connectorBlock';
+import { connectorSheet } from './drawings';
 import type { BlockItem, Project, VoltageRow, WireLineType } from './types';
 import { computeNetlist, withNetlistCache } from './netlist';
 import { translator } from './i18n';
@@ -84,6 +86,7 @@ export function blockBox(project: Project, b: BlockItem): { x0: number; y0: numb
   if (b.block === 'station') return stationMiniBox(project, b);
   if (b.block === 'revgrid') return revGridBox(project, b);
   if (b.block === 'cover') return coverPartDrawing(project, b.part ?? 'title', b).box;
+  if (b.block === 'connector') { const d = connectorBlockDrawing(project, connectorSheet(project, b.conn ?? '')); return { x0: b.x, y0: b.y, x1: b.x + d.w, y1: b.y + d.h }; }
   const V = VOLTAGE_TABLE;
   const w = V.cols[0] + V.cols[1] + V.cols[2];
   const h = V.titleH + V.headH + V.rowH * Math.max(1, voltageRows(project).length);

@@ -177,6 +177,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         { label: tx('Disegno DXF…'), run: () => void insertDxfDrawing(), disabled: !schema, title: tx('Grafica di un file DXF (linee, cerchi, archi, testi) sulla pagina, 1:1 in mm se ci sta; si sposta e si ridimensiona come un\'immagine') },
         { label: tx('Immagine…'), run: () => void insertImageFromFile(), disabled: !schema, title: tx('Foto, logo o disegno (PNG, JPG, SVG…); si incolla anche dagli appunti con {0}', K('V')) },
         { label: tx('Tabella tensioni'), run: () => st().insertBlock('voltages'), disabled: !schema },
+        { label: tx('Disegno del connettore…'), run: () => void A.insertConnectorBlock(), disabled: !schema, title: tx('Elenco dei pin, tabella con inserto, custodia e coperchio e faccia di un connettore, come blocco nella pagina') },
         { label: tx('Stato revisione fogli'), run: () => st().insertBlock('revgrid'), disabled: !schema, title: tx('Griglia dei fogli con l\'ultima revisione di ciascuno, in alto a destra (di solito sulla copertina)') },
         { label: tx('Miniatura stazione PLC'), run: () => st().insertBlock('station'), disabled: !schema || !s.project.plc.cards.length, title: tx('Moduli della stazione PLC in fila con la freccia su quelli usati nella pagina, in alto a destra') },
         { header: tx('Collegamento di rete') },

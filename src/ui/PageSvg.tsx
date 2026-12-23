@@ -1,4 +1,7 @@
 // Rendering SVG di una pagina di schema: usato sia dall'editor sia dall'export PDF.
+import { connectorBlockDrawing } from '../model/connectorBlock';
+import { connectorSheet } from '../model/drawings';
+import { ConnectorBlockSvg } from './ConnectorBlockSvg';
 import { columnCells, hasColumnTexts, COLUMN_BAND } from '../model/columnTexts';
 import type { ReportSheet, RevisionCloud } from '../model/derive';
 import { blockBox, voltageTableDrawing } from '../model/voltages';
@@ -1148,6 +1151,12 @@ function PartTableView({ tb, at, selected }: { tb: PartTable; at: Pt; selected: 
 
 /** Tabella «Tensioni utilizzate nello schema elettrico» (blocco della pagina, vedi voltages.ts) */
 /** Miniatura dell'isola I/O: moduli in fila, quelli usati nella pagina in grigio con la freccia (punto 187) */
+/** Blocco del connettore in una pagina qualsiasi: elenco dei pin, tabella e faccia */
+function ConnectorBlockView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
+  const d = connectorBlockDrawing(project, connectorSheet(project, block.conn ?? ''), []);
+  return <g data-id={block.id}><ConnectorBlockSvg d={d} x={block.x} y={block.y} ink={selected ? SEL : look.ink} t={tx} /></g>;
+}
+
 function StationMiniView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
   const d: StationMiniDrawing = block.block === 'revgrid' ? revGridDrawing(project, block) : stationMiniDrawing(project, block);
   const ink = selected ? SEL : look.ink;
@@ -1564,6 +1573,7 @@ export function PageContent({ project, page, pageIndex, derived, selection, offs
         if (e.kind === 'zone' || e.kind === 'nofit') return null; // riquadri di luogo sotto a tutto, «non montato» sopra
         if (e.kind === 'image') return e.front ? <ImageView key={e.id} img={e} selected={sel} offset={off} /> : null;
         if (e.kind === 'block' && (e.block === 'station' || e.block === 'revgrid')) return <g key={e.id} transform={tr}><StationMiniView project={project} block={e} selected={sel} /></g>;
+        if (e.kind === 'block' && e.block === 'connector') return <g key={e.id} transform={tr}><ConnectorBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block' && e.block === 'cover') return <g key={e.id} transform={tr}><CoverBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block') return <g key={e.id} transform={tr}><VoltageTableView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'text') {

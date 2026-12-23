@@ -4,6 +4,7 @@
 // - piedinatura di un connettore: la faccia del connettore con i pin numerati e la tabella dei pin;
 // - schema d'insieme: i luoghi (quadri, pulsantiere, bordo macchina…) con i dispositivi collegati dai
 //   cavi, le loro foto e i cavi tra un luogo e l'altro.
+import { connectorBlockDrawing, type ConnectorBlockDrawing } from './connectorBlock';
 import type { Page, Part, Project } from './types';
 import { landing, landingCtx } from './landing';
 import { uid } from './geometry';
@@ -183,6 +184,8 @@ export interface ConnectorSheet {
   names: string[];
   /** Tipo del catalogo, genere e codici degli inserti, se indicati */
   typeText?: string;
+  /** Connettore industriale rettangolare del catalogo (ILME…): disegno con elenco, tabella e faccia (connectorBlock.ts) */
+  block?: ConnectorBlockDrawing;
 }
 
 const SUBD = [9, 15, 25, 37, 50];
@@ -339,7 +342,11 @@ export type DrawingData =
 
 export function drawingData(project: Project, page: Page, library: Part[] = [], nl = computeNetlist(project)): DrawingData | undefined {
   if (page.type === 'cable') return { kind: 'cable', data: page.item?.startsWith(BUS_ITEM) ? bundleSheet(project, page.item.slice(BUS_ITEM.length), library, nl) : cableSheet(project, page.item ?? '', library, nl) };
-  if (page.type === 'connector') return { kind: 'connector', data: connectorSheet(project, page.item ?? '', library, nl.nets) };
+  if (page.type === 'connector') {
+    const data = connectorSheet(project, page.item ?? '', library, nl.nets);
+    const t = connectorTypeOf(project, data.conn, library);
+    return { kind: 'connector', data: t && !t.shape ? { ...data, block: connectorBlockDrawing(project, data, library, nl.nets) } : data };
+  }
   if (page.type === 'system') return { kind: 'system', data: systemSheet(project, library, nl) };
   if (page.type === 'field') return { kind: 'field', data: fieldSheet(project, page.item ?? '', library, nl) };
   return undefined;

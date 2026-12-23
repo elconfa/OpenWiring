@@ -2,6 +2,7 @@
 // connettore (descrizione, pin, articolo, controparte, costruttore…). Serve anche dopo aver copiato
 // e incollato un connettore: si selezionano i pin incollati e si spostano in un connettore nuovo,
 // numerati da 1.
+import { insertConnectorBlock } from './actions';
 import { useEffect, useMemo, useState } from 'react';
 import { askConfirm } from './Ask';
 import { useStore } from '../model/store';
@@ -213,6 +214,8 @@ export function ConnectorsView() {
                   </td></tr>
                   {ctype && <tr><td className="prop-name">{ctype.shape ? tx('Parti') : tx('Inserti')}</td><td className="prop-value small">{[`${ctype.male} / ${ctype.female}`, ctype.shape ? '' : `${ctype.amps} A`, tx(ctype.contact)].filter(Boolean).join(' · ')}</td></tr>}
                   <tr><td className="prop-name">{tx('Custodia')}</td><td className="prop-value"><Field value={data.housing ?? ''} placeholder={ctype ? tx('Custodia {0}', ctype.housing) : tx('es. custodia 44.27 base da parete')} onCommit={v => st().updateConnector(conn, { housing: v.trim() || undefined })} /></td></tr>
+                  <tr><td className="prop-name">{tx('Coperchio')}</td><td className="prop-value"><Field value={data.cover ?? ''} placeholder={tx('es. ILME CHO 06 L16 (in fondo alla tabella del connettore)')} onCommit={v => st().updateConnector(conn, { cover: v.trim() || undefined })} /></td></tr>
+                  <tr><td className="prop-name">{tx('Disegno')}</td><td className="prop-value"><button className="mini" disabled={!conn} title={tx('Elenco dei pin, tabella con inserto, custodia e coperchio e faccia del connettore, come blocco nella pagina di schema corrente')} onClick={() => void insertConnectorBlock(conn)}>{tx('Inserisci nella pagina')}</button></td></tr>
                   <tr><td className="prop-name">{tx('Pin liberi')}</td><td className="prop-value">
                     <span className="small">{free.length ? rangeText(free) : count ? tx('nessuno') : tx('indica il tipo o i pin totali')}</span>{' '}
                     <button className="mini" disabled={!conn} title={tx('Ogni clic sullo schema mette il prossimo pin libero; Esc per finire')} onClick={() => st().placeConnectorPins(conn)}>{tx('Inserisci i pin liberi')}</button>

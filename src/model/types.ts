@@ -691,6 +691,8 @@ export interface ConnectorData {
   gender?: 'M' | 'F' | 'MF';
   /** Custodia scritta a mano (es. "ILME CHI 77.27 base da parete"); assente = quella del tipo */
   housing?: string;
+  /** Coperchio o custodia della controparte (es. "ILME CHO 06 L16"), scritto in fondo alla tabella del connettore */
+  cover?: string;
   /** Riquadro del connettore sullo schema (assente = sì) */
   frame?: boolean;
   /** Scritta del riquadro (sigla, tipo, genere) nascosta */
@@ -728,8 +730,10 @@ export interface BlockItem {
   id: string;
   x: number;
   y: number;
-  /** voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts); cover: parte della copertina (cover.ts) */
-  block: 'voltages' | 'station' | 'revgrid' | 'cover';
+  /** connector: elenco dei pin, tabella e faccia del connettore (connectorBlock.ts); voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts); cover: parte della copertina (cover.ts) */
+  block: 'voltages' | 'station' | 'revgrid' | 'cover' | 'connector';
+  /** Connettore mostrato (block 'connector'): sigla senza trattino */
+  conn?: string;
   /** Parte della copertina (block 'cover') */
   part?: CoverPart;
   /** Miniatura: stazione PLC mostrata (assente = quella dei canali disegnati nella pagina) */

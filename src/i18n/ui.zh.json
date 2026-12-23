@@ -4140,5 +4140,15 @@
   "lo stesso testo della colonna prima unisce le due celle": "与前一列相同的文字会合并两个单元格",
   "Testi delle colonne": "列文字",
   "Testi delle colonne della pagina {0}": "第 {0} 页的列文字",
-  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "每列一条功能说明文字（例如“急停”），位于顶部或底部；相邻且文字相同的列合并为一个单元格"
+  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "每列一条功能说明文字（例如“急停”），位于顶部或底部；相邻且文字相同的列合并为一个单元格",
+  "Coperchio": "盖",
+  "Disegno del connettore": "连接器图",
+  "Disegno del connettore…": "连接器图…",
+  "Elenco dei pin, tabella con inserto, custodia e coperchio e faccia del connettore, come blocco nella pagina di schema corrente": "引脚列表、含插芯、外壳和盖的表格以及连接器正面，作为块放在当前原理图页",
+  "Elenco dei pin, tabella con inserto, custodia e coperchio e faccia di un connettore, come blocco nella pagina": "引脚列表、含插芯、外壳和盖的表格以及连接器正面，作为块放在页面上",
+  "es. ILME CHO 06 L16 (in fondo alla tabella del connettore)": "例如 ILME CHO 06 L16（位于连接器表格底部）",
+  "Il disegno del connettore va in una pagina di schema": "连接器图需放在原理图页上",
+  "Inserisci nella pagina": "插入到页面",
+  "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "项目中没有连接器：请先绘制引脚（插座和插头符号）",
+  "Num": "编号"
 }

@@ -6,7 +6,9 @@ import { parseCommercialCsv, mergeCommercial } from '../io/commercialCsv';
 import type { Part } from '../model/types';
 import { samePath, useStore, emptyProject } from '../model/store';
 import type { Project } from '../model/types';
-import { COLUMNS } from '../model/types';
+import { COLUMNS, FRAME } from '../model/types';
+import { uid } from '../model/geometry';
+import { allConnectors } from '../model/connectors';
 import { withFunctions } from '../model/symbolFunctions';
 import { exampleProject } from '../model/example';
 import { openFiles, openSymbolFolder, saveFile, PROJECT_FILTER, serializeProject, parseProject, safeName, saveFolder, isElectron, openDocument } from '../io/fileio';
@@ -782,6 +784,25 @@ export async function repairQetFillsAction() {
   const res = repairQetFills(st().symbolLibrary, symbols.map(repairQetSymbol));
   if (res.fixed.length) st().addSymbolsToLibrary(res.fixed, '');
   st().logMsg(tx('Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un\'altra versione): {1}', res.fixed.length, res.unmatched.length), res.unmatched.length ? 'warn' : 'info');
+}
+
+/** Disegno di un connettore (elenco dei pin, tabella, faccia) come blocco nella pagina corrente */
+export async function insertConnectorBlock(conn?: string) {
+  const { project } = st();
+  const list = allConnectors(project);
+  if (!list.length) { st().logMsg(tx('Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)'), 'warn'); return; }
+  let c = conn;
+  if (!c) {
+    const r = await ask(tx('Disegno del connettore'), [{ label: tx('Connettore'), value: list[0], options: list.map(x => ({ value: x, label: `-${x}${project.connectors?.[x]?.description ? ` · ${project.connectors[x].description}` : ''}` })) }]);
+    if (!r) return;
+    c = r[0];
+  }
+  st().setView('schema');
+  const pg = st().project.pages.find(p => p.id === st().pageId);
+  if (!pg || (pg.type !== 'multiline' && pg.type !== 'singleline')) { st().logMsg(tx('Il disegno del connettore va in una pagina di schema'), 'warn'); return; }
+  const b = { kind: 'block' as const, id: uid('b'), x: FRAME.left + 10, y: FRAME.top + 14, block: 'connector' as const, conn: c };
+  st().addElements([b]);
+  st().setSelection([b.id]);
 }
 
 /** Testi di funzione delle colonne della pagina: un campo per colonna e la posizione della fascia */

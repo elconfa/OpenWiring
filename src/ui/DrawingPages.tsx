@@ -5,6 +5,7 @@ import { FRAME } from '../model/types';
 import { pinLayout, type CableSheet, type ConnectorSheet, type DrawingData, type SystemSheet } from '../model/drawings';
 import { FIELD, type FieldSheet } from '../model/fieldSheet';
 import { tx } from '../i18n/ui';
+import { ConnectorBlockSvg } from './ConnectorBlockSvg';
 import { look } from './look';
 import { drawingStyleOf, type ResolvedDrawingStyle } from '../model/drawingStyle';
 import type { Project } from '../model/types';
@@ -142,6 +143,13 @@ function CableDrawing({ c, t, S }: { c: CableSheet; t: T; S: ResolvedDrawingStyl
 
 /** Piedinatura: faccia del connettore (SUB-D o rettangolare) con i pin numerati, usati in azzurro, e la tabella */
 function ConnectorDrawing({ c, t, S }: { c: ConnectorSheet; t: T; S: ResolvedDrawingStyle }) {
+  // Connettori industriali del catalogo: elenco dei pin, tabella e faccia come nei progetti professionali
+  if (c.block) return (
+    <g>
+      <Title size={S.titleSize} title={`${t('Connettore')} -${c.conn}`} sub={[c.description ? t(c.description) : '', c.typeText ?? ''].filter(Boolean).join('  ·  ')} />
+      <ConnectorBlockSvg d={c.block} x={FRAME.left + 12} y={FRAME.top + 30} t={t} />
+    </g>
+  );
   const pins = pinLayout(c.shape, Math.max(1, c.pins));
   const cols = pins[0]?.cols ?? 1;
   const pitch = c.shape === 'subd' ? 2.8 : c.shape === 'rj45' ? 3.4 : 5, rowGap = 6;

@@ -209,7 +209,7 @@ cavo -<sigla> [tipo=FG16OR16] [sezione=1,5] [conduttori="BN BK GY GNYE"] [lunghe
 morsettiera -<sigla> [articolo=…] [fermo=… fermi=2] [piastra=… piastre=1] [ponticello=…] [separatore=…]
     [riserve="11 12"] [articoliriserve="11=WDU 2.5"] [separatori="3 7"] [ponticelli="pettine:1,2,3 | fisso:4,5:WQV 2.5/2"]
     [accessori="[{\"partNr\":\"TS35\",\"qty\":1,\"note\":\"guida 1 m\"}]"]   (JSON tra virgolette, con \" dentro)
-connettore -<sigla> [tipo=ilme-cne-16] [genere=M|F|MF] [pin=16] [descr="…"] [custodia="…"]
+connettore -<sigla> [tipo=ilme-cne-16] [genere=M|F|MF] [pin=16] [descr="…"] [custodia="…"] [coperchio="…"]
     (tipi: ilme-ck-03…12, ilme-cne-06/10/16/24, ilme-cse-…, ilme-cqe-10/18/32/46, ilme-cdd-24/42/72/108;
     i pin sullo schema sono simboli conn_male / conn_female / conn_pair con sigla -X10:1 … -X10:PE)
 simbolodef <id> "<nome>" lettera=U [ruolo=dispositivo|bobina|contatto] [categoria="…"]
@@ -273,6 +273,7 @@ collega <estremo> <estremo> [via x,y …] [stessi attributi di filo]
 testo @x,y [h=3] [l=60] [rot=90] [allinea=sinistra|centro|destra] "<testo>"   (l: larghezza del riquadro in mm, a capo da solo)
 blocco tensioni @x,y   (tabella «Tensioni utilizzate nello schema elettrico», angolo in alto a sinistra)
 blocco stazione @x,y ["PLC1"]   (miniatura dell'isola I/O con la freccia sui moduli usati nella pagina; senza nome la stazione della pagina)
+blocco connettore @x,y -<sigla>   (elenco dei pin, tabella con inserto, custodia e coperchio, faccia dei connettori industriali)
 blocco revisioni @x,y [colonne=16]   (stato revisione fogli, di solito sulla copertina: sotto ogni foglio l'ultima revisione che l'ha cambiato)
 colonne 1="<testo>" 2="<testo>" … [posizione=sopra|sotto]   (testi di funzione delle colonne della pagina; colonne vicine con lo stesso testo diventano una cella)
 nonmontato @x,y <larghezza>x<altezza>   (riquadro grigio: le parti dentro restano sullo schema ma non si montano: niente distinta, targhette, liste)
