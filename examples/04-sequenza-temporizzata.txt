@@ -1,0 +1,115 @@
+# Esempio 4 · Due nastri in sequenza con temporizzatore
+# Livello: base
+# Il nastro 2 parte da solo 5 secondi dopo il nastro 1 (relè temporizzato all'eccitazione).
+# I contatti ausiliari dei salvamotori sono in serie al comando: se un salvamotore scatta, si ferma tutto.
+progetto nome="Esempio 4 · Due nastri in sequenza" descr="Avviamento in cascata con relè temporizzato e contatti ausiliari dei salvamotori" ditta="OpenWiring" cliente="Esempio" disegno=EX-04 autore=OpenWiring
+cavo -1W1 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=10 da=-X1 a=-1M1 descr="Motore nastro 1"
+cavo -1W2 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=14 da=-X1 a=-1M2 descr="Motore nastro 2"
+
+pagina 1 "Potenza dei due nastri"
+  simbolo potential L1 @28,24
+  simbolo potential L2 @28,32
+  simbolo potential L3 @28,40
+  simbolo potential N @28,48
+  simbolo potential PE @28,56
+  filo 28,24 400,24
+  filo 28,32 400,32
+  filo 28,40 400,40
+  filo 28,48 400,48
+  filo 28,56 400,56
+  simbolo mpcb3 -1Q1 @80,72 descr="Salvamotore nastro 1" dati="1,6–2,5 A"
+  filo 80,24 80,72
+  filo 88,32 88,72
+  filo 96,40 96,72
+  simbolo contactor3 -2K1 @80,112
+  filo 80,88 80,112
+  filo 88,88 88,112
+  filo 96,88 96,112
+  simbolo terminal -X1:1 @80,160
+  simbolo terminal -X1:2 @88,160
+  simbolo terminal -X1:3 @96,160
+  simbolo terminal_pe -X1:4 @104,160
+  filo 80,128 80,160
+  filo 88,128 88,160
+  filo 96,128 96,160
+  filo 104,56 104,160
+  simbolo motor3 -1M1 @88,208 descr="Nastro 1" dati="1,1 kW 400 V"
+  filo 80,168 80,208
+  filo 88,168 88,208
+  filo 96,168 96,208
+  filo 104,168 104,208 colore=GNYE
+  lineacavo -1W1 72,188 112,188 principale
+  simbolo mpcb3 -1Q2 @180,72 descr="Salvamotore nastro 2" dati="1,6–2,5 A"
+  filo 180,24 180,72
+  filo 188,32 188,72
+  filo 196,40 196,72
+  simbolo contactor3 -2K2 @180,112
+  filo 180,88 180,112
+  filo 188,88 188,112
+  filo 196,88 196,112
+  simbolo terminal -X1:5 @180,160
+  simbolo terminal -X1:6 @188,160
+  simbolo terminal -X1:7 @196,160
+  simbolo terminal_pe -X1:8 @204,160
+  filo 180,128 180,160
+  filo 188,128 188,160
+  filo 196,128 196,160
+  filo 204,56 204,160
+  simbolo motor3 -1M2 @188,208 descr="Nastro 2" dati="1,1 kW 400 V"
+  filo 180,168 180,208
+  filo 188,168 188,208
+  filo 196,168 196,208
+  filo 204,168 204,208 colore=GNYE
+  lineacavo -1W2 172,188 212,188 principale
+  simbolo mcb2 -1F1 @300,72 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 300,24 300,72
+  filo 308,48 308,72
+  simbolo psu -1T1 @300,112 descr="Alimentatore" dati="230 V AC / 24 V DC 2,5 A"
+  filo 300,88 300,112
+  filo 308,88 308,112
+  filo 316,56 316,112
+  simbolo link +24V @380,152 rot=270
+  simbolo link 0V @380,164 rot=270
+  filo 300,136 300,152 380,152
+  filo 308,136 308,164 380,164
+
+pagina 2 "Comando in sequenza"
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 404,20
+  filo 24,236 404,236
+  simbolo estop -2S1 @60,32 descr="Arresto di emergenza"
+  filo 60,20 60,32
+  simbolo no -1Q1 @60,56
+  filo 60,48 60,56
+  simbolo no -1Q2 @60,80
+  filo 60,72 60,80
+  simbolo pb_nc -2S2 @60,104 descr="Arresto"
+  filo 60,96 60,104
+  simbolo pb_no -2S3 @60,128 descr="Marcia"
+  filo 60,120 60,128
+  simbolo no -2K1 @92,128
+  filo 60,124 92,124 92,128
+  filo 92,144 92,148 60,148
+  simbolo coil -2K1 @60,192 descr="Contattore nastro 1" dati="Bobina 24 V DC"
+  filo 60,144 60,192
+  filo 60,208 60,236
+  filo 60,168 140,168 140,192
+  simbolo timer_on -2K3 @140,192 descr="Ritardo partenza nastro 2" dati="5 s"
+  filo 140,208 140,236
+  filo 60,156 200,156 200,164
+  simbolo no_ton -2K3 @200,164
+  filo 200,180 200,192
+  simbolo coil -2K2 @200,192 descr="Contattore nastro 2" dati="Bobina 24 V DC"
+  filo 200,208 200,236
+  simbolo no -2K1 @280,128
+  filo 280,20 280,128
+  simbolo lamp -2P1 @280,192 descr="Nastro 1 in marcia" dati="Verde"
+  filo 280,144 280,192
+  filo 280,208 280,236
+  simbolo no -2K2 @320,128
+  filo 320,20 320,128
+  simbolo lamp -2P2 @320,192 descr="Nastro 2 in marcia" dati="Verde"
+  filo 320,144 320,192
+  filo 320,208 320,236
+  testo @232,40 h=2,5 l=170 "I contatti 13-14 dei salvamotori -1Q1 e -1Q2 sono chiusi quando i salvamotori sono inseriti. Il contatto 17-18 di -2K3 si chiude 5 s dopo l'eccitazione del temporizzatore."

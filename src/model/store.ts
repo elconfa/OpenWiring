@@ -120,7 +120,7 @@ export interface OpenProject {
   pageId: string;
 }
 
-export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | 'community' | 'libraryCheck' | null;
+export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | 'community' | 'libraryCheck' | 'examples' | null;
 
 /** Oggetto a cui va il valore di una proprietà definita dall'utente */
 export type UserPropTarget = { kind: 'device'; instId: string } | { kind: 'page'; pageId: string } | { kind: 'project' } | { kind: 'wire'; wireId: string } | { kind: 'part'; partNr: string };

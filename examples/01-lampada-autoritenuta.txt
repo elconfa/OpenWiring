@@ -1,0 +1,35 @@
+# Esempio 1 · Comando con autoritenuta (230 V AC)
+# Il primo circuito: un relè con marcia e arresto che resta eccitato da solo (autoritenuta)
+# e due lampade che mostrano lo stato. Una sola pagina, solo simboli di base.
+progetto nome="Esempio 1 · Comando con autoritenuta" descr="Relè con marcia, arresto e lampade di stato" ditta="OpenWiring" cliente="Esempio" disegno=EX-01 autore=OpenWiring
+
+pagina 1 "Comando con autoritenuta 230 V AC"
+  simbolo potential L1 @28,24
+  simbolo potential N @28,236
+  filo 28,24 400,24
+  filo 28,236 400,236
+  simbolo mcb1 -1F1 @60,40 descr="Protezione circuito di comando" dati="C6 1P"
+  filo 60,24 60,40
+  simbolo pb_nc -1S1 @60,80 descr="Arresto"
+  filo 60,56 60,80
+  simbolo pb_no -1S2 @60,112 descr="Marcia"
+  filo 60,96 60,112
+  simbolo no -1K1 @92,112
+  filo 60,104 92,104 92,112
+  filo 92,128 92,136 60,136
+  simbolo coil_ac -1K1 @60,176 descr="Relè di marcia" dati="Bobina 230 V AC"
+  filo 60,128 60,176
+  filo 60,192 60,236
+  filo 60,64 140,64
+  simbolo no -1K1 @140,112
+  filo 140,64 140,112
+  simbolo lamp -1P1 @140,176 descr="In marcia" dati="Verde 230 V AC"
+  filo 140,128 140,176
+  filo 140,192 140,236
+  filo 140,64 180,64 180,112
+  simbolo nc -1K1 @180,112
+  simbolo lamp -1P2 @180,176 descr="Fermo" dati="Rossa 230 V AC"
+  filo 180,128 180,176
+  filo 180,192 180,236
+  testo @232,64 h=3 l=150 "Premendo Marcia (-1S2) il relè -1K1 si eccita e il suo contatto 13-14 lo tiene eccitato anche quando si lascia il pulsante (autoritenuta). Arresto (-1S1) apre il circuito e il relè si diseccita."
+  testo @232,112 h=3 l=150 "I contatti dello stesso relè hanno la sua sigla: sotto la bobina il programma disegna da solo l'immagine dei contatti con le pagine e le colonne dove sono."

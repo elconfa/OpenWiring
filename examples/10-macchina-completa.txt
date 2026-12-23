@@ -1,0 +1,274 @@
+# Esempio 10 · Macchina completa: quadro, pulsantiera e isola I/O in campo (dal progetto di una pressa automatica)
+# Livello: avanzato
+# Un piccolo progetto completo come quelli veri: schema unifilare, ingresso linea e 24 V, pompa con
+# avviamento diretto, nastro con inverter, PLC con rete Profinet (CPU, pannello operatore, switch,
+# inverter, isola I/O a bordo macchina), pulsantiera a bordo macchina collegata con un cavo multipolare.
+# Due luoghi (+Q1 quadro, +BM bordo macchina): le liste e le morsettiere li separano.
+# Liste: Lista I/O PLC, Lista cavi, Lista dispositivi
+progetto nome="Esempio 10 · Macchina completa" descr="Unifilare, ingresso linea, motore diretto, inverter, PLC, rete Profinet, pulsantiera, isola I/O in campo" ditta="OpenWiring" cliente="Esempio" disegno=EX-10 autore=OpenWiring
+luogo +Q1 "Quadro elettrico" tipo="Quadro elettrico"
+luogo +BM "Bordo macchina" tipo="Bordo macchina"
+scheda -300A1 tipo=cpu-14di-10do-2ai stazione=PLC1 descr="CPU"
+scheda -700A1 tipo=di8-do8 stazione=IO1 descr="Isola I/O a bordo macchina"
+cavo -10W1 tipo=FG16OR16 sezione=10 conduttori="BK BN GY BU GNYE" lunghezza=30 a=-X0 descr="Linea di alimentazione"
+cavo -100W1 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=8 da=-X1 a=-100M1 descr="Motore pompa idraulica"
+cavo -110W1 tipo=FG16OH2R16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=12 da=-X1 a=-110M1 descr="Motore nastro (schermato)" schermato
+cavo -303W1 tipo=FROR sezione=0,75 conduttori="1 2 3 4 5 6 7 8 9 10" marcatura=numeri lunghezza=5 da=-X3 descr="Pulsantiera a bordo macchina"
+
+pagina 1 "Schema unifilare" tipo=unifilare luogo=Q1
+  filo 60,16 60,64 poli=4 testo="3/N/PE 400 V 50 Hz"
+  simbolo ol_breaker -10Q1 @60,64
+  filo 60,80 60,96 260,96 poli=4
+  filo 100,96 100,112 poli=3
+  simbolo ol_mpcb -100Q1 @100,112
+  filo 100,128 100,144 poli=3
+  simbolo ol_contactor -305K1 @100,144
+  filo 100,160 100,200 poli=3 testo="FG16OR16 4G1,5"
+  simbolo ol_motor -100M1 @100,200
+  filo 180,96 180,112 poli=3
+  simbolo ol_breaker -110Q1 @180,112
+  filo 180,128 180,144 poli=3
+  simbolo ol_vfd -110U1 @180,144
+  filo 180,160 180,200 poli=3 testo="FG16OH2R16 4G1,5"
+  simbolo ol_motor -110M1 @180,200
+  filo 260,96 260,112 poli=2
+  simbolo ol_breaker -10F1 @260,112
+  filo 260,128 260,144 poli=2
+  simbolo ol_psu -10T1 @260,144
+  testo @110,224 h=2,5 l=200 "Lo schema unifilare usa le stesse sigle del multifilare: è un'altra rappresentazione degli stessi dispositivi, e i rimandi portano dall'uno all'altro."
+
+pagina 10 "Ingresso linea e alimentatore 24 V" luogo=Q1
+  simbolo mcb4 -10Q1 @56,120 descr="Interruttore generale" dati="32 A 4P"
+  filo 56,120 56,32 380,32
+  filo 64,120 64,40 380,40
+  filo 72,120 72,48 380,48
+  filo 80,120 80,56 208,56 colore=BU
+  simbolo link L1.1 @380,32 rot=270 con=100
+  simbolo link L2.1 @380,40 rot=270 con=100
+  simbolo link L3.1 @380,48 rot=270 con=100
+  simbolo link PE @380,64 rot=270 con=100
+  simbolo terminal -X0:1 @56,188
+  simbolo terminal -X0:2 @64,188
+  simbolo terminal -X0:3 @72,188
+  simbolo terminal -X0:4 @80,188
+  simbolo terminal_pe -X0:5 @88,188
+  filo 56,136 56,188 sezione=10
+  filo 64,136 64,188 sezione=10
+  filo 72,136 72,188 sezione=10
+  filo 80,136 80,188 sezione=10 colore=BU
+  filo 88,188 88,64 380,64 colore=GNYE
+  simbolo link_in L1 @56,228 con=-
+  simbolo link_in L2 @64,228 con=-
+  simbolo link_in L3 @72,228 con=-
+  simbolo link_in N @80,228 con=-
+  simbolo link_in PE @88,228 con=-
+  filo 56,196 56,228
+  filo 64,196 64,228
+  filo 72,196 72,228
+  filo 80,196 80,228 colore=BU
+  filo 88,196 88,228 colore=GNYE
+  lineacavo -10W1 48,212 96,212 principale
+  simbolo mcb2 -10F1 @200,80 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 200,32 200,80
+  filo 208,56 208,80 colore=BU
+  simbolo psu -10T1 @200,112 descr="Alimentatore 24 V" dati="230 V AC / 24 V DC 10 A"
+  filo 200,96 200,112
+  filo 208,96 208,112 colore=BU
+  filo 216,64 216,112 colore=GNYE
+  filo 208,136 208,148 380,148
+  filo 200,136 200,160 380,160
+  simbolo link 0V @380,148 rot=270 con=300
+  simbolo link +24V @380,160 rot=270 con=300
+
+pagina 100 "Pompa idraulica: avviamento diretto" luogo=Q1
+  simbolo link_in L1.1 @24,24 rot=90
+  simbolo link_in L2.1 @24,32 rot=90
+  simbolo link_in L3.1 @24,40 rot=90
+  simbolo link_in PE @24,48 rot=90
+  filo 24,24 380,24
+  filo 24,32 380,32
+  filo 24,40 380,40
+  filo 24,48 380,48 colore=GNYE
+  simbolo link L1.1 @380,24 rot=270 con=110
+  simbolo link L2.1 @380,32 rot=270 con=110
+  simbolo link L3.1 @380,40 rot=270 con=110
+  simbolo link PE @380,48 rot=270 con=110
+  simbolo mpcb3 -100Q1 @100,64 descr="Salvamotore pompa" dati="4–6,3 A"
+  filo 100,24 100,64
+  filo 108,32 108,64
+  filo 116,40 116,64
+  simbolo contactor3 -305K1 @100,96
+  filo 100,80 100,96
+  filo 108,80 108,96
+  filo 116,80 116,96
+  simbolo terminal -X1:1 @100,144
+  simbolo terminal -X1:2 @108,144
+  simbolo terminal -X1:3 @116,144
+  simbolo terminal_pe -X1:4 @124,144
+  filo 100,112 100,144
+  filo 108,112 108,144
+  filo 116,112 116,144
+  filo 124,48 124,144
+  simbolo motor3 -100M1 @108,192 descr="Pompa idraulica" dati="2,2 kW 400 V" luogo=BM
+  filo 100,152 100,192
+  filo 108,152 108,192
+  filo 116,152 116,192
+  filo 124,152 124,192 colore=GNYE
+  lineacavo -100W1 92,172 132,172 principale
+  testo @180,96 h=2,5 l=200 "La bobina del contattore -305K1 è a pagina 305, comandata da un'uscita del PLC: il rimando sotto i poli porta lì."
+
+pagina 110 "Nastro con inverter" luogo=Q1
+  simbolo link_in L1.1 @24,24 rot=90
+  simbolo link_in L2.1 @24,32 rot=90
+  simbolo link_in L3.1 @24,40 rot=90
+  simbolo link_in PE @24,48 rot=90
+  filo 24,24 404,24
+  filo 24,32 404,32
+  filo 24,40 404,40
+  filo 24,48 404,48 colore=GNYE
+  simbolo mcb3 -110Q1 @100,64 descr="Protezione inverter" dati="C10 3P"
+  filo 100,24 100,64
+  filo 108,32 108,64
+  filo 116,40 116,64
+  simbolo inverter3 -110U1 @100,100 descr="Inverter nastro" dati="1,5 kW, Profinet"
+  filo 100,80 100,100
+  filo 108,80 108,100
+  filo 116,80 116,100
+  filo 124,48 124,100 colore=GNYE
+  simbolo terminal -X1:5 @100,168
+  simbolo terminal -X1:6 @108,168
+  simbolo terminal -X1:7 @116,168
+  simbolo terminal_pe -X1:8 @148,168
+  filo 100,132 100,168
+  filo 108,132 108,168
+  filo 116,132 116,168
+  filo 148,48 148,168 colore=GNYE
+  simbolo motor3 -110M1 @108,216 descr="Motore nastro" dati="1,5 kW 400 V" luogo=BM
+  filo 100,176 100,216
+  filo 108,176 108,216
+  filo 116,176 116,216
+  filo 148,176 148,204 124,204 124,216 colore=GNYE
+  lineacavo -110W1 92,192 156,192 principale
+  testo @180,100 h=2,5 l=200 "L'inverter riceve marcia e velocità dalla rete Profinet (pagina 301): non servono fili di comando."
+
+pagina 300 "PLC: alimentazione" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 380,20
+  filo 24,236 380,236
+  simbolo link +24V @380,20 rot=270 con=303
+  simbolo link 0V @380,236 rot=270 con=303
+  simbolo plc_power -300A1 @60,40
+  filo 60,20 60,40
+  filo 60,56 60,236
+  blocco stazione @120,60 "PLC1"
+  testo @120,180 h=2,5 l=220 "La CPU -300A1 è nel quadro; l'isola -700A1 è a bordo macchina e comunica in Profinet (pagina 301). Le panoramiche delle schede in fondo al progetto le genera il programma."
+
+pagina 301 "Rete Profinet" tipo=rete luogo=Q1
+  riquadro +Q1 @32,40 220x200
+  riquadro +BM @272,132 120x80
+  simbolo net_node2b -300A1 @80,80 descr="CPU" ip=192.168.0.1 indirizzo=plc-pressa
+  simbolo net_switch -301A2 @140,140 descr="Switch Profinet" ip=192.168.0.2
+  simbolo net_node1 -301A1 @200,72 descr="Pannello operatore" ip=192.168.0.10 indirizzo=hmi-pressa
+  simbolo net_node2 -110U1 @190,216 ip=192.168.0.20 indirizzo=inv-nastro
+  simbolo net_node2b -700A1 @320,170 ip=192.168.0.30 indirizzo=io-bordo
+  filo 76,88 76,160 124,160 124,148 bus=Profinet
+  filo 156,148 156,156 200,156 200,80 bus=Profinet
+  filo 140,148 140,200 316,200 316,178 bus=Profinet
+  filo 132,148 132,216 174,216 bus=Profinet
+
+pagina 303 "Ingressi PLC: pulsantiera" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 380,20
+  filo 24,236 380,236
+  simbolo link +24V @380,20 rot=270 con=305
+  simbolo link 0V @380,236 rot=270 con=305
+  simbolo terminal -X3:1 @56,40
+  filo 56,20 56,40
+  filo 56,48 56,80
+  simbolo pb_no -303S1 @56,80 descr="Marcia ciclo" luogo=BM
+  filo 56,96 56,128
+  simbolo terminal -X3:2 @56,128
+  filo 56,136 56,168
+  simbolo plc_di -300A1 @56,168 canale=DI0 variabile=Marcia commento="Marcia ciclo"
+  simbolo terminal -X3:3 @112,40
+  filo 112,20 112,40
+  filo 112,48 112,80
+  simbolo pb_nc -303S2 @112,80 descr="Arresto ciclo" luogo=BM
+  filo 112,96 112,128
+  simbolo terminal -X3:4 @112,128
+  filo 112,136 112,168
+  simbolo plc_di -300A1 @112,168 canale=DI1 variabile=Arresto commento="Arresto ciclo"
+  simbolo terminal -X3:5 @168,40
+  filo 168,20 168,40
+  filo 168,48 168,80
+  simbolo pb_no -303S3 @168,80 descr="Reset allarmi" luogo=BM
+  filo 168,96 168,128
+  simbolo terminal -X3:6 @168,128
+  filo 168,136 168,168
+  simbolo plc_di -300A1 @168,168 canale=DI2 variabile=Reset commento="Reset allarmi"
+  simbolo terminal -X3:7 @224,40
+  filo 224,20 224,40
+  filo 224,48 224,80
+  simbolo selector -303S4 @224,80 descr="Selettore manuale / automatico" luogo=BM
+  filo 224,96 224,128
+  simbolo terminal -X3:8 @224,128
+  filo 224,136 224,168
+  simbolo plc_di -300A1 @224,168 canale=DI3 variabile=Auto commento="Selettore manuale / automatico"
+  lineacavo -303W1 44,64 236,64 principale
+  lineacavo -303W1 44,112 236,112
+  testo @48,200 h=2,5 l=300 "I pulsanti della pulsantiera a bordo macchina arrivano al quadro con un solo cavo multipolare -303W1: lo stesso cavo attraversa i fili due volte (andata e ritorno) e il programma assegna i conduttori numerati in ordine."
+
+pagina 305 "Uscite PLC" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 380,20
+  filo 24,236 380,236
+  simbolo link +24V @380,20 rot=270 con=700
+  simbolo link 0V @380,236 rot=270 con=700
+  simbolo plc_do -300A1 @56,40 canale=DO0 variabile=Pompa commento="Contattore pompa idraulica"
+  filo 56,56 56,120
+  simbolo coil -305K1 @56,120 descr="Contattore pompa" dati="Bobina 24 V DC"
+  filo 56,136 56,236
+  simbolo plc_do -300A1 @120,40 canale=DO1 variabile=Auto_on commento="Lampada automatico"
+  filo 120,56 120,120
+  simbolo lamp -305P1 @120,120 descr="Macchina in automatico" dati="Verde 24 V"
+  filo 120,136 120,236
+  simbolo plc_do -300A1 @184,40 canale=DO2 variabile=Allarme commento="Sirena di allarme"
+  filo 184,56 184,120
+  simbolo horn -305P2 @184,120 descr="Sirena di allarme" dati="24 V DC"
+  filo 184,136 184,236
+
+pagina 700 "Isola I/O a bordo macchina" luogo=BM
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 404,20
+  filo 24,236 404,236
+  simbolo plc_power -700A1 @360,40
+  filo 360,20 360,40
+  filo 360,56 360,236
+  filo 56,20 56,64
+  simbolo sensor3 -700B1 @56,64 descr="Cilindro avanti"
+  filo 56,84 56,120
+  simbolo plc_di -700A1 @56,120 canale=DI0 variabile=Cil_av commento="Cilindro avanti"
+  filo 64,84 64,236
+  filo 104,20 104,64
+  simbolo sensor3 -700B2 @104,64 descr="Cilindro indietro"
+  filo 104,84 104,120
+  simbolo plc_di -700A1 @104,120 canale=DI1 variabile=Cil_ind commento="Cilindro indietro"
+  filo 112,84 112,236
+  filo 152,20 152,64
+  simbolo photocell -700B3 @152,64 descr="Pezzo sul nastro"
+  filo 152,84 152,120
+  simbolo plc_di -700A1 @152,120 canale=DI2 variabile=Pezzo commento="Pezzo sul nastro"
+  filo 160,84 160,236
+  simbolo plc_do -700A1 @232,40 canale=DO0 variabile=EV_av commento="Elettrovalvola cilindro avanti"
+  filo 232,56 232,120
+  simbolo valve -700M1 @232,120 descr="Elettrovalvola cilindro avanti" dati="24 V DC"
+  filo 232,136 232,236
+  simbolo plc_do -700A1 @288,40 canale=DO1 variabile=EV_ind commento="Elettrovalvola cilindro indietro"
+  filo 288,56 288,120
+  simbolo valve -700M2 @288,120 descr="Elettrovalvola cilindro indietro" dati="24 V DC"
+  filo 288,136 288,236
+  testo @48,200 h=2,5 l=280 "A bordo macchina i sensori e le elettrovalvole si collegano direttamente all'isola I/O (di solito con cavi M12 già intestati): niente morsettiere, e un solo cavo di rete verso il quadro."

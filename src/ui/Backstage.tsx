@@ -67,6 +67,7 @@ export function Backstage() {
         {nav('new', tx('Nuovo progetto'), go(A.newProject), { key: keyLabel('new') })}
         {nav('open', tx('Apri…'), go(A.openProject), { key: keyLabel('open') })}
         {nav('open', tx('Apri accanto…'), go(A.openProjectAlongside))}
+        {nav('folder', tx('Progetti d\'esempio…'), go(() => st().setDialog('examples')))}
         {nav('save', tx('Salva'), go(() => A.saveProject()), { key: keyLabel('save') })}
         {nav('saveAs', tx('Salva con nome…'), go(() => A.saveProject(true)), { key: keyLabel('saveAs') })}
         <div className="bs-sep" />

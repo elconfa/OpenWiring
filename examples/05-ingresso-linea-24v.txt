@@ -1,0 +1,115 @@
+# Esempio 5 · Ingresso linea, alimentatore 24 V e servizi del quadro
+# Livello: intermedio
+# La parte iniziale di ogni quadro, come nel progetto reale da cui è preso (una pressa automatica):
+# interruttore generale con la linea che entra dal basso, presa di servizio, alimentatore 24 V con
+# una protezione per ogni ramo, ventilazione con termostato, anticondensa e luce interna.
+# Le pagine si collegano con i rimandi: ogni partenza (a destra) va all'arrivo con lo stesso nome.
+progetto nome="Esempio 5 · Ingresso linea e alimentazione 24 V" descr="Interruttore generale, presa di servizio, alimentatore con protezioni per ramo, servizi del quadro" ditta="OpenWiring" cliente="Esempio" disegno=EX-05 autore=OpenWiring
+luogo +Q1 "Quadro elettrico" tipo="Quadro elettrico"
+cavo -10W1 tipo=FG16OR16 sezione=6 conduttori="BK BN GY BU GNYE" lunghezza=25 a=-X0 descr="Linea di alimentazione dalla cabina"
+simbolodef presa "Presa di servizio 2P+T" lettera=X pin="L:0,0 N:8,0 PE:16,0"
+
+pagina 10 "Ingresso linea" luogo=Q1
+  simbolo mcb4 -10Q1 @56,120 descr="Interruttore generale" dati="40 A 4P"
+  filo 56,120 56,32 380,32
+  filo 64,120 64,40 380,40
+  filo 72,120 72,48 380,48
+  filo 80,120 80,56 380,56 colore=BU
+  simbolo link L1.1 @380,32 rot=270 con=20
+  simbolo link L2.1 @380,40 rot=270 con=20
+  simbolo link L3.1 @380,48 rot=270 con=20
+  simbolo link N.1 @380,56 rot=270 con=20
+  simbolo link PE @380,64 rot=270 con=20
+  simbolo terminal -X0:1 @56,188
+  simbolo terminal -X0:2 @64,188
+  simbolo terminal -X0:3 @72,188
+  simbolo terminal -X0:4 @80,188
+  simbolo terminal_pe -X0:5 @88,188
+  filo 56,136 56,188 sezione=6
+  filo 64,136 64,188 sezione=6
+  filo 72,136 72,188 sezione=6
+  filo 80,136 80,188 sezione=6 colore=BU
+  filo 88,188 88,64 380,64 colore=GNYE
+  simbolo link_in L1 @56,228 con=-
+  simbolo link_in L2 @64,228 con=-
+  simbolo link_in L3 @72,228 con=-
+  simbolo link_in N @80,228 con=-
+  simbolo link_in PE @88,228 con=-
+  filo 56,196 56,228
+  filo 64,196 64,228
+  filo 72,196 72,228
+  filo 80,196 80,228 colore=BU
+  filo 88,196 88,228 colore=GNYE
+  lineacavo -10W1 48,212 96,212 principale
+  testo @104,220 h=2,5 "Rete 3/N/PE 400 V 50 Hz"
+  simbolo rcbo2 -10F1 @152,108 descr="Protezione presa" dati="C10 30 mA"
+  filo 152,108 152,32
+  filo 160,108 160,56 colore=BU
+  simbolo presa -10X1 @152,160 descr="Presa di servizio"
+  filo 152,124 152,160
+  filo 160,124 160,160 colore=BU
+  filo 168,64 168,160 colore=GNYE
+
+pagina 20 "Alimentatore 24 V" luogo=Q1
+  simbolo link_in L1.1 @24,24 rot=90
+  simbolo link_in L2.1 @24,32 rot=90
+  simbolo link_in L3.1 @24,40 rot=90
+  simbolo link_in N.1 @24,48 rot=90
+  simbolo link_in PE @24,56 rot=90
+  filo 24,24 380,24
+  filo 24,32 404,32
+  filo 24,40 404,40
+  filo 24,48 380,48 colore=BU
+  filo 24,56 380,56 colore=GNYE
+  simbolo link L1.1 @380,24 rot=270 con=80
+  simbolo link N.1 @380,48 rot=270 con=80
+  simbolo link PE @380,56 rot=270 con=80
+  simbolo mcb2 -20F1 @60,72 descr="Protezione alimentatore" dati="C10 1P+N"
+  filo 60,24 60,72
+  filo 68,48 68,72 colore=BU
+  simbolo psu -20T1 @60,112 descr="Alimentatore 24 V" dati="230 V AC / 24 V DC 10 A"
+  filo 60,88 60,112
+  filo 68,88 68,112 colore=BU
+  filo 76,56 76,112 colore=GNYE
+  filo 68,136 68,140 380,140
+  simbolo link 0V @380,140 rot=270 con=80
+  filo 60,136 60,152 240,152
+  simbolo mcb1 -20F2 @160,160 descr="24 V servizi quadro" dati="4 A"
+  filo 160,152 160,160
+  simbolo mcb1 -20F3 @240,160 descr="24 V luce interna" dati="2 A"
+  filo 240,152 240,160
+  simbolo link 24V1 @160,204
+  simbolo link 24V2 @240,204
+  filo 160,176 160,204
+  filo 240,176 240,204
+  testo @280,160 h=2,5 l=110 "Una protezione per ogni ramo dei 24 V: un guasto in un ramo non spegne gli altri. Nei quadri grandi si usano protezioni elettroniche a più canali."
+
+pagina 80 "Servizi del quadro" luogo=Q1
+  simbolo link_in L1.1 @24,24 rot=90
+  simbolo link_in N.1 @24,48 rot=90
+  simbolo link_in PE @24,56 rot=90
+  filo 24,24 404,24
+  filo 24,48 404,48 colore=BU
+  filo 24,56 404,56 colore=GNYE
+  simbolo thermostat_no -80B1 @60,80 descr="Termostato anticondensa" dati="chiude sotto 10 °C"
+  filo 60,24 60,80
+  simbolo heater -80E1 @60,120 descr="Resistenza anticondensa" dati="50 W 230 V"
+  filo 60,96 60,120
+  filo 60,136 60,144 84,144 84,48 colore=BU
+  simbolo link_in 24V1 @200,80 rot=180
+  simbolo thermostat_no -80B2 @200,96 descr="Termostato ventilazione" dati="chiude sopra 35 °C"
+  filo 200,80 200,96
+  simbolo motor_dc -80M1 @200,144 descr="Ventilatore con filtro" dati="24 V DC"
+  simbolo motor_dc -80M2 @260,144 descr="Filtro di uscita con ventilatore" dati="24 V DC"
+  filo 200,112 200,144
+  filo 200,124 260,124 260,144
+  filo 208,144 208,136 224,136 224,212
+  filo 268,144 268,136 284,136 284,212
+  simbolo link_in 24V2 @340,80 rot=180
+  simbolo limit_no -80B3 @340,96 descr="Finecorsa porta quadro"
+  filo 340,80 340,96
+  simbolo lamp -80P1 @340,144 descr="Luce interna quadro" dati="LED 24 V"
+  filo 340,112 340,144
+  filo 340,160 340,212
+  simbolo link_in 0V @180,212 rot=90
+  filo 180,212 404,212

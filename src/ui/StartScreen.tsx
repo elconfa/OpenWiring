@@ -67,7 +67,7 @@ export function StartBody({ close }: { close: () => void }) {
           </button>
           <button onClick={go(A.newProject)}>{tx('Nuovo progetto')}{def && <span className="small muted"> · {tx('profilo «{0}»', def.name)}</span>}</button>
           <button onClick={go(A.openProject)}>{tx('Apri un progetto…')}</button>
-          <button onClick={go(A.loadExample)}>{tx('Progetto di esempio')}</button>
+          <button onClick={() => useStore.getState().setDialog('examples')}>{tx('Progetti d\'esempio…')}</button>
           {templates.length > 0 && <>
             <h4>{tx('Nuovo da un modello')}</h4>
             {templates.map(t => <button key={t.id} onClick={go(() => A.newFromTemplate(t.id))}>{t.name}</button>)}

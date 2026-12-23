@@ -4264,5 +4264,20 @@
   "ora: {0}": "ahora: {0}",
   "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Elige de la biblioteca de artículos los que usan este símbolo",
   "Scollega l'articolo da questo simbolo": "Desvincular el artículo de este símbolo",
-  "Usa già un altro simbolo: scegliendolo passa a questo": "Ya usa otro símbolo: al elegirlo pasa a este"
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Ya usa otro símbolo: al elegirlo pasa a este",
+  "Apri l'esempio": "Abrir el ejemplo",
+  "Avanzato": "Avanzado",
+  "Avviamento motore pompa": "Arranque motor bomba",
+  "Base": "Básico",
+  "Caricato il progetto di esempio \"{0}\"": "Cargado el proyecto de ejemplo «{0}»",
+  "Come nei progetti veri: più pagine collegate da rimandi, morsettiere, cavi, PLC": "Como en los proyectos reales: varias páginas unidas por referencias, regletas, cables, PLC",
+  "Dieci progetti pronti, dal circuito più semplice alla macchina completa": "Diez proyectos listos, del circuito más sencillo a la máquina completa",
+  "Il progetto che si apre al primo avvio: potenza, comando, PLC, rete e unifilare": "El proyecto que se abre en el primer inicio: potencia, mando, PLC, red y unifilar",
+  "Intermedio": "Intermedio",
+  "Progetti d'esempio": "Proyectos de ejemplo",
+  "Progetti d'esempio…": "Proyectos de ejemplo…",
+  "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Proyectos listos para abrir, estudiar y modificar: cada ejemplo pasa todos los controles. Se abren como proyectos nuevos, aún no guardados.",
+  "Progetto dimostrativo": "Proyecto de demostración",
+  "Sicurezza, inverter, rete Profinet e una macchina completa": "Seguridad, variador, red Profinet y una máquina completa",
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "Un circuito cada vez: autorretención, motor, inversión, temporizador"
 }

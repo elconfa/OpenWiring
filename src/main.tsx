@@ -24,8 +24,8 @@ window.addEventListener('unhandledrejection', ev => reportError(ev.reason));
 window.addEventListener('error', ev => reportError(ev.error ?? ev.message));
 // Foto del manuale (scripts/manual-shots.cjs): lo script comanda l'app tramite lo stato e le azioni
 if (new URLSearchParams(location.search).has('shots')) {
-  void Promise.all([import('./model/store'), import('./ui/actions'), import('./model/example'), import('./model/symbols'), import('./model/titleBlocks'), import('./io/edz'), import('./i18n/ui'), import('./model/i18n'), import('./ui/bundleChooser'), import('./ui/pasteChooser')]).then(([s, a, ex, sy, tb, edz, i18n, lang, bc, pc]) => {
-    (window as unknown as Record<string, unknown>).__ecad = { useStore: s.useStore, actions: a, store: s, example: ex, symbols: sy, titleBlocks: tb, edz, tx: i18n.tx, translateText: lang.translateText, bundleChooser: bc, pasteChooser: pc };
+  void Promise.all([import('./model/store'), import('./ui/actions'), import('./model/example'), import('./model/symbols'), import('./model/titleBlocks'), import('./io/edz'), import('./i18n/ui'), import('./model/i18n'), import('./ui/bundleChooser'), import('./ui/pasteChooser'), import('./model/examples')]).then(([s, a, ex, sy, tb, edz, i18n, lang, bc, pc, exs]) => {
+    (window as unknown as Record<string, unknown>).__ecad = { useStore: s.useStore, actions: a, store: s, example: ex, symbols: sy, titleBlocks: tb, edz, tx: i18n.tx, translateText: lang.translateText, bundleChooser: bc, pasteChooser: pc, examples: exs };
   });
 }
 // Cambiando la lingua dell'interfaccia l'app si ridisegna da capo (il progetto resta)

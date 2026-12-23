@@ -4264,5 +4264,20 @@
   "ora: {0}": "сейчас: {0}",
   "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Выбрать в библиотеке артикулов те, что используют этот символ",
   "Scollega l'articolo da questo simbolo": "Отвязать артикул от этого символа",
-  "Usa già un altro simbolo: scegliendolo passa a questo": "Уже использует другой символ: при выборе переходит на этот"
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Уже использует другой символ: при выборе переходит на этот",
+  "Apri l'esempio": "Открыть пример",
+  "Avanzato": "Продвинутый",
+  "Avviamento motore pompa": "Пуск двигателя насоса",
+  "Base": "Базовый",
+  "Caricato il progetto di esempio \"{0}\"": "Загружен пример проекта «{0}»",
+  "Come nei progetti veri: più pagine collegate da rimandi, morsettiere, cavi, PLC": "Как в реальных проектах: несколько страниц, связанных ссылками, клеммники, кабели, ПЛК",
+  "Dieci progetti pronti, dal circuito più semplice alla macchina completa": "Десять готовых проектов: от простейшей схемы до целой машины",
+  "Il progetto che si apre al primo avvio: potenza, comando, PLC, rete e unifilare": "Проект, открываемый при первом запуске: силовая часть, управление, ПЛК, сеть и однолинейная схема",
+  "Intermedio": "Средний",
+  "Progetti d'esempio": "Примеры проектов",
+  "Progetti d'esempio…": "Примеры проектов…",
+  "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Готовые проекты, чтобы открыть, изучить и изменить: каждый пример проходит все проверки. Они открываются как новые, ещё не сохранённые проекты.",
+  "Progetto dimostrativo": "Демонстрационный проект",
+  "Sicurezza, inverter, rete Profinet e una macchina completa": "Безопасность, преобразователь частоты, сеть Profinet и целая машина",
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "По одной схеме: самоподхват, двигатель, реверс, реле времени"
 }

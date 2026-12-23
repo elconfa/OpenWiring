@@ -4264,5 +4264,20 @@
   "ora: {0}": "jetzt: {0}",
   "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Aus der Artikelbibliothek die Artikel wählen, die dieses Symbol verwenden",
   "Scollega l'articolo da questo simbolo": "Artikel von diesem Symbol trennen",
-  "Usa già un altro simbolo: scegliendolo passa a questo": "Verwendet schon ein anderes Symbol: bei Auswahl wechselt es zu diesem"
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Verwendet schon ein anderes Symbol: bei Auswahl wechselt es zu diesem",
+  "Apri l'esempio": "Beispiel öffnen",
+  "Avanzato": "Fortgeschritten",
+  "Avviamento motore pompa": "Pumpenmotor-Anlauf",
+  "Base": "Grundlagen",
+  "Caricato il progetto di esempio \"{0}\"": "Beispielprojekt „{0}“ geladen",
+  "Come nei progetti veri: più pagine collegate da rimandi, morsettiere, cavi, PLC": "Wie in echten Projekten: mehrere Seiten mit Unterbrechungspunkten, Klemmleisten, Kabel, SPS",
+  "Dieci progetti pronti, dal circuito più semplice alla macchina completa": "Zehn fertige Projekte, vom einfachsten Stromkreis bis zur kompletten Maschine",
+  "Il progetto che si apre al primo avvio: potenza, comando, PLC, rete e unifilare": "Das Projekt, das beim ersten Start geöffnet wird: Leistung, Steuerung, SPS, Netzwerk und Einlinienschaltplan",
+  "Intermedio": "Mittel",
+  "Progetti d'esempio": "Beispielprojekte",
+  "Progetti d'esempio…": "Beispielprojekte…",
+  "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Fertige Projekte zum Öffnen, Studieren und Ändern: Jedes Beispiel besteht alle Prüfungen. Sie öffnen sich als neue, noch nicht gespeicherte Projekte.",
+  "Progetto dimostrativo": "Demoprojekt",
+  "Sicurezza, inverter, rete Profinet e una macchina completa": "Sicherheit, Frequenzumrichter, Profinet-Netzwerk und eine komplette Maschine",
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "Ein Stromkreis nach dem anderen: Selbsthaltung, Motor, Wendeschaltung, Zeitrelais"
 }

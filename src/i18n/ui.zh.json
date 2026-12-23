@@ -4102,5 +4102,20 @@
   "Schede tecniche non allegate (file non trovato o non PDF): {0}": "未附加的数据表（文件未找到或不是 PDF）：{0}",
   "Si cambia nei dati del progetto o del cartiglio": "在项目或标题栏数据中更改",
   "TESTI SULLO SCHEMA A {0}°: trascina i testi o spostali con le frecce (in blu quelli messi a mano; Canc o ↺ nel pannello: posizione automatica). Qui grafica e punti di connessione non si modificano: «Disegno», Esc, uno strumento o un comando tornano al disegno": "图纸上按 {0}° 旋转的文字：拖动文字或用箭头移动（蓝色表示手动放置；在面板中按 Delete 或 ↺ 可恢复自动位置）。此处不能修改图形和连接点；点击“绘图”、按 Esc、选择工具或执行命令即可返回绘图。",
-  "Uscita": "输出"
+  "Uscita": "输出",
+  "Apri l'esempio": "打开示例",
+  "Avanzato": "高级",
+  "Avviamento motore pompa": "水泵电机启动",
+  "Base": "基础",
+  "Caricato il progetto di esempio \"{0}\"": "已加载示例项目“{0}”",
+  "Come nei progetti veri: più pagine collegate da rimandi, morsettiere, cavi, PLC": "与真实项目一样：多张图纸通过中断点相连，还有端子排、电缆、PLC",
+  "Dieci progetti pronti, dal circuito più semplice alla macchina completa": "十个现成的项目，从最简单的电路到完整的机器",
+  "Il progetto che si apre al primo avvio: potenza, comando, PLC, rete e unifilare": "首次启动时打开的项目：主回路、控制、PLC、网络和单线图",
+  "Intermedio": "中级",
+  "Progetti d'esempio": "示例项目",
+  "Progetti d'esempio…": "示例项目…",
+  "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "可直接打开、学习和修改的项目：每个示例都通过全部检查。它们作为尚未保存的新项目打开。",
+  "Progetto dimostrativo": "演示项目",
+  "Sicurezza, inverter, rete Profinet e una macchina completa": "安全、变频器、Profinet 网络和一台完整的机器",
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "一次一个电路：自锁、电机、正反转、时间继电器"
 }

@@ -1,0 +1,160 @@
+# Esempio 8 · Sicurezza: emergenza, porta di protezione e uscite di sicurezza (dal progetto di una pressa automatica)
+# Livello: avanzato
+# Schede di ingressi e uscite di sicurezza: fungo di emergenza a due canali, interruttore della porta
+# con contatti NA + NC (antivalenti), pulsante di reset e retroazione dei contattori (i loro NC in serie
+# tornano a un ingresso). Il motore è comandato da due contattori in serie, ognuno da un'uscita di sicurezza.
+# L'esempio mostra il disegno: il livello di sicurezza si valuta con la norma (ISO 13849-1).
+# Liste: Lista I/O PLC
+progetto nome="Esempio 8 · Sicurezza: emergenza e porta" descr="Ingressi e uscite di sicurezza, emergenza a due canali, porta antivalente, reset, retroazione dei contattori" ditta="OpenWiring" cliente="Esempio" disegno=EX-08 autore=OpenWiring
+luogo +Q1 "Quadro elettrico" tipo="Quadro elettrico"
+luogo +BM "Bordo macchina" tipo="Bordo macchina"
+scheda -400A1 tipo=cpu-8di-6do stazione=PLC1 descr="CPU"
+scheda -400A2 tipo=fdi8 stazione=PLC1 descr="Ingressi di sicurezza"
+scheda -400A3 tipo=fdo8 stazione=PLC1 descr="Uscite di sicurezza"
+cavo -440W1 tipo=FG16OR16 sezione=2,5 conduttori="BN BK GY GNYE" lunghezza=10 da=-X7 a=-440M1 descr="Motore pressa"
+
+pagina 400 "Alimentazione 24 V" luogo=Q1
+  simbolo potential L1 @28,24
+  simbolo potential N @28,32
+  simbolo potential PE @28,40
+  filo 28,24 400,24
+  filo 28,32 400,32 colore=BU
+  filo 28,40 400,40 colore=GNYE
+  simbolo mcb2 -400F1 @60,64 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 60,24 60,64
+  filo 68,32 68,64 colore=BU
+  simbolo psu -400T1 @60,96 descr="Alimentatore 24 V" dati="230 V AC / 24 V DC 5 A"
+  filo 60,80 60,96
+  filo 68,80 68,96 colore=BU
+  filo 76,40 76,96 colore=GNYE
+  filo 68,120 68,148 380,148
+  filo 60,120 60,160 380,160
+  simbolo link 0V @380,148 rot=270 con=422
+  simbolo link +24V @380,160 rot=270 con=422
+
+pagina 422 "Ingressi di sicurezza" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 380,20
+  filo 24,236 380,236
+  simbolo link +24V @380,20 rot=270 con=432
+  simbolo link 0V @380,236 rot=270 con=432
+  simbolo terminal -X5:1 @48,40
+  filo 48,20 48,40
+  filo 48,48 48,72
+  simbolo estop -422S1 @48,72 descr="Arresto di emergenza" luogo=BM
+  filo 48,88 48,104
+  simbolo terminal -X5:2 @48,104
+  filo 48,112 48,152
+  simbolo plc_di -400A2 @48,152 canale=DI0 variabile=Emerg_A commento="Emergenza canale A"
+  simbolo terminal -X5:3 @88,40
+  filo 88,20 88,40
+  filo 88,48 88,72
+  simbolo nc -422S1 @88,72
+  filo 88,88 88,104
+  simbolo terminal -X5:4 @88,104
+  filo 88,112 88,152
+  simbolo plc_di -400A2 @88,152 canale=DI1 variabile=Emerg_B commento="Emergenza canale B"
+  simbolo terminal -X5:5 @128,40
+  filo 128,20 128,40
+  filo 128,48 128,72
+  simbolo terminal -X5:7 @136,40
+  filo 136,20 136,40
+  filo 136,48 136,72
+  simbolo limit_nonc -422B1 @128,72 descr="Interruttore porta di protezione" luogo=BM
+  filo 128,88 128,104
+  simbolo terminal -X5:6 @128,104
+  filo 128,112 128,152
+  simbolo plc_di -400A2 @128,152 canale=DI2 variabile=Porta_NA commento="Porta chiusa (NA)"
+  filo 136,88 136,96 176,96 176,104
+  simbolo terminal -X5:8 @176,104
+  filo 176,112 176,152
+  simbolo plc_di -400A2 @176,152 canale=DI3 variabile=Porta_NC commento="Porta chiusa (NC)"
+  simbolo pb_no -422S2 @216,72 descr="Reset sicurezze"
+  filo 216,20 216,72
+  filo 216,88 216,152
+  simbolo plc_di -400A2 @216,152 canale=DI4 variabile=Reset commento="Reset sicurezze"
+  simbolo nc -432K1 @256,56
+  filo 256,20 256,56
+  simbolo nc -432K2 @256,88
+  filo 256,72 256,88
+  filo 256,104 256,152
+  simbolo plc_di -400A2 @256,152 canale=DI5 variabile=Retroaz commento="Retroazione contattori"
+  simbolo plc_power -400A1 @304,40
+  filo 304,20 304,40
+  filo 304,56 304,236
+  simbolo plc_power -400A2 @328,40
+  filo 328,20 328,40
+  filo 328,56 328,236
+  simbolo plc_power -400A3 @352,40
+  filo 352,20 352,40
+  filo 352,56 352,236
+  testo @48,196 h=2,5 l=250 "Due canali per ogni funzione: il fungo -422S1 ha due contatti NC su due ingressi; la porta -422B1 un NA e un NC (antivalenti), così un filo in corto si riconosce. I NC dei contattori -432K1 e -432K2 in serie dicono alla scheda che i contattori si sono davvero aperti."
+
+pagina 432 "Uscite di sicurezza e segnalazioni" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 404,20
+  filo 24,236 404,236
+  simbolo plc_do -400A3 @48,40 canale=DO0 variabile=Sic_K1 commento="Contattore di sicurezza 1"
+  filo 48,56 48,120
+  simbolo coil -432K1 @48,120 descr="Contattore di sicurezza 1" dati="Bobina 24 V DC"
+  filo 48,136 48,236
+  simbolo plc_do -400A3 @104,40 canale=DO1 variabile=Sic_K2 commento="Contattore di sicurezza 2"
+  filo 104,56 104,120
+  simbolo coil -432K2 @104,120 descr="Contattore di sicurezza 2" dati="Bobina 24 V DC"
+  filo 104,136 104,236
+  simbolo plc_do -400A1 @168,40 canale=DO0 variabile=Sblocco commento="Sblocco porta"
+  filo 168,56 168,72
+  simbolo terminal -X6:1 @168,72
+  filo 168,80 168,112
+  simbolo valve -432M1 @168,112 descr="Elettroserratura porta" dati="24 V DC" luogo=BM
+  filo 168,128 168,152
+  simbolo terminal -X6:2 @168,152
+  filo 168,160 168,236
+  simbolo plc_do -400A1 @224,40 canale=DO1 variabile=Sic_OK commento="Sicurezze OK"
+  filo 224,56 224,120
+  simbolo lamp -432P1 @224,120 descr="Sicurezze OK" dati="Verde"
+  filo 224,136 224,236
+  simbolo plc_do -400A1 @280,40 canale=DO2 variabile=Ric_reset commento="Richiesta di reset"
+  filo 280,56 280,120
+  simbolo lamp -432P2 @280,120 descr="Premere reset" dati="Blu"
+  filo 280,136 280,236
+  testo @48,196 h=2,5 l=250 "Le bobine dei due contattori di sicurezza sono comandate da due uscite di sicurezza diverse. L'elettroserratura e le lampade sono funzioni normali: le comanda la CPU."
+
+pagina 440 "Motore con due contattori di sicurezza" luogo=Q1
+  simbolo potential L1 @28,24
+  simbolo potential L2 @28,32
+  simbolo potential L3 @28,40
+  simbolo potential PE @28,48
+  filo 28,24 400,24
+  filo 28,32 400,32
+  filo 28,40 400,40
+  filo 28,48 400,48 colore=GNYE
+  simbolo mpcb3 -440Q1 @100,64 descr="Salvamotore pressa" dati="4–6,3 A"
+  filo 100,24 100,64
+  filo 108,32 108,64
+  filo 116,40 116,64
+  simbolo contactor3 -432K1 @100,96
+  filo 100,80 100,96
+  filo 108,80 108,96
+  filo 116,80 116,96
+  simbolo contactor3 -432K2 @100,128
+  filo 100,112 100,128
+  filo 108,112 108,128
+  filo 116,112 116,128
+  simbolo terminal -X7:1 @100,168
+  simbolo terminal -X7:2 @108,168
+  simbolo terminal -X7:3 @116,168
+  simbolo terminal_pe -X7:4 @124,168
+  filo 100,144 100,168
+  filo 108,144 108,168
+  filo 116,144 116,168
+  filo 124,48 124,168
+  simbolo motor3 -440M1 @108,208 descr="Motore pressa" dati="2,2 kW 400 V" luogo=BM
+  filo 100,176 100,208
+  filo 108,176 108,208
+  filo 116,176 116,208
+  filo 124,176 124,208 colore=GNYE
+  lineacavo -440W1 92,192 132,192 principale
+  testo @180,96 h=2,5 l=200 "Due contattori in serie: se uno resta chiuso (contatti incollati) l'altro toglie comunque tensione al motore, e la retroazione a pagina 422 impedisce di ripartire."

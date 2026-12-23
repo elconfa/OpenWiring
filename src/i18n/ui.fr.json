@@ -4264,5 +4264,20 @@
   "ora: {0}": "actuel : {0}",
   "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Choisir dans la bibliothèque d'articles ceux qui utilisent ce symbole",
   "Scollega l'articolo da questo simbolo": "Délier l'article de ce symbole",
-  "Usa già un altro simbolo: scegliendolo passa a questo": "Utilise déjà un autre symbole : le choisir le fait passer à celui-ci"
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Utilise déjà un autre symbole : le choisir le fait passer à celui-ci",
+  "Apri l'esempio": "Ouvrir l'exemple",
+  "Avanzato": "Avancé",
+  "Avviamento motore pompa": "Démarrage moteur pompe",
+  "Base": "Base",
+  "Caricato il progetto di esempio \"{0}\"": "Projet d'exemple « {0} » chargé",
+  "Come nei progetti veri: più pagine collegate da rimandi, morsettiere, cavi, PLC": "Comme dans les vrais projets : plusieurs pages reliées par des renvois, borniers, câbles, automate",
+  "Dieci progetti pronti, dal circuito più semplice alla macchina completa": "Dix projets prêts à l'emploi, du circuit le plus simple à la machine complète",
+  "Il progetto che si apre al primo avvio: potenza, comando, PLC, rete e unifilare": "Le projet ouvert au premier démarrage : puissance, commande, automate, réseau et unifilaire",
+  "Intermedio": "Intermédiaire",
+  "Progetti d'esempio": "Projets d'exemple",
+  "Progetti d'esempio…": "Projets d'exemple…",
+  "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Des projets prêts à ouvrir, étudier et modifier : chaque exemple passe tous les contrôles. Ils s'ouvrent comme de nouveaux projets, pas encore enregistrés.",
+  "Progetto dimostrativo": "Projet de démonstration",
+  "Sicurezza, inverter, rete Profinet e una macchina completa": "Sécurité, variateur, réseau Profinet et une machine complète",
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "Un circuit à la fois : auto-maintien, moteur, inversion, temporisation"
 }

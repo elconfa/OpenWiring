@@ -300,6 +300,7 @@ export function ribbonTabs(s: State): RTab[] {
         { name: tn('Aiuto'), items: [
           { icon: 'help', label: tx('Manuale'), big: true, run: () => window.open(manualUrl(), '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
           { icon: 'next', label: tx('Giro guidato'), run: startTour, title: tx('Le parti della finestra, passo per passo') },
+          { icon: 'folder', label: tx('Progetti d\'esempio…'), run: () => st().setDialog('examples'), title: tx('Dieci progetti pronti, dal circuito più semplice alla macchina completa') },
           { icon: 'keyboard', label: tx('Scorciatoie da tastiera…'), run: () => openSettingsAt('shortcuts'), title: tx('Elenco dei tasti dei comandi, da cambiare e da stampare') },
           { icon: 'ai', label: tx('Guida per agenti IA (.md)…'), run: () => void A.saveAgentGuide() },
         ] },

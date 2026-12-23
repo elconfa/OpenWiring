@@ -1,0 +1,106 @@
+# Esempio 3 · Inversione di marcia
+# Livello: base
+# Due contattori invertono due fasi del motore. Gli interblocchi elettrici (contatto NC dell'altro
+# contattore in serie alla bobina) impediscono che si chiudano insieme e mettano in corto le fasi.
+progetto nome="Esempio 3 · Inversione di marcia" descr="Due contattori con interblocco elettrico per avanti e indietro" ditta="OpenWiring" cliente="Esempio" disegno=EX-03 autore=OpenWiring
+cavo -1W1 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=8 da=-X1 a=-1M1 descr="Motore porta scorrevole"
+
+pagina 1 "Potenza e alimentazione 24 V"
+  simbolo potential L1 @28,24
+  simbolo potential L2 @28,32
+  simbolo potential L3 @28,40
+  simbolo potential N @28,48
+  simbolo potential PE @28,56
+  filo 28,24 400,24
+  filo 28,32 400,32
+  filo 28,40 400,40
+  filo 28,48 400,48
+  filo 28,56 400,56
+  simbolo mpcb3 -1Q1 @100,64 descr="Salvamotore" dati="1–1,6 A"
+  filo 100,24 100,64
+  filo 108,32 108,64
+  filo 116,40 116,64
+  simbolo contactor3 -2K1 @100,104
+  simbolo contactor3 -2K2 @148,104
+  filo 100,80 100,104
+  filo 108,80 108,104
+  filo 116,80 116,104
+  filo 100,88 148,88 148,104
+  filo 108,92 156,92 156,104
+  filo 116,96 164,96 164,104
+  filo 100,120 100,152
+  filo 108,120 108,152
+  filo 116,120 116,152
+  filo 148,120 148,140 116,140
+  filo 156,120 156,136 108,136
+  filo 164,120 164,132 100,132
+  simbolo overload3 -1F1 @100,152 descr="Relè termico" dati="1–1,6 A"
+  simbolo terminal -X1:1 @100,184
+  simbolo terminal -X1:2 @108,184
+  simbolo terminal -X1:3 @116,184
+  simbolo terminal_pe -X1:4 @124,184
+  filo 100,168 100,184
+  filo 108,168 108,184
+  filo 116,168 116,184
+  filo 124,56 124,184
+  simbolo motor3 -1M1 @108,224 descr="Motore porta" dati="0,37 kW 400 V"
+  filo 100,192 100,224
+  filo 108,192 108,224
+  filo 116,192 116,224
+  filo 124,192 124,224 colore=GNYE
+  lineacavo -1W1 92,208 132,208 principale
+  testo @180,128 h=2,5 l=60 "-2K2 scambia L1 e L3: il motore gira al contrario"
+  simbolo mcb2 -1F2 @260,72 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 260,24 260,72
+  filo 268,48 268,72
+  simbolo psu -1T1 @260,112 descr="Alimentatore" dati="230 V AC / 24 V DC 2,5 A"
+  filo 260,88 260,112
+  filo 268,88 268,112
+  filo 276,56 276,112
+  simbolo link +24V @380,152 rot=270
+  simbolo link 0V @380,164 rot=270
+  filo 260,136 260,152 380,152
+  filo 268,136 268,164 380,164
+
+pagina 2 "Comando avanti e indietro"
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 404,20
+  filo 24,236 404,236
+  simbolo estop -2S1 @60,32 descr="Arresto di emergenza"
+  filo 60,20 60,32
+  simbolo ol_nc -1F1 @60,56
+  filo 60,48 60,56
+  simbolo pb_nc -2S2 @60,80 descr="Arresto"
+  filo 60,72 60,80
+  simbolo pb_no -2S3 @60,112 descr="Avanti"
+  filo 60,96 60,112
+  simbolo no -2K1 @92,112
+  filo 60,108 92,108 92,112
+  filo 92,128 92,132 60,132
+  simbolo nc -2K2 @60,152
+  filo 60,128 60,152
+  simbolo coil -2K1 @60,192 descr="Contattore avanti" dati="Bobina 24 V DC"
+  filo 60,168 60,192
+  filo 60,208 60,236
+  filo 60,100 140,100 140,112
+  simbolo pb_no -2S4 @140,112 descr="Indietro"
+  simbolo no -2K2 @172,112
+  filo 140,108 172,108 172,112
+  filo 172,128 172,132 140,132
+  simbolo nc -2K1 @140,152
+  filo 140,128 140,152
+  simbolo coil -2K2 @140,192 descr="Contattore indietro" dati="Bobina 24 V DC"
+  filo 140,168 140,192
+  filo 140,208 140,236
+  simbolo no -2K1 @240,112
+  filo 240,20 240,112
+  simbolo lamp -2P1 @240,192 descr="Avanti" dati="Verde"
+  filo 240,128 240,192
+  filo 240,208 240,236
+  simbolo no -2K2 @280,112
+  filo 280,20 280,112
+  simbolo lamp -2P2 @280,192 descr="Indietro" dati="Verde"
+  filo 280,128 280,192
+  filo 280,208 280,236
+  testo @300,40 h=2,5 l=100 "Interblocco: un contatto NC di -2K2 è in serie alla bobina -2K1 e uno di -2K1 alla bobina -2K2. Per invertire si preme prima Arresto."

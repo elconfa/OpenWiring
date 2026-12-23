@@ -1,0 +1,94 @@
+# Esempio 9 · Inverter comandato dal PLC (dal progetto di una pressa automatica)
+# Livello: avanzato
+# Potenza dell'inverter con cavo schermato verso il motore e, su un'altra pagina, i morsetti di comando:
+# marcia avanti e indietro e velocità fissa da uscite digitali, riferimento di velocità da un'uscita
+# analogica, relè di allarme verso un ingresso. I morsetti di comando sono un simbolo definito nel testo
+# (simbolodef) con la stessa sigla dell'inverter: il programma li tratta come una sua parte, con i rimandi.
+# Liste: Lista I/O PLC, Lista cavi
+progetto nome="Esempio 9 · Inverter comandato dal PLC" descr="Inverter con cavo schermato, comandi digitali, riferimento analogico, relè di allarme" ditta="OpenWiring" cliente="Esempio" disegno=EX-09 autore=OpenWiring
+luogo +Q1 "Quadro elettrico" tipo="Quadro elettrico"
+luogo +BM "Bordo macchina" tipo="Bordo macchina"
+scheda -900A1 tipo=cpu-14di-10do-2ai stazione=PLC1 descr="CPU"
+scheda -900A2 tipo=ao2 stazione=PLC1 descr="Uscite analogiche"
+cavo -910W1 tipo=FG16OH2R16 sezione=2,5 conduttori="BN BK GY GNYE" lunghezza=15 da=-X8 a=-910M1 descr="Motore pressa (schermato)" schermato
+simbolodef inv_io "Morsetti di comando inverter" lettera=U ruolo=contatto pin="DI1:0,0 DI2:8,0 DI3:16,0 AI1:48,0 COM:24,32 AGND:40,32 RA:64,32 RC:72,32"
+
+pagina 900 "Alimentazione 24 V" luogo=Q1
+  simbolo potential L1 @28,24
+  simbolo potential N @28,32
+  simbolo potential PE @28,40
+  filo 28,24 400,24
+  filo 28,32 400,32 colore=BU
+  filo 28,40 400,40 colore=GNYE
+  simbolo mcb2 -900F1 @60,64 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 60,24 60,64
+  filo 68,32 68,64 colore=BU
+  simbolo psu -900T1 @60,96 descr="Alimentatore 24 V" dati="230 V AC / 24 V DC 5 A"
+  filo 60,80 60,96
+  filo 68,80 68,96 colore=BU
+  filo 76,40 76,96 colore=GNYE
+  filo 68,120 68,148 380,148
+  filo 60,120 60,160 380,160
+  simbolo link 0V @380,148 rot=270 con=911
+  simbolo link +24V @380,160 rot=270 con=911
+
+pagina 910 "Inverter: potenza" luogo=Q1
+  simbolo potential L1 @28,24
+  simbolo potential L2 @28,32
+  simbolo potential L3 @28,40
+  simbolo potential PE @28,48
+  filo 28,24 400,24
+  filo 28,32 400,32
+  filo 28,40 400,40
+  filo 28,48 400,48 colore=GNYE
+  simbolo mcb3 -910Q1 @100,64 descr="Protezione inverter" dati="C16 3P"
+  filo 100,24 100,64
+  filo 108,32 108,64
+  filo 116,40 116,64
+  simbolo inverter3 -910U1 @100,100 descr="Inverter pressa" dati="4 kW 400 V"
+  filo 100,80 100,100
+  filo 108,80 108,100
+  filo 116,80 116,100
+  filo 124,48 124,100 colore=GNYE
+  simbolo terminal -X8:1 @100,168
+  simbolo terminal -X8:2 @108,168
+  simbolo terminal -X8:3 @116,168
+  simbolo terminal_pe -X8:4 @148,168
+  filo 100,132 100,168
+  filo 108,132 108,168
+  filo 116,132 116,168
+  filo 148,48 148,168 colore=GNYE
+  simbolo motor3 -910M1 @108,216 descr="Motore pressa" dati="4 kW 400 V" luogo=BM
+  filo 100,176 100,216
+  filo 108,176 108,216
+  filo 116,176 116,216
+  filo 148,176 148,204 124,204 124,216 colore=GNYE
+  lineacavo -910W1 92,192 156,192 principale
+  testo @180,100 h=2,5 l=200 "Il cavo motore dell'inverter è schermato (FG16OH2R16): lo schermo si collega a terra ai due lati, con i pressacavi EMC, per non disturbare gli altri circuiti."
+
+pagina 911 "Inverter: comandi dal PLC" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 404,20
+  filo 24,236 404,236
+  simbolo plc_do -900A1 @48,40 canale=DO0 variabile=Avanti commento="Inverter marcia avanti"
+  simbolo plc_do -900A1 @96,40 canale=DO1 variabile=Indietro commento="Inverter marcia indietro"
+  simbolo plc_do -900A1 @144,40 canale=DO2 variabile=Vel_fissa commento="Velocità fissa di accostamento"
+  simbolo inv_io -910U1 @200,120 pin="1=DI1;2=DI2;3=DI3;4=AI1;5=COM;6=AGND;7=RA;8=RC"
+  filo 48,56 48,88 200,88 200,120
+  filo 96,56 96,80 208,80 208,120
+  filo 144,56 144,72 216,72 216,120
+  filo 224,152 224,236
+  filo 240,152 240,160 224,160
+  simbolo plc_ao -900A2 @300,40 canale=AO0 variabile=Rif_vel commento="Riferimento di velocità 0-10 V"
+  filo 300,56 300,64 248,64 248,120
+  filo 336,20 336,168 272,168 272,152
+  filo 264,152 264,192
+  simbolo plc_di -900A1 @264,192 canale=DI0 variabile=Inv_allarme commento="Inverter in allarme"
+  simbolo plc_power -900A1 @360,40
+  filo 360,20 360,40
+  filo 360,56 360,236
+  simbolo plc_power -900A2 @384,40
+  filo 384,20 384,40
+  filo 384,56 384,236
+  testo @48,200 h=2,5 l=180 "Ingressi digitali dell'inverter in logica PNP: il comune COM va a 0 V. Il riferimento analogico 0-10 V arriva da un'uscita analogica; il contatto RA-RC del relè di allarme porta il +24 V a un ingresso."

@@ -1,0 +1,88 @@
+# Esempio 2 · Avviamento diretto di un motore trifase
+# Livello: base
+# Potenza con salvamotore, contattore e relè termico, morsettiera e cavo verso il motore;
+# comando a 24 V DC con emergenza, marcia, arresto e lampade. I contatti del contattore e del
+# relè termico sono sulla pagina del comando: i rimandi incrociati li collegano.
+progetto nome="Esempio 2 · Avviamento diretto di un motore" descr="Salvamotore, contattore, relè termico, cavo e comando 24 V" ditta="OpenWiring" cliente="Esempio" disegno=EX-02 autore=OpenWiring
+cavo -1W1 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=12 da=-X1 a=-1M1 descr="Alimentazione motore"
+
+pagina 1 "Potenza e alimentazione 24 V"
+  simbolo potential L1 @28,24
+  simbolo potential L2 @28,32
+  simbolo potential L3 @28,40
+  simbolo potential N @28,48
+  simbolo potential PE @28,56
+  filo 28,24 400,24
+  filo 28,32 400,32
+  filo 28,40 400,40
+  filo 28,48 400,48
+  filo 28,56 400,56
+  simbolo mpcb3 -1Q1 @100,72 descr="Salvamotore" dati="1,6–2,5 A"
+  filo 100,24 100,72
+  filo 108,32 108,72
+  filo 116,40 116,72
+  simbolo contactor3 -2K1 @100,100
+  filo 100,88 100,100
+  filo 108,88 108,100
+  filo 116,88 116,100
+  simbolo overload3 -1F1 @100,128 descr="Relè termico" dati="1,8–2,6 A"
+  filo 100,116 100,128
+  filo 108,116 108,128
+  filo 116,116 116,128
+  simbolo terminal -X1:1 @100,168
+  simbolo terminal -X1:2 @108,168
+  simbolo terminal -X1:3 @116,168
+  simbolo terminal_pe -X1:4 @124,168
+  filo 100,144 100,168
+  filo 108,144 108,168
+  filo 116,144 116,168
+  filo 124,56 124,168
+  simbolo motor3 -1M1 @108,212 descr="Motore pompa" dati="0,75 kW 400 V"
+  filo 100,176 100,212
+  filo 108,176 108,212
+  filo 116,176 116,212
+  filo 124,176 124,212 colore=GNYE
+  lineacavo -1W1 92,192 132,192 principale
+  simbolo mcb2 -1F2 @260,72 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 260,24 260,72
+  filo 268,48 268,72
+  simbolo psu -1T1 @260,112 descr="Alimentatore" dati="230 V AC / 24 V DC 2,5 A"
+  filo 260,88 260,112
+  filo 268,88 268,112
+  filo 276,56 276,112
+  simbolo link +24V @380,152 rot=270
+  simbolo link 0V @380,164 rot=270
+  filo 260,136 260,152 380,152
+  filo 268,136 268,164 380,164
+
+pagina 2 "Circuito di comando 24 V DC"
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 404,20
+  filo 24,236 404,236
+  simbolo estop -2S1 @60,40 descr="Arresto di emergenza"
+  filo 60,20 60,40
+  simbolo ol_nc -1F1 @60,72
+  filo 60,56 60,72
+  simbolo pb_nc -2S2 @60,104 descr="Arresto"
+  filo 60,88 60,104
+  simbolo pb_no -2S3 @60,136 descr="Marcia"
+  filo 60,120 60,136
+  simbolo no -2K1 @92,136
+  filo 60,128 92,128 92,136
+  filo 92,152 92,160 60,160
+  simbolo coil -2K1 @60,192 descr="Contattore motore" dati="Bobina 24 V DC"
+  filo 60,152 60,192
+  filo 60,208 60,236
+  simbolo no -2K1 @140,136
+  filo 140,20 140,136
+  simbolo lamp -2P1 @140,192 descr="Motore in marcia" dati="Verde"
+  filo 140,152 140,192
+  filo 140,208 140,236
+  simbolo ol_no -1F1 @180,136
+  filo 180,20 180,136
+  simbolo lamp -2P2 @180,192 descr="Intervento termico" dati="Arancione"
+  filo 180,152 180,192
+  filo 180,208 180,236
+  testo @232,40 h=3 l=160 "Il contatto 95-96 del relè termico -1F1 apre il circuito se il motore assorbe troppo; il contatto 97-98 accende la lampada di allarme."
+  testo @232,80 h=3 l=160 "Sotto la bobina -2K1 c'è l'immagine dei contatti: i tre poli di potenza sono a pagina 1, i contatti 13-14 e 23-24 qui. Un clic sul rimando porta al contatto."

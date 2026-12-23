@@ -4264,5 +4264,20 @@
   "ora: {0}": "now: {0}",
   "Scegli dall'elenco degli articoli della libreria quelli che usano questo simbolo": "Choose from the parts library those that use this symbol",
   "Scollega l'articolo da questo simbolo": "Unlink the part from this symbol",
-  "Usa già un altro simbolo: scegliendolo passa a questo": "Already uses another symbol: choosing it switches it to this one"
+  "Usa già un altro simbolo: scegliendolo passa a questo": "Already uses another symbol: choosing it switches it to this one",
+  "Apri l'esempio": "Open the example",
+  "Avanzato": "Advanced",
+  "Avviamento motore pompa": "Pump motor starter",
+  "Base": "Basic",
+  "Caricato il progetto di esempio \"{0}\"": "Loaded the example project \"{0}\"",
+  "Come nei progetti veri: più pagine collegate da rimandi, morsettiere, cavi, PLC": "Like real projects: several pages linked by interruption points, terminal strips, cables, PLC",
+  "Dieci progetti pronti, dal circuito più semplice alla macchina completa": "Ten ready-made projects, from the simplest circuit to a complete machine",
+  "Il progetto che si apre al primo avvio: potenza, comando, PLC, rete e unifilare": "The project that opens at first start: power, control, PLC, network and single-line",
+  "Intermedio": "Intermediate",
+  "Progetti d'esempio": "Example projects",
+  "Progetti d'esempio…": "Example projects…",
+  "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Ready-made projects to open, study and modify: every example passes all checks. They open as new projects, not yet saved.",
+  "Progetto dimostrativo": "Demo project",
+  "Sicurezza, inverter, rete Profinet e una macchina completa": "Safety, inverter, Profinet network and a complete machine",
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "One circuit at a time: self-holding, motor, reversing, timer"
 }

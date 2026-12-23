@@ -1,0 +1,157 @@
+# Esempio 7 · PLC: ingressi e uscite digitali (dal progetto di una pressa automatica)
+# Livello: intermedio
+# Una CPU compatta con i suoi ingressi (pulsanti, finecorsa, sensori a 2 e 3 fili, fotocellula,
+# pressostato) e le sue uscite (relè d'interfaccia, elettrovalvole, lampada, sirena). I dispositivi
+# in campo passano dalle morsettiere -X3 e -X4. Il programma genera da solo la panoramica della
+# scheda e la lista I/O; gli indirizzi seguono il formato scelto per la stazione (Siemens, IEC, TwinCAT…).
+# Liste: Lista I/O PLC
+progetto nome="Esempio 7 · PLC: ingressi e uscite" descr="CPU compatta, sensori a 2 e 3 fili, elettrovalvole, morsettiere di campo, panoramica e lista I/O" ditta="OpenWiring" cliente="Esempio" disegno=EX-07 autore=OpenWiring
+luogo +Q1 "Quadro elettrico" tipo="Quadro elettrico"
+luogo +BM "Bordo macchina" tipo="Bordo macchina"
+scheda -300A1 tipo=cpu-14di-10do-2ai stazione=PLC1 descr="CPU compatta"
+
+pagina 300 "Alimentazione PLC" luogo=Q1
+  simbolo potential L1 @28,24
+  simbolo potential N @28,32
+  simbolo potential PE @28,40
+  filo 28,24 400,24
+  filo 28,32 400,32 colore=BU
+  filo 28,40 400,40 colore=GNYE
+  simbolo mcb2 -300F1 @60,64 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 60,24 60,64
+  filo 68,32 68,64 colore=BU
+  simbolo psu -300T1 @60,96 descr="Alimentatore 24 V" dati="230 V AC / 24 V DC 5 A"
+  filo 60,80 60,96
+  filo 68,80 68,96 colore=BU
+  filo 76,40 76,96 colore=GNYE
+  filo 68,120 68,148 380,148
+  filo 60,120 60,160 380,160
+  simbolo link 0V @380,148 rot=270 con=303
+  simbolo link +24V @380,160 rot=270 con=303
+  testo @120,72 h=2,5 l=200 "La CPU è definita una volta sola (scheda -300A1): i punti di ingresso e di uscita sulle pagine 303 e 305 sono i suoi canali. Il programma li conta, controlla che non siano usati due volte e scrive l'indirizzo sotto ogni punto."
+
+
+pagina 303 "Ingressi digitali" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 380,20
+  filo 24,236 380,236
+  simbolo link +24V @380,20 rot=270 con=305
+  simbolo link 0V @380,236 rot=270 con=305
+  simbolo plc_power -300A1 @360,40
+  filo 360,20 360,40
+  filo 360,56 360,236
+  simbolo terminal -X3:1 @48,40
+  filo 48,20 48,40
+  filo 48,48 48,72
+  simbolo pb_no -303S1 @48,72 descr="Marcia ciclo"
+  filo 48,88 48,104
+  simbolo terminal -X3:2 @48,104
+  filo 48,112 48,152
+  simbolo plc_di -300A1 @48,152 canale=DI0 variabile=Marcia commento="Marcia ciclo"
+  simbolo terminal -X3:3 @84,40
+  filo 84,20 84,40
+  filo 84,48 84,72
+  simbolo pb_nc -303S2 @84,72 descr="Arresto ciclo"
+  filo 84,88 84,104
+  simbolo terminal -X3:4 @84,104
+  filo 84,112 84,152
+  simbolo plc_di -300A1 @84,152 canale=DI1 variabile=Arresto commento="Arresto ciclo"
+  simbolo terminal -X3:5 @120,40
+  filo 120,20 120,40
+  filo 120,48 120,72
+  simbolo sensor3 -303B1 @120,72 descr="Pezzo presente" luogo=BM
+  filo 120,92 120,104
+  simbolo terminal -X3:6 @120,104
+  filo 120,112 120,152
+  simbolo plc_di -300A1 @120,152 canale=DI2 variabile=Pezzo commento="Pezzo presente"
+  filo 128,92 128,104
+  simbolo terminal -X3:7 @128,104
+  filo 128,112 128,236
+  simbolo terminal -X3:8 @164,40
+  filo 164,20 164,40
+  filo 164,48 164,72
+  simbolo photocell -303B2 @164,72 descr="Fotocellula ingresso" luogo=BM
+  filo 164,92 164,104
+  simbolo terminal -X3:9 @164,104
+  filo 164,112 164,152
+  simbolo plc_di -300A1 @164,152 canale=DI3 variabile=Fotoc_in commento="Fotocellula ingresso"
+  filo 172,92 172,104
+  simbolo terminal -X3:10 @172,104
+  filo 172,112 172,236
+  simbolo terminal -X3:11 @208,40
+  filo 208,20 208,40
+  filo 208,48 208,72
+  simbolo limit_no -303B3 @208,72 descr="Pressore in alto" luogo=BM
+  filo 208,88 208,104
+  simbolo terminal -X3:12 @208,104
+  filo 208,112 208,152
+  simbolo plc_di -300A1 @208,152 canale=DI4 variabile=Press_su commento="Pressore in alto"
+  simbolo terminal -X3:13 @244,40
+  filo 244,20 244,40
+  filo 244,48 244,72
+  simbolo pressure_no -303B4 @244,72 descr="Pressione aria OK" luogo=BM
+  filo 244,88 244,104
+  simbolo terminal -X3:14 @244,104
+  filo 244,112 244,152
+  simbolo plc_di -300A1 @244,152 canale=DI5 variabile=Aria_OK commento="Pressione aria OK"
+  simbolo terminal -X3:15 @280,40
+  filo 280,20 280,40
+  filo 280,48 280,72
+  simbolo sensor2 -303B5 @280,72 descr="Livello olio minimo" luogo=BM
+  filo 280,92 280,104
+  simbolo terminal -X3:16 @280,104
+  filo 280,112 280,152
+  simbolo plc_di -300A1 @280,152 canale=DI6 variabile=Liv_olio commento="Livello olio minimo"
+  simbolo terminal -X3:17 @316,40
+  filo 316,20 316,40
+  filo 316,48 316,72
+  simbolo selector -303S3 @316,72 descr="Selettore manuale / automatico"
+  filo 316,88 316,104
+  simbolo terminal -X3:18 @316,104
+  filo 316,112 316,152
+  simbolo plc_di -300A1 @316,152 canale=DI7 variabile=Auto commento="Selettore manuale / automatico"
+  testo @48,200 h=2,5 l=300 "Sensori a 3 fili (PNP): marrone +24 V, nero segnale all'ingresso, blu 0 V. Sensori a 2 fili: in serie all'ingresso come un contatto. I morsetti -X3 separano il quadro dai dispositivi a bordo macchina."
+
+pagina 305 "Uscite digitali" luogo=Q1
+  simbolo link_in +24V @24,20 rot=90
+  simbolo link_in 0V @24,236 rot=90
+  filo 24,20 404,20
+  filo 24,236 404,236
+  simbolo plc_do -300A1 @48,40 canale=DO0 variabile=Pompa commento="Relè motore pompa idraulica"
+  filo 48,56 48,120
+  simbolo coil -305K1 @48,120 descr="Relè motore pompa idraulica" dati="Bobina 24 V DC"
+  filo 48,136 48,236
+  simbolo plc_do -300A1 @96,40 canale=DO1 variabile=Press_giu commento="Elettrovalvola pressore giù"
+  filo 96,56 96,72
+  simbolo terminal -X4:1 @96,72
+  filo 96,80 96,112
+  simbolo valve -305M1 @96,112 descr="Elettrovalvola pressore giù" dati="24 V DC 2 W" luogo=BM
+  filo 96,128 96,152
+  simbolo terminal -X4:2 @96,152
+  filo 96,160 96,236
+  simbolo plc_do -300A1 @144,40 canale=DO2 variabile=Soffio commento="Elettrovalvola soffio aria"
+  filo 144,56 144,72
+  simbolo terminal -X4:3 @144,72
+  filo 144,80 144,112
+  simbolo valve -305M2 @144,112 descr="Elettrovalvola soffio aria" dati="24 V DC 2 W" luogo=BM
+  filo 144,128 144,152
+  simbolo terminal -X4:4 @144,152
+  filo 144,160 144,236
+  simbolo plc_do -300A1 @192,40 canale=DO3 variabile=Ciclo commento="Ciclo in corso"
+  filo 192,56 192,120
+  simbolo lamp -305P1 @192,120 descr="Ciclo in corso" dati="Verde 24 V"
+  filo 192,136 192,236
+  simbolo plc_do -300A1 @240,40 canale=DO4 variabile=Sirena commento="Sirena di allarme"
+  filo 240,56 240,72
+  simbolo terminal -X4:5 @240,72
+  filo 240,80 240,112
+  simbolo horn -305P2 @240,112 descr="Sirena di allarme" dati="24 V DC" luogo=BM
+  filo 240,128 240,152
+  simbolo terminal -X4:6 @240,152
+  filo 240,160 240,236
+  simbolo plc_do -300A1 @288,40 canale=DO5 variabile=Consenso commento="Relè consenso a macchina a valle"
+  filo 288,56 288,120
+  simbolo coil -305K2 @288,120 descr="Relè consenso a macchina a valle" dati="Bobina 24 V DC"
+  filo 288,136 288,236
+  testo @48,200 h=2,5 l=300 "Le uscite comandano direttamente carichi piccoli (elettrovalvole, lampade); i carichi grandi passano da un relè d'interfaccia. Gli 0 V dei carichi tornano alla barra in basso."

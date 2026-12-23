@@ -63,6 +63,15 @@ export async function loadExample() {
   st().logMsg(tx('Caricato il progetto di esempio "Avviamento motore pompa"'));
 }
 
+/** Apre uno dei progetti d'esempio della cartella examples/ (vedi model/examples.ts) */
+export async function openExample(id: string) {
+  const { EXAMPLES, buildExample } = await import('../model/examples');
+  const e = EXAMPLES.find(x => x.id === id);
+  if (!e || !(await confirmDiscard())) return;
+  st().loadProject(buildExample(e));
+  st().logMsg(tx('Caricato il progetto di esempio "{0}"', e.title));
+}
+
 /**
  * Il file è già aperto (attivo o accanto): si va su quello invece di caricarlo di nuovo,
  * altrimenti due copie dello stesso file si sovrascriverebbero a vicenda. true = già aperto.

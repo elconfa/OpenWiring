@@ -62,7 +62,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         ...(s.others.length ? [{ label: tx('Chiudi questo progetto'), run: A.closeActiveProject, title: tx('Chiude il progetto attivo e passa a un altro dei progetti aperti') }] : []),
         { label: tx('Salva'), key: keyLabel('save'), run: () => void A.saveProject() },
         { label: tx('Salva con nome…'), key: keyLabel('saveAs'), run: () => void A.saveProject(true) },
-        { label: tx('Carica il progetto di esempio'), run: A.loadExample },
+        { label: tx('Progetti d\'esempio…'), run: () => st().setDialog('examples'), title: tx('Dieci progetti pronti, dal circuito più semplice alla macchina completa') },
         sep,
         { label: tx('Pagine in testo (assistenti IA)…'), run: () => st().setDialog('text'), title: tx('Esporta e importa le pagine in un formato testo che un assistente di intelligenza artificiale sa leggere e modificare') },
         sep,

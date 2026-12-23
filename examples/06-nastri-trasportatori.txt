@@ -1,0 +1,208 @@
+# Esempio 6 · Nastri trasportatori (dal progetto di una pressa automatica)
+# Livello: intermedio
+# Una protezione comune per i motori dei nastri e un avviatore per nastro, ognuno sulla sua pagina,
+# come nei progetti reali: le fasi passano da una pagina all'altra con i rimandi in catena
+# (arrivo a sinistra, partenza a destra). Ogni nastro parte solo se quello prima è in marcia.
+# Liste: Lista cavi
+progetto nome="Esempio 6 · Nastri trasportatori" descr="Protezione comune, avviatori su pagine separate, rimandi in catena, interblocchi tra nastri" ditta="OpenWiring" cliente="Esempio" disegno=EX-06 autore=OpenWiring
+luogo +Q1 "Quadro elettrico" tipo="Quadro elettrico"
+luogo +BM "Bordo macchina" tipo="Bordo macchina"
+cavo -210W1 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=6 da=-X2 a=-210M1 descr="Motore nastro 1"
+cavo -212W1 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=9 da=-X2 a=-212M1 descr="Motore nastro 2"
+cavo -214W1 tipo=FG16OR16 sezione=1,5 conduttori="BN BK GY GNYE" lunghezza=12 da=-X2 a=-214M1 descr="Motore nastro 3"
+
+pagina 200 "Alimentazione e protezione motori nastri" luogo=Q1
+  simbolo potential L1 @28,24
+  simbolo potential L2 @28,32
+  simbolo potential L3 @28,40
+  simbolo potential N @28,48
+  simbolo potential PE @28,56
+  filo 28,24 400,24
+  filo 28,32 400,32
+  filo 28,40 400,40
+  filo 28,48 400,48 colore=BU
+  filo 28,56 400,56 colore=GNYE
+  simbolo mcb3 -200Q1 @60,80 descr="Protezione motori nastri" dati="C16 3P"
+  filo 60,24 60,80
+  filo 68,32 68,80
+  filo 76,40 76,80
+  filo 60,96 60,184 380,184
+  filo 68,96 68,176 380,176
+  filo 76,96 76,168 380,168
+  simbolo link 200.01 @380,184 rot=270 con=210
+  simbolo link 200.02 @380,176 rot=270 con=210
+  simbolo link 200.03 @380,168 rot=270 con=210
+  simbolo mcb2 -200F1 @200,72 descr="Protezione alimentatore" dati="C6 1P+N"
+  filo 200,24 200,72
+  filo 208,48 208,72 colore=BU
+  simbolo psu -200T1 @200,104 descr="Alimentatore 24 V" dati="230 V AC / 24 V DC 5 A"
+  filo 200,88 200,104
+  filo 208,88 208,104 colore=BU
+  filo 216,56 216,104 colore=GNYE
+  filo 208,128 208,140 380,140
+  filo 200,128 200,148 380,148
+  simbolo link 0V @380,140 rot=270 con=210
+  simbolo link +24V @380,148 rot=270 con=210
+  testo @100,200 h=2,5 l=200 "Le tre fasi dopo la protezione -200Q1 vanno agli avviatori con i rimandi 200.01, 200.02 e 200.03: ogni pagina li riceve a sinistra e li passa alla successiva a destra."
+
+pagina 210 "Avviatore nastro 1" luogo=Q1
+  simbolo link_in 200.01 @24,24 rot=90
+  filo 24,24 380,24
+  simbolo link 200.01 @380,24 rot=270 con=212
+  simbolo link_in 200.02 @24,32 rot=90
+  filo 24,32 380,32
+  simbolo link 200.02 @380,32 rot=270 con=212
+  simbolo link_in 200.03 @24,40 rot=90
+  filo 24,40 380,40
+  simbolo link 200.03 @380,40 rot=270 con=212
+  simbolo potential PE @28,48
+  filo 28,48 404,48 colore=GNYE
+  simbolo contactor3 -210K1 @60,64
+  filo 60,24 60,64
+  filo 68,32 68,64
+  filo 76,40 76,64
+  simbolo overload3 -210F1 @60,96 descr="Relè termico nastro 1" dati="2,5–4 A"
+  filo 60,80 60,96
+  filo 68,80 68,96
+  filo 76,80 76,96
+  simbolo terminal -X2:1 @60,136
+  filo 60,112 60,136
+  filo 60,144 60,184
+  simbolo terminal -X2:2 @68,136
+  filo 68,112 68,136
+  filo 68,144 68,184
+  simbolo terminal -X2:3 @76,136
+  filo 76,112 76,136
+  filo 76,144 76,184
+  simbolo terminal_pe -X2:4 @84,136
+  filo 84,48 84,136
+  filo 84,144 84,184 colore=GNYE
+  simbolo motor3 -210M1 @68,184 descr="Motore nastro 1" dati="1,5 kW 400 V" luogo=BM
+  lineacavo -210W1 52,164 92,164 principale
+  simbolo link_in +24V @232,108 rot=90
+  simbolo link_in 0V @232,236 rot=90
+  filo 232,108 380,108
+  simbolo link +24V @380,108 rot=270 con=212
+  filo 232,236 380,236
+  simbolo link 0V @380,236 rot=270 con=212
+  simbolo no -200Q1 @260,120
+  filo 260,108 260,120
+  simbolo selector -210S1 @260,144 descr="Marcia nastro 1"
+  filo 260,136 260,144
+  simbolo ol_nc -210F1 @260,168
+  filo 260,160 260,168
+  simbolo coil -210K1 @260,196 descr="Contattore nastro 1" dati="Bobina 24 V DC"
+  filo 260,184 260,196
+  filo 260,212 260,236
+  simbolo no -210K1 @320,120
+  filo 320,108 320,120
+  simbolo lamp -210P1 @320,196 descr="Nastro 1 in marcia" dati="Verde"
+  filo 320,136 320,196
+  filo 320,212 320,236
+  testo @280,60 h=2,5 l=120 "Il contatto ausiliario 13-14 della protezione -200Q1 abilita il comando: con la protezione aperta nessun nastro parte."
+
+pagina 212 "Avviatore nastro 2" luogo=Q1
+  simbolo link_in 200.01 @24,24 rot=90
+  filo 24,24 380,24
+  simbolo link 200.01 @380,24 rot=270 con=214
+  simbolo link_in 200.02 @24,32 rot=90
+  filo 24,32 380,32
+  simbolo link 200.02 @380,32 rot=270 con=214
+  simbolo link_in 200.03 @24,40 rot=90
+  filo 24,40 380,40
+  simbolo link 200.03 @380,40 rot=270 con=214
+  simbolo potential PE @28,48
+  filo 28,48 404,48 colore=GNYE
+  simbolo contactor3 -212K1 @60,64
+  filo 60,24 60,64
+  filo 68,32 68,64
+  filo 76,40 76,64
+  simbolo overload3 -212F1 @60,96 descr="Relè termico nastro 2" dati="2,5–4 A"
+  filo 60,80 60,96
+  filo 68,80 68,96
+  filo 76,80 76,96
+  simbolo terminal -X2:5 @60,136
+  filo 60,112 60,136
+  filo 60,144 60,184
+  simbolo terminal -X2:6 @68,136
+  filo 68,112 68,136
+  filo 68,144 68,184
+  simbolo terminal -X2:7 @76,136
+  filo 76,112 76,136
+  filo 76,144 76,184
+  simbolo terminal_pe -X2:8 @84,136
+  filo 84,48 84,136
+  filo 84,144 84,184 colore=GNYE
+  simbolo motor3 -212M1 @68,184 descr="Motore nastro 2" dati="1,5 kW 400 V" luogo=BM
+  lineacavo -212W1 52,164 92,164 principale
+  simbolo link_in +24V @232,108 rot=90
+  simbolo link_in 0V @232,236 rot=90
+  filo 232,108 380,108
+  simbolo link +24V @380,108 rot=270 con=214
+  filo 232,236 380,236
+  simbolo link 0V @380,236 rot=270 con=214
+  simbolo no -210K1 @260,120
+  filo 260,108 260,120
+  simbolo selector -212S1 @260,144 descr="Marcia nastro 2"
+  filo 260,136 260,144
+  simbolo ol_nc -212F1 @260,168
+  filo 260,160 260,168
+  simbolo coil -212K1 @260,196 descr="Contattore nastro 2" dati="Bobina 24 V DC"
+  filo 260,184 260,196
+  filo 260,212 260,236
+  simbolo no -212K1 @320,120
+  filo 320,108 320,120
+  simbolo lamp -212P1 @320,196 descr="Nastro 2 in marcia" dati="Verde"
+  filo 320,136 320,196
+  filo 320,212 320,236
+  testo @280,60 h=2,5 l=120 "Il nastro 2 parte solo se il nastro 1 è in marcia: in serie c'è il contatto 23-24 di -210K1 (il rimando sotto il contatto porta alla sua bobina)."
+
+pagina 214 "Avviatore nastro 3" luogo=Q1
+  simbolo link_in 200.01 @24,24 rot=90
+  filo 24,24 404,24
+  simbolo link_in 200.02 @24,32 rot=90
+  filo 24,32 404,32
+  simbolo link_in 200.03 @24,40 rot=90
+  filo 24,40 404,40
+  simbolo potential PE @28,48
+  filo 28,48 404,48 colore=GNYE
+  simbolo contactor3 -214K1 @60,64
+  filo 60,24 60,64
+  filo 68,32 68,64
+  filo 76,40 76,64
+  simbolo overload3 -214F1 @60,96 descr="Relè termico nastro 3" dati="2,5–4 A"
+  filo 60,80 60,96
+  filo 68,80 68,96
+  filo 76,80 76,96
+  simbolo terminal -X2:9 @60,136
+  filo 60,112 60,136
+  filo 60,144 60,184
+  simbolo terminal -X2:10 @68,136
+  filo 68,112 68,136
+  filo 68,144 68,184
+  simbolo terminal -X2:11 @76,136
+  filo 76,112 76,136
+  filo 76,144 76,184
+  simbolo terminal_pe -X2:12 @84,136
+  filo 84,48 84,136
+  filo 84,144 84,184 colore=GNYE
+  simbolo motor3 -214M1 @68,184 descr="Motore nastro 3" dati="1,5 kW 400 V" luogo=BM
+  lineacavo -214W1 52,164 92,164 principale
+  simbolo link_in +24V @232,108 rot=90
+  simbolo link_in 0V @232,236 rot=90
+  filo 232,108 404,108
+  filo 232,236 404,236
+  simbolo no -212K1 @260,120
+  filo 260,108 260,120
+  simbolo selector -214S1 @260,144 descr="Marcia nastro 3"
+  filo 260,136 260,144
+  simbolo ol_nc -214F1 @260,168
+  filo 260,160 260,168
+  simbolo coil -214K1 @260,196 descr="Contattore nastro 3" dati="Bobina 24 V DC"
+  filo 260,184 260,196
+  filo 260,212 260,236
+  simbolo no -214K1 @320,120
+  filo 320,108 320,120
+  simbolo lamp -214P1 @320,196 descr="Nastro 3 in marcia" dati="Verde"
+  filo 320,136 320,196
+  filo 320,212 320,236
