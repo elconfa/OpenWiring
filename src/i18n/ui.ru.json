@@ -4283,5 +4283,11 @@
   "Codice d'ordine": "Код заказа",
   "Codice d'ordine sui contatti delle bobine": "Код заказа на зеркале контактов",
   "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "Пишет на зеркале контактов код заказа изделия катушки (или тип, если кода нет)",
-  "sopra l'immagine dei contatti": "на зеркале контактов"
+  "sopra l'immagine dei contatti": "на зеркале контактов",
+  "Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)": "Каталог OpenECraft {0}: {1} изделий (данные по лицензии Apache-2.0, проверьте у производителя перед заказом)",
+  "Dati articolo (EPLAN, cataloghi OpenECraft)": "Данные изделий (EPLAN, каталоги OpenECraft)",
+  "non è un catalogo di articoli di OpenECraft": "не является каталогом изделий OpenECraft",
+  "non è un file JSON valido": "не является корректным файлом JSON",
+  "Articoli EDZ / XML / CSV / JSON…": "Артикулы EDZ / XML / CSV / JSON…",
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Импорт артикулов производителей (пакеты EDZ, XML или CSV) и каталогов OpenECraft (JSON)"
 }

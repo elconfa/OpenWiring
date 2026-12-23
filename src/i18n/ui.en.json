@@ -4283,5 +4283,11 @@
   "Codice d'ordine": "Order code",
   "Codice d'ordine sui contatti delle bobine": "Order code on coil contact images",
   "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "Writes the order code of the coil's part (or its type, if missing) on the contact image",
-  "sopra l'immagine dei contatti": "on the contact image"
+  "sopra l'immagine dei contatti": "on the contact image",
+  "Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)": "OpenECraft catalog {0}: {1} parts (data under the Apache-2.0 licence, check with the manufacturer before ordering)",
+  "Dati articolo (EPLAN, cataloghi OpenECraft)": "Part data (EPLAN, OpenECraft catalogs)",
+  "non è un catalogo di articoli di OpenECraft": "not an OpenECraft parts catalog",
+  "non è un file JSON valido": "not a valid JSON file",
+  "Articoli EDZ / XML / CSV / JSON…": "Parts EDZ / XML / CSV / JSON…",
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Import manufacturer parts (EDZ packages, XML or CSV) and OpenECraft catalogs (JSON)"
 }

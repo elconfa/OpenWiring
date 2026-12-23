@@ -194,7 +194,7 @@ export function ribbonTabs(s: State): RTab[] {
         ] },
         { name: tn('Articoli'), items: [
           { icon: 'part', label: tx('Articoli'), big: true, run: () => st().setView('parts'), active: s.view === 'parts' },
-          { icon: 'import', label: tx('Articoli EDZ / XML / CSV…'), run: () => void A.importParts(), title: tx('Importa articoli dai produttori (pacchetti EDZ, XML o CSV)') },
+          { icon: 'import', label: tx('Articoli EDZ / XML / CSV / JSON…'), run: () => void A.importParts(), title: tx('Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)') },
           { icon: 'table', label: tx('Articoli da Excel…'), run: () => void A.importPartsXlsx(), title: tx('Aggiunge e aggiorna gli articoli dal foglio Excel (colonna «Codice articolo» come chiave)') },
         ] },
         { name: tn('Reti'), items: [

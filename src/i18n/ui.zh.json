@@ -4121,5 +4121,11 @@
   "Codice d'ordine": "订货号",
   "Codice d'ordine sui contatti delle bobine": "线圈触点映像上的订货号",
   "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "在触点映像上写出线圈物料的订货号（若无则写型号）",
-  "sopra l'immagine dei contatti": "写在触点映像上"
+  "sopra l'immagine dei contatti": "写在触点映像上",
+  "Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)": "OpenECraft 目录 {0}：{1} 个物料（数据采用 Apache-2.0 许可，订货前请与制造商核实）",
+  "Dati articolo (EPLAN, cataloghi OpenECraft)": "物料数据（EPLAN、OpenECraft 目录）",
+  "non è un catalogo di articoli di OpenECraft": "不是 OpenECraft 物料目录",
+  "non è un file JSON valido": "不是有效的 JSON 文件",
+  "Articoli EDZ / XML / CSV / JSON…": "EDZ / XML / CSV / JSON 物料…",
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "从制造商导入物料（EDZ、XML 或 CSV 包）以及 OpenECraft 目录（JSON）"
 }

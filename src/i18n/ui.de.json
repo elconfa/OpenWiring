@@ -4283,5 +4283,11 @@
   "Codice d'ordine": "Bestellnummer",
   "Codice d'ordine sui contatti delle bobine": "Bestellnummer am Kontaktspiegel",
   "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "Schreibt die Bestellnummer des Spulenartikels (oder den Typ, falls sie fehlt) an den Kontaktspiegel",
-  "sopra l'immagine dei contatti": "am Kontaktspiegel"
+  "sopra l'immagine dei contatti": "am Kontaktspiegel",
+  "Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)": "OpenECraft-Katalog {0}: {1} Artikel (Daten unter Apache-2.0-Lizenz, vor der Bestellung beim Hersteller prüfen)",
+  "Dati articolo (EPLAN, cataloghi OpenECraft)": "Artikeldaten (EPLAN, OpenECraft-Kataloge)",
+  "non è un catalogo di articoli di OpenECraft": "kein OpenECraft-Artikelkatalog",
+  "non è un file JSON valido": "keine gültige JSON-Datei",
+  "Articoli EDZ / XML / CSV / JSON…": "Artikel EDZ / XML / CSV / JSON…",
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Herstellerartikel importieren (EDZ-Pakete, XML oder CSV) und OpenECraft-Kataloge (JSON)"
 }

@@ -67,7 +67,7 @@ export function Toolbar() {
         <Btn icon="check" label={tx('Verifica')} onClick={() => { st().setReportTab('checks'); st().setView('reports'); }} title={tx('Controlli di progetto: sigle, contatti, rimandi, fili aperti, morsetti, PLC')} />
       </div>
       <div className="tb-group">
-        <Btn icon="import" label="EDZ" onClick={A.importParts} title={tx('Importa articoli dai produttori (pacchetti EDZ, XML o CSV)')} />
+        <Btn icon="import" label="EDZ" onClick={A.importParts} title={tx('Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)')} />
         <Btn icon="pdf" label="PDF" onClick={A.exportPdfAction} title={tx('Esporta schemi e liste in PDF')} />
       </div>
     </div>

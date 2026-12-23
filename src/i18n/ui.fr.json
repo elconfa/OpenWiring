@@ -4283,5 +4283,11 @@
   "Codice d'ordine": "Référence de commande",
   "Codice d'ordine sui contatti delle bobine": "Référence de commande sur l'image des contacts",
   "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "Écrit sur l'image des contacts la référence de commande de l'article de la bobine (ou son type, s'il manque)",
-  "sopra l'immagine dei contatti": "sur l'image des contacts"
+  "sopra l'immagine dei contatti": "sur l'image des contacts",
+  "Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)": "Catalogue OpenECraft {0} : {1} articles (données sous licence Apache-2.0, à vérifier auprès du fabricant avant de commander)",
+  "Dati articolo (EPLAN, cataloghi OpenECraft)": "Données article (EPLAN, catalogues OpenECraft)",
+  "non è un catalogo di articoli di OpenECraft": "n'est pas un catalogue d'articles OpenECraft",
+  "non è un file JSON valido": "n'est pas un fichier JSON valide",
+  "Articoli EDZ / XML / CSV / JSON…": "Articles EDZ / XML / CSV / JSON…",
+  "Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)": "Importer des articles fabricants (paquets EDZ, XML ou CSV) et catalogues OpenECraft (JSON)"
 }
