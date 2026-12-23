@@ -4312,5 +4312,10 @@
   "Il disegno del connettore va in una pagina di schema": "The connector drawing goes on a schematic page",
   "Inserisci nella pagina": "Insert on the page",
   "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "There are no connectors in the project: draw the pins first (socket and plug symbols)",
-  "Num": "No."
+  "Num": "No.",
+  "Morsetti e destinazioni": "Terminals and destinations",
+  "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "No connected devices in this location: update the connection diagrams",
+  "Schemi di collegamento": "Connection diagrams",
+  "Sigle e descrizioni dei dispositivi": "Device tags and descriptions",
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "One page per location: devices as boxes with their terminals and, on each wire, the destination written vertically"
 }

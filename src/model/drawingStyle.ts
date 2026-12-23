@@ -55,6 +55,15 @@ export const DRAWING_STYLES: Record<DrawingStyleKind, DrawingStyleDef> = {
     ],
     columns: [{ key: 'wireNo', label: tn('Numeri filo') }, { key: 'cableText', label: tn('Tipo, sezione e lunghezza dei cavi') }, { key: 'description', label: tn('Descrizioni dei dispositivi') }],
   },
+  devconn: {
+    title: tn('Schemi di collegamento'),
+    sizes: [
+      { key: 'titleSize', label: tn('Titolo'), def: 4 },
+      { key: 'textSize', label: tn('Morsetti e destinazioni'), def: 1.8 },
+      { key: 'tableSize', label: tn('Sigle e descrizioni dei dispositivi'), def: 2.4 },
+    ],
+    columns: [{ key: 'wireNo', label: tn('Numeri filo') }, { key: 'description', label: tn('Descrizioni dei dispositivi') }],
+  },
   plc: {
     title: tn('Panoramiche PLC'),
     sizes: [

@@ -4312,5 +4312,10 @@
   "Il disegno del connettore va in una pagina di schema": "Le dessin du connecteur se place dans une page de schéma",
   "Inserisci nella pagina": "Insérer dans la page",
   "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "Le projet n'a pas de connecteurs : dessinez d'abord les broches (symboles de prise et fiche)",
-  "Num": "N°"
+  "Num": "N°",
+  "Morsetti e destinazioni": "Bornes et destinations",
+  "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "Aucun appareil raccordé dans ce lieu : mettez à jour les schémas de raccordement",
+  "Schemi di collegamento": "Schémas de raccordement",
+  "Sigle e descrizioni dei dispositivi": "Repères et descriptions des appareils",
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "Une page par lieu : les appareils en cadres avec leurs bornes et, sur chaque fil, la destination écrite à la verticale"
 }

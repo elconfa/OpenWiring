@@ -4312,5 +4312,10 @@
   "Il disegno del connettore va in una pagina di schema": "Die Steckerzeichnung gehört auf eine Schaltplanseite",
   "Inserisci nella pagina": "Auf der Seite einfügen",
   "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "Das Projekt hat keine Stecker: zuerst die Pins zeichnen (Buchsen- und Steckersymbole)",
-  "Num": "Nr."
+  "Num": "Nr.",
+  "Morsetti e destinazioni": "Anschlüsse und Ziele",
+  "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "Keine angeschlossenen Geräte an diesem Ort: Anschlusspläne aktualisieren",
+  "Schemi di collegamento": "Anschlusspläne",
+  "Sigle e descrizioni dei dispositivi": "BMK und Beschreibungen der Geräte",
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "Eine Seite pro Ort: Geräte als Kästen mit ihren Anschlüssen und an jedem Draht das Ziel senkrecht geschrieben"
 }

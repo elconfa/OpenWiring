@@ -860,7 +860,7 @@ export interface Cable {
  * Tipi di pagina; cable (cablaggio di un cavo), connector (piedinatura di un connettore) e system
  * (schema d'insieme) si disegnano da soli dai dati del progetto (vedi drawings.ts)
  */
-export type PageType = 'multiline' | 'singleline' | 'cover' | 'notes' | 'plc' | 'strip' | 'layout' | 'network' | 'report' | 'cable' | 'connector' | 'system' | 'field';
+export type PageType = 'multiline' | 'singleline' | 'cover' | 'notes' | 'plc' | 'strip' | 'layout' | 'network' | 'report' | 'cable' | 'connector' | 'system' | 'field' | 'devconn';
 
 export interface Page {
   id: string;
@@ -1645,7 +1645,7 @@ export interface CoverStyle {
 }
 
 /** Pagine «schema della morsettiera»: altezze dei caratteri e delle righe in mm */
-export type DrawingStyleKind = 'cable' | 'connector' | 'system' | 'plc' | 'field';
+export type DrawingStyleKind = 'cable' | 'connector' | 'system' | 'plc' | 'field' | 'devconn';
 /** Testi in mm (vuoto = di serie) e colonne nascoste (chiavi, vedi model/drawingStyle) */
 export interface DrawingStyle {
   titleSize?: number;

@@ -1012,7 +1012,7 @@ export const useStore = create<State>((set, get) => {
     syncDrawingPages(kind) {
       let r = { added: 0, removed: 0 };
       get().commit(p => { r = syncDrawingPagesModel(p, kind, get().library); });
-      const what = kind === 'cable' ? tx('Disegni dei cavi') : kind === 'connector' ? tx('Piedinature dei connettori') : kind === 'field' ? tx('Collegamenti in campo') : tx('Schema d\'insieme');
+      const what = kind === 'cable' ? tx('Disegni dei cavi') : kind === 'connector' ? tx('Piedinature dei connettori') : kind === 'field' ? tx('Collegamenti in campo') : kind === 'devconn' ? tx('Schemi di collegamento') : tx('Schema d\'insieme');
       get().logMsg(r.added || r.removed ? tx('{0}: {1} pagine aggiunte{2}', what, r.added, r.removed ? `, ${r.removed} rimosse` : '') : tx('{0}: pagine già aggiornate', what));
       // Si va alla prima pagina del tipo
       const pg = get().project.pages.find(x => x.type === kind);
@@ -2522,7 +2522,7 @@ export const useStore = create<State>((set, get) => {
     openListStyleOf(pg) {
       if (pg.type === 'report' && pg.report) get().openReportStyle(pg.report);
       else if (pg.type === 'strip') set({ dialog: 'stripStyle' });
-      else if (pg.type === 'cable' || pg.type === 'connector' || pg.type === 'system' || pg.type === 'field' || (pg.type === 'plc' && pg.cardId)) get().openDrawingStyle(pg.type as DrawingStyleKind);
+      else if (pg.type === 'cable' || pg.type === 'connector' || pg.type === 'system' || pg.type === 'field' || pg.type === 'devconn' || (pg.type === 'plc' && pg.cardId)) get().openDrawingStyle(pg.type as DrawingStyleKind);
       else return false;
       return true;
     },

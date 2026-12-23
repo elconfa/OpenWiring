@@ -4150,5 +4150,10 @@
   "Il disegno del connettore va in una pagina di schema": "连接器图需放在原理图页上",
   "Inserisci nella pagina": "插入到页面",
   "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "项目中没有连接器：请先绘制引脚（插座和插头符号）",
-  "Num": "编号"
+  "Num": "编号",
+  "Morsetti e destinazioni": "端子和去向",
+  "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "此位置没有已连接的设备：请更新接线图",
+  "Schemi di collegamento": "接线图",
+  "Sigle e descrizioni dei dispositivi": "设备标识和说明",
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "每个位置一页：设备以方框表示并带端子，每根导线上竖向写出去向"
 }

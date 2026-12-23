@@ -4,6 +4,7 @@
 // - piedinatura di un connettore: la faccia del connettore con i pin numerati e la tabella dei pin;
 // - schema d'insieme: i luoghi (quadri, pulsantiere, bordo macchina…) con i dispositivi collegati dai
 //   cavi, le loro foto e i cavi tra un luogo e l'altro.
+import { devConnItems, devConnSheet, devConnTitle, type DevConnSheet } from './devConnSheet';
 import { connectorBlockDrawing, type ConnectorBlockDrawing } from './connectorBlock';
 import type { Page, Part, Project } from './types';
 import { landing, landingCtx } from './landing';
@@ -18,7 +19,7 @@ import { circLayout, connectorShortName, GENDER_NAMES, typePinNames } from './co
 import { devicePanels } from './network';
 import { fieldItems, fieldSheet, fieldTitle, type FieldSheet } from './fieldSheet';
 
-export type DrawingKind = 'cable' | 'connector' | 'system' | 'field';
+export type DrawingKind = 'cable' | 'connector' | 'system' | 'field' | 'devconn';
 
 /** Luogo di un elemento: quello scritto nel dispositivo o quello del quadro a cui appartiene */
 function placeCode(project: Project, el: PlacedElement, panels: Map<string, { code: string }>, loc: Map<string, string | undefined>): string {
@@ -302,6 +303,7 @@ const TITLES: Record<DrawingKind, (k: string) => string> = {
   connector: k => `Connettore -${k}`,
   system: () => 'Schema d\'insieme',
   field: k => fieldTitle(k),
+  devconn: () => '',
 };
 
 /** Elementi rappresentati: sigle dei cavi, dei connettori, o la sola pagina d'insieme */
@@ -309,6 +311,7 @@ export function drawingItems(p: Project, kind: DrawingKind, library: Part[] = []
   if (kind === 'cable') return [...(p.cables ?? []).map(c => c.tag).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), ...cableBundles(p, library).map(n => BUS_ITEM + n)];
   if (kind === 'connector') return allConnectors(p);
   if (kind === 'field') return fieldItems(p);
+  if (kind === 'devconn') return devConnItems(p, library);
   return (p.cables ?? []).length ? [''] : [];
 }
 
@@ -321,7 +324,7 @@ export function syncDrawingPages(p: Project, kind: DrawingKind, library: Part[] 
   const removed = before - p.pages.length;
   let added = 0;
   for (const k of need) {
-    const title = TITLES[kind](k);
+    const title = kind === 'devconn' ? devConnTitle(p, k) : TITLES[kind](k);
     const ex = p.pages.find(pg => pg.type === kind && (pg.item ?? '') === k);
     if (ex) { ex.title = title; continue; }
     const nums = p.pages.map(x => parseInt(x.name, 10)).filter(n => !isNaN(n));
@@ -338,7 +341,8 @@ export type DrawingData =
   | { kind: 'cable'; data?: CableSheet }
   | { kind: 'connector'; data: ConnectorSheet }
   | { kind: 'system'; data: SystemSheet }
-  | { kind: 'field'; data?: FieldSheet };
+  | { kind: 'field'; data?: FieldSheet }
+  | { kind: 'devconn'; data?: DevConnSheet };
 
 export function drawingData(project: Project, page: Page, library: Part[] = [], nl = computeNetlist(project)): DrawingData | undefined {
   if (page.type === 'cable') return { kind: 'cable', data: page.item?.startsWith(BUS_ITEM) ? bundleSheet(project, page.item.slice(BUS_ITEM.length), library, nl) : cableSheet(project, page.item ?? '', library, nl) };
@@ -349,5 +353,6 @@ export function drawingData(project: Project, page: Page, library: Part[] = [], 
   }
   if (page.type === 'system') return { kind: 'system', data: systemSheet(project, library, nl) };
   if (page.type === 'field') return { kind: 'field', data: fieldSheet(project, page.item ?? '', library, nl) };
+  if (page.type === 'devconn') return { kind: 'devconn', data: devConnSheet(project, page.item ?? '', library, nl) };
   return undefined;
 }

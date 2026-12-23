@@ -438,7 +438,7 @@ function deriveNow(project: Project, library: Part[], given?: Table[]): Derived 
       let rows: PositionRow[] | undefined;
       Object.defineProperty(pd, 'positions', { get: () => (rows ??= positionRows(project, library, pg.id)), enumerable: true, configurable: true });
     }
-    if (['cable', 'connector', 'system', 'field'].includes(pg.type)) {
+    if (['cable', 'connector', 'system', 'field', 'devconn'].includes(pg.type)) {
       let drawing: ReturnType<typeof drawingData> | undefined, done = false;
       Object.defineProperty(pd, 'drawing', { get: () => (done ? drawing : (done = true, drawing = withNetlistCache(project, () => drawingData(project, pg, library, netlist)))), enumerable: true, configurable: true });
     }

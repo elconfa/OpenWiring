@@ -5,6 +5,7 @@ import { FRAME } from '../model/types';
 import { pinLayout, type CableSheet, type ConnectorSheet, type DrawingData, type SystemSheet } from '../model/drawings';
 import { FIELD, type FieldSheet } from '../model/fieldSheet';
 import { tx } from '../i18n/ui';
+import { DEVCONN, DEVCONN_ROW_H, devConnBoxW, type DevConnSheet } from '../model/devConnSheet';
 import { ConnectorBlockSvg } from './ConnectorBlockSvg';
 import { look } from './look';
 import { drawingStyleOf, type ResolvedDrawingStyle } from '../model/drawingStyle';
@@ -23,7 +24,53 @@ export function DrawingPage({ d, t, project }: { d: DrawingData; t: T; project: 
   if (d.kind === 'cable') return d.data ? <CableDrawing c={d.data} t={t} S={S} /> : <Missing text={tx('Cavo eliminato: aggiorna i disegni dei cavi')} />;
   if (d.kind === 'connector') return <ConnectorDrawing c={d.data} t={t} S={S} />;
   if (d.kind === 'field') return d.data ? <FieldDrawing f={d.data} t={t} S={S} /> : <Missing text={tx('Nessun cavo parte da questa morsettiera: aggiorna i collegamenti in campo')} />;
+  if (d.kind === 'devconn') return d.data ? <DevConnDrawing s={d.data} t={t} S={S} /> : <Missing text={tx('Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento')} />;
   return <SystemDrawing s={d.data} t={t} S={S} />;
+}
+
+/**
+ * Schema di collegamento: i dispositivi del luogo come riquadri con i morsetti in basso; da ogni
+ * morsetto un filo con la destinazione scritta in verticale (e il numero filo accanto)
+ */
+function DevConnDrawing({ s, t, S }: { s: DevConnSheet; t: T; S: ResolvedDrawingStyle }) {
+  const { pitch, boxH, wire, textLen, gapX, top } = DEVCONN;
+  const size = S.textSize, wsize = size * 0.8;
+  const cut = (x: string, len: number, sz: number) => { const max = Math.max(3, Math.floor(len / (sz * 0.56))); return x.length > max ? `${x.slice(0, max - 1)}…` : x; };
+  const title = `${t('Schema di collegamento')} ${s.loc ? `+${s.loc}` : ''}`.trim();
+  const sub = [s.name ? t(s.name) : '', t('dispositivi con i morsetti e la destinazione di ogni filo'), s.sheets > 1 ? `${s.sheet + 1}/${s.sheets}` : ''].filter(Boolean).join('  ·  ');
+  return (
+    <g>
+      <Title size={S.titleSize} title={title} sub={sub} />
+      {s.rows.map((row, i) => {
+        let x = FRAME.left + 10;
+        const y0 = top + i * DEVCONN_ROW_H;
+        return row.map(d => {
+          const w = devConnBoxW(d), x0 = x;
+          x += w + gapX;
+          const start = x0 + (w - d.pins.length * pitch) / 2 + pitch / 2;
+          return (
+            <g key={d.tag}>
+              <rect x={x0} y={y0} width={w} height={boxH} fill="none" stroke={look.ink} strokeWidth={0.4} />
+              <text x={x0 + 2} y={y0 + 4.2} fontSize={S.tableSize} fontWeight={600} fill={look.ink}>{`-${d.tag}`}</text>
+              {S.show('description') && d.description && <text x={x0 + 2} y={y0 + 7.6} fontSize={1.7} fill={MUTED}>{cut(t(d.description), w - 4, 1.7)}</text>}
+              {d.pins.map((p, k) => {
+                const px = start + k * pitch, yb = y0 + boxH;
+                return (
+                  <g key={k}>
+                    <text x={px} y={yb - 1.2} fontSize={size * 0.9} textAnchor="middle" fill={look.ink}>{p.label}</text>
+                    <line x1={px} y1={yb} x2={px} y2={yb + wire} stroke={look.ink} strokeWidth={0.3} />
+                    <circle cx={px} cy={yb + wire} r={0.35} fill={look.ink} />
+                    <text x={px + 0.7} y={yb + wire + 1} fontSize={size} textAnchor="end" fill={look.ink} transform={`rotate(-90 ${px + 0.7} ${yb + wire + 1})`}>{cut(p.dest, textLen, size)}</text>
+                    {S.show('wireNo') && p.wireNo && p.wireNo !== p.dest && <text x={px - 1.6} y={yb + wire + 1} fontSize={wsize} textAnchor="end" fill="#1f5fbf" transform={`rotate(-90 ${px - 1.6} ${yb + wire + 1})`}>{cut(p.wireNo, textLen, wsize)}</text>}
+                  </g>
+                );
+              })}
+            </g>
+          );
+        });
+      })}
+    </g>
+  );
 }
 
 /**

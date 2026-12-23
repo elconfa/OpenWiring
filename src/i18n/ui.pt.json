@@ -4151,5 +4151,10 @@
   "Il disegno del connettore va in una pagina di schema": "O desenho do conector vai em uma página de esquema",
   "Inserisci nella pagina": "Inserir na página",
   "Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)": "O projeto não tem conectores: desenhe primeiro os pinos (símbolos de tomada e plugue)",
-  "Num": "Nº"
+  "Num": "Nº",
+  "Morsetti e destinazioni": "Bornes e destinos",
+  "Nessun dispositivo collegato in questo luogo: aggiorna gli schemi di collegamento": "Nenhum dispositivo ligado neste local: atualize os esquemas de ligação",
+  "Schemi di collegamento": "Esquemas de ligação",
+  "Sigle e descrizioni dei dispositivi": "Siglas e descrições dos dispositivos",
+  "Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale": "Uma página por local: os dispositivos como quadros com os bornes e, em cada fio, o destino escrito na vertical"
 }

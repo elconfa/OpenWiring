@@ -24,7 +24,7 @@ import type { ProjectInfo, IoKind, WireDef, CableLine, CableLineShow, CableLabel
 const TYPE_NAMES: Partial<Record<PageType, string>> = { multiline: 'schema', singleline: 'unifilare', network: 'rete' };
 const TYPE_OF: Record<string, PageType> = { schema: 'multiline', multifilare: 'multiline', unifilare: 'singleline', rete: 'network' };
 /** Pagine generate dal programma: si esporta solo l'intestazione */
-const GENERATED: PageType[] = ['cover', 'plc', 'strip', 'layout', 'report', 'notes', 'cable', 'connector', 'system', 'field'];
+const GENERATED: PageType[] = ['cover', 'plc', 'strip', 'layout', 'report', 'notes', 'cable', 'connector', 'system', 'field', 'devconn'];
 
 const SYMBOL_ATTRS: [string, keyof SymbolInstance][] = [
   ['descr', 'description'], ['dati', 'techData'], ['articolo', 'partNr'], ['costruttore', 'manufacturer'], ['tipo', 'typeNr'],
