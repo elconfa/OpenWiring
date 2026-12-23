@@ -28,7 +28,7 @@ import type { Lang, TerminalTextDir, ExtraPart, Part, UserPropAssign, RailSettin
 import { railOf, PLC_ROW_DEFAULT } from '../model/fixedPos';
 import { activeDefs } from '../model/userProps';
 import { pinCount, connectorRows } from '../model/connectors';
-import { compareWithFile, newFromTemplate, saveAsTemplate, addPlace, renumberDevices, renumberWires, changeLetterCodes, importTitleBlocks, exportTitleBlock } from './actions';
+import { compareWithFile, newFromTemplate, saveAsTemplate, addPlace, renumberDevices, renumberWires, changeLetterCodes, importTitleBlocks, exportTitleBlock, editColumnTexts } from './actions';
 import { chooseTitleBlockFolder, openTitleBlockFolder } from './titleBlockFolderSync';
 import { openFiles } from '../io/fileio';
 import { wirePasses, defaultWirePass, computeNetlist } from '../model/netlist';
@@ -1995,6 +1995,11 @@ function PageProps() {
       </Row>
       {isListPage(page) && <Row label={tx('Lista')}>
         <button onClick={() => st().openListStyleOf(page)} title={tx('Tutte le modifiche della lista in una finestra (anche con il tasto destro sulla pagina)')}>{tx('Personalizza la lista…')}</button>
+      </Row>}
+      {(page.type === 'multiline' || page.type === 'singleline') && <Row label={tx('Testi delle colonne')}>
+        <button onClick={() => void editColumnTexts(page.id)} title={tx('Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella')}>
+          {page.columnTexts?.some(t => t.trim()) ? tx('Modifica…') : tx('Aggiungi…')}
+        </button>
       </Row>}
       {(page.type === 'multiline' || page.type === 'singleline') && <Row label={tx('Tabelle materiali: colonne (mm)')}>
         <PartColsFields value={page.partTableCols} base={partTableColsOf(project)} onChange={v => st().updatePage(page.id, { partTableCols: v })} />

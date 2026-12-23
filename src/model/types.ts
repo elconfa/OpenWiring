@@ -901,6 +901,13 @@ export interface Page {
   userProps?: Record<string, string>;
   /** Larghezze delle colonne delle tabelle materiali in questa pagina (assente = quelle del progetto) */
   partTableCols?: PartTableCols;
+  /**
+   * Testi di funzione delle colonne (uno per colonna, dalla prima): fascia in alto o in basso
+   * nell'area di disegno; colonne vicine con lo stesso testo sono una cella sola (vedi columnTexts.ts)
+   */
+  columnTexts?: string[];
+  /** Fascia dei testi delle colonne in fondo all'area di disegno invece che in alto */
+  columnTextsBottom?: boolean;
 }
 
 /** Larghezze in mm delle colonne delle tabelle materiali */

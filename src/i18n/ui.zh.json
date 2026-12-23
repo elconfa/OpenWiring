@@ -4134,5 +4134,11 @@
   "Ripara QElectroTech ({0})": "修复 QElectroTech（{0}）",
   "Scegli la cartella…": "选择文件夹…",
   "Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un'altra versione): {1}": "已修复的 QElectroTech 符号：{0}；在符号库中未找到（手动修改过或来自其他版本）：{1}",
-  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "去除用旧版本从 QElectroTech 导入的符号中错误的黑色填充"
+  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "去除用旧版本从 QElectroTech 导入的符号中错误的黑色填充",
+  "Aggiungi…": "添加…",
+  "Colonna {0}": "第 {0} 列",
+  "lo stesso testo della colonna prima unisce le due celle": "与前一列相同的文字会合并两个单元格",
+  "Testi delle colonne": "列文字",
+  "Testi delle colonne della pagina {0}": "第 {0} 页的列文字",
+  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "每列一条功能说明文字（例如“急停”），位于顶部或底部；相邻且文字相同的列合并为一个单元格"
 }

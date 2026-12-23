@@ -4296,5 +4296,11 @@
   "Ripara QElectroTech ({0})": "Repair QElectroTech ({0})",
   "Scegli la cartella…": "Choose the folder…",
   "Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un'altra versione): {1}": "QElectroTech symbols repaired: {0}; not found in the collection (changed by hand or from another version): {1}",
-  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Removes the wrong black fills from symbols imported from QElectroTech with earlier versions"
+  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Removes the wrong black fills from symbols imported from QElectroTech with earlier versions",
+  "Aggiungi…": "Add…",
+  "Colonna {0}": "Column {0}",
+  "lo stesso testo della colonna prima unisce le due celle": "the same text as the previous column merges the two cells",
+  "Testi delle colonne": "Column texts",
+  "Testi delle colonne della pagina {0}": "Column texts of page {0}",
+  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "A band with the function text of each column (e.g. “Emergency stop”), at the top or bottom; adjacent columns with the same text become one cell"
 }

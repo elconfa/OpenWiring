@@ -4296,5 +4296,11 @@
   "Ripara QElectroTech ({0})": "Исправить QElectroTech ({0})",
   "Scegli la cartella…": "Выбрать папку…",
   "Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un'altra versione): {1}": "Исправлено символов QElectroTech: {0}; не найдено в коллекции (изменены вручную или из другой версии): {1}",
-  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Убирает ошибочную чёрную заливку у символов, импортированных из QElectroTech прежними версиями"
+  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Убирает ошибочную чёрную заливку у символов, импортированных из QElectroTech прежними версиями",
+  "Aggiungi…": "Добавить…",
+  "Colonna {0}": "Столбец {0}",
+  "lo stesso testo della colonna prima unisce le due celle": "тот же текст, что в предыдущем столбце, объединяет ячейки",
+  "Testi delle colonne": "Тексты столбцов",
+  "Testi delle colonne della pagina {0}": "Тексты столбцов страницы {0}",
+  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "Полоса с текстом функции каждого столбца (например, «Аварийный останов»), сверху или снизу; соседние столбцы с одинаковым текстом объединяются в одну ячейку"
 }

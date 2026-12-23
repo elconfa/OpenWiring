@@ -63,6 +63,7 @@ pagina 1 "Potenza e alimentazione 24 V"
   filo 268,136 268,164 380,164
 
 pagina 2 "Comando avanti e indietro"
+  colonne 1="Marcia avanti" 2="Marcia avanti" 3="Marcia indietro" 4="Marcia indietro" 6="Segnalazioni" 7="Segnalazioni"
   simbolo link_in +24V @24,20 rot=90
   simbolo link_in 0V @24,236 rot=90
   filo 24,20 404,20

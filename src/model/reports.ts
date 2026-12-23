@@ -1,4 +1,5 @@
 // Liste di progetto: distinta materiali, lista dispositivi, morsetti, connessioni.
+import { columnTextAt } from './columnTexts';
 import { channelTerms, TERM_COLS } from './plcTerms';
 import { notFitted, fittedProject } from './notFitted';
 import { SEQ_MODE_NAMES } from './wiringOrder';
@@ -211,7 +212,8 @@ export function deviceReport(project: Project, library: Part[] = []): Table {
     goto.push({ 0: first.page.name, 6: first.page.name });
     return [
       designation(d.tag, info.func, info.loc ?? where.get(d.tag)?.code),
-      info.description || d.elements[0].sym.name,
+      // Senza descrizione propria: il testo di funzione della colonna in cui è disegnato
+      info.description || columnTextAt(first.page, first.inst.x) || d.elements[0].sym.name,
       info.techData ?? '',
       info.manufacturer ?? '',
       info.orderNr ?? '',

@@ -6,6 +6,7 @@ import { parseCommercialCsv, mergeCommercial } from '../io/commercialCsv';
 import type { Part } from '../model/types';
 import { samePath, useStore, emptyProject } from '../model/store';
 import type { Project } from '../model/types';
+import { COLUMNS } from '../model/types';
 import { withFunctions } from '../model/symbolFunctions';
 import { exampleProject } from '../model/example';
 import { openFiles, openSymbolFolder, saveFile, PROJECT_FILTER, serializeProject, parseProject, safeName, saveFolder, isElectron, openDocument } from '../io/fileio';
@@ -781,6 +782,21 @@ export async function repairQetFillsAction() {
   const res = repairQetFills(st().symbolLibrary, symbols.map(repairQetSymbol));
   if (res.fixed.length) st().addSymbolsToLibrary(res.fixed, '');
   st().logMsg(tx('Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un\'altra versione): {1}', res.fixed.length, res.unmatched.length), res.unmatched.length ? 'warn' : 'info');
+}
+
+/** Testi di funzione delle colonne della pagina: un campo per colonna e la posizione della fascia */
+export async function editColumnTexts(pageId: string) {
+  const page = st().project.pages.find(p => p.id === pageId);
+  if (!page) return;
+  const n = COLUMNS;
+  const r = await ask(tx('Testi delle colonne della pagina {0}', page.name), [
+    ...Array.from({ length: n }, (_, i) => ({ label: tx('Colonna {0}', i + 1), value: page.columnTexts?.[i] ?? '', placeholder: i ? tx('lo stesso testo della colonna prima unisce le due celle') : '' })),
+    { label: tx('Posizione'), value: page.columnTextsBottom ? 'bottom' : 'top', options: [{ value: 'top', label: tx('in alto') }, { value: 'bottom', label: tx('in basso') }] },
+  ]);
+  if (!r) return;
+  const texts = r.slice(0, n).map(x => x.trim());
+  const any = texts.some(Boolean);
+  st().updatePage(pageId, { columnTexts: any ? texts : undefined, columnTextsBottom: any && r[n] === 'bottom' ? true : undefined });
 }
 
 export async function exportPlcopenAction() {

@@ -274,6 +274,7 @@ testo @x,y [h=3] [l=60] [rot=90] [allinea=sinistra|centro|destra] "<testo>"   (l
 blocco tensioni @x,y   (tabella «Tensioni utilizzate nello schema elettrico», angolo in alto a sinistra)
 blocco stazione @x,y ["PLC1"]   (miniatura dell'isola I/O con la freccia sui moduli usati nella pagina; senza nome la stazione della pagina)
 blocco revisioni @x,y [colonne=16]   (stato revisione fogli, di solito sulla copertina: sotto ogni foglio l'ultima revisione che l'ha cambiato)
+colonne 1="<testo>" 2="<testo>" … [posizione=sopra|sotto]   (testi di funzione delle colonne della pagina; colonne vicine con lo stesso testo diventano una cella)
 nonmontato @x,y <larghezza>x<altezza>   (riquadro grigio: le parti dentro restano sullo schema ma non si montano: niente distinta, targhette, liste)
 riquadro +<luogo> @x,y <larghezza>x<altezza> [scritta=dx,dy] [solosigla[=no]] [aspetto="linea=#c00;spessore=0,3;h=2,8;testo=#000"]   (riquadro di luogo; scritta rispetto all'angolo in alto a sinistra)
 lineacavo -<sigla> x,y x,y [principale] [testi="sigla=si;tipo=no;sezione=no;descrizione=no;conduttori=si"]

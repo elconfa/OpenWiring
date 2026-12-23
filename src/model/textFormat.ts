@@ -116,6 +116,7 @@ export const TEXT_HELP = `# OpenWiring testo v1 — pagine di schema in formato 
 # blocco tensioni @x,y   (tabella «Tensioni utilizzate nello schema elettrico», angolo in alto a sinistra)
 # blocco stazione @x,y ["PLC1"]   (miniatura dell'isola I/O con la freccia sui moduli usati nella pagina; senza nome la stazione della pagina)
 # blocco revisioni @x,y [colonne=16]   (stato revisione fogli, di solito sulla copertina: sotto ogni foglio l'ultima revisione che l'ha cambiato)
+# colonne 1="<testo>" 2="<testo>" … [posizione=sopra|sotto]   (testi di funzione delle colonne della pagina; colonne vicine con lo stesso testo diventano una cella)
 # nonmontato @x,y <larghezza>x<altezza>   (riquadro grigio: le parti dentro restano sullo schema ma non si montano: niente distinta, targhette, liste)
 # riquadro +<luogo> @x,y <larghezza>x<altezza> [scritta=dx,dy] [solosigla[=no]] [aspetto="linea=#c00;spessore=0,3;h=2,8;testo=#000"]   (riquadro di luogo; scritta rispetto all'angolo in alto a sinistra)
 # lineacavo -<sigla> x,y x,y [principale] [testi="sigla=si;tipo=no;sezione=no;descrizione=no;conduttori=si"]
@@ -347,6 +348,7 @@ export function pagesToText(project: Project, opts: TextExportOptions = {}): str
     const loc = page.panelId ? panels.get(page.panelId)?.code : undefined;
     out.push(`pagina ${bare(page.name)} ${q(page.title)}${typeName ? ` tipo=${typeName}` : ''}${loc ? ` luogo=${bare(loc)}` : ''}`);
     if (!typeName || GENERATED.includes(page.type)) { out.push(`# pagina generata dal programma (${page.type}): il contenuto non si modifica da testo`, ''); continue; }
+    if (page.columnTexts?.some(t => t.trim())) out.push(`  colonne ${page.columnTexts.map((t, i) => (t.trim() ? `${i + 1}=${q(t.trim())}` : '')).filter(Boolean).join(' ')}${page.columnTextsBottom ? ' posizione=sotto' : ''}   # testi di funzione delle colonne`);
     const pins = pagePins(project, page, labels);
     for (const e of page.elements) {
       if (e.kind !== 'symbol') continue;
@@ -543,7 +545,7 @@ const parsePt = (s: string): Pt | undefined => {
 };
 
 interface PendingLink { line: number; a: string; b: string; via: Pt[]; attrs: Partial<Wire> }
-interface PageDraft { line: number; name: string; title: string; type: PageType; loc?: string; elements: Element[]; links: PendingLink[]; cableLines: { line: number; tag: string; a: Pt; b: Pt; opts: Partial<CableLine> }[]; zones: ({ line: number; code: string; x: number; y: number; w: number; h: number } & Pick<Zone, 'label' | 'codeOnly' | 'look'>)[] }
+interface PageDraft { line: number; name: string; title: string; type: PageType; loc?: string; columnTexts?: string[]; columnTextsBottom?: boolean; elements: Element[]; links: PendingLink[]; cableLines: { line: number; tag: string; a: Pt; b: Pt; opts: Partial<CableLine> }[]; zones: ({ line: number; code: string; x: number; y: number; w: number; h: number } & Pick<Zone, 'label' | 'codeOnly' | 'look'>)[] }
 
 function wireAttrs(k: string, v: string, w: Partial<Wire>): boolean {
   switch (k) {
@@ -795,6 +797,18 @@ export function importPagesText(project: Project, text: string): TextImportResul
         page.elements.push({ kind: 'block', id: uid('b'), x: at.x, y: at.y, block: what === 'stazione' ? 'station' : 'voltages', ...(station ? { station } : {}) });
         return;
       }
+      case 'colonne': {
+        const texts: string[] = [];
+        for (const tok of t.slice(1)) {
+          const p = kv(tok);
+          if (p?.[0] === 'posizione') { if (/^sotto$/i.test(p[1])) page.columnTextsBottom = true; else if (!/^sopra$/i.test(p[1])) err('posizione deve essere sopra o sotto'); continue; }
+          const n = p ? parseInt(p[0], 10) : NaN;
+          if (!p || !(n >= 1 && n <= 99)) { err(`"${tok.s}" non riconosciuto in colonne (scrivi 1="testo" 2="testo" …)`); continue; }
+          texts[n - 1] = p[1];
+        }
+        page.columnTexts = Array.from({ length: texts.length }, (_, i) => texts[i] ?? '');
+        return;
+      }
       case 'nonmontato': {
         const at = parsePt(t[1]?.s ?? ''), m = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/.exec(t[2]?.s ?? '');
         if (!at || !m) return err('formato: nonmontato @x,y <larghezza>x<altezza>');
@@ -873,6 +887,9 @@ export function importPagesText(project: Project, text: string): TextImportResul
     // Le immagini non si scrivono nel testo: restano sulla pagina
     if (page) { page.title = d.title || page.title; page.type = d.type; page.elements = page.elements.filter(e => e.kind === 'image'); result.replaced.push(d.name); }
     else { page = { id: uid('p'), name: d.name, title: d.title, type: d.type, elements: [] }; work.pages.push(page); result.added.push(d.name); }
+    // Testi delle colonne: come gli elementi, la pagina scritta li sostituisce per intero
+    if (d.columnTexts?.some(x => x.trim())) { page.columnTexts = d.columnTexts; page.columnTextsBottom = d.columnTextsBottom || undefined; }
+    else { delete page.columnTexts; delete page.columnTextsBottom; }
     if (d.loc !== undefined) {
       const pn = work.panels?.find(p => p.code === d.loc);
       if (pn) page.panelId = pn.id; else errors.push({ line: d.line, msg: `luogo +${d.loc} non definito nel progetto` });

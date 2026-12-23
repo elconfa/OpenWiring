@@ -4296,5 +4296,11 @@
   "Ripara QElectroTech ({0})": "QElectroTech reparieren ({0})",
   "Scegli la cartella…": "Ordner wählen…",
   "Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un'altra versione): {1}": "Reparierte QElectroTech-Symbole: {0}; nicht in der Sammlung gefunden (von Hand geändert oder andere Version): {1}",
-  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Entfernt falsche schwarze Füllungen von Symbolen, die mit früheren Versionen aus QElectroTech importiert wurden"
+  "Toglie i riempimenti neri sbagliati ai simboli importati da QElectroTech con le versioni precedenti": "Entfernt falsche schwarze Füllungen von Symbolen, die mit früheren Versionen aus QElectroTech importiert wurden",
+  "Aggiungi…": "Hinzufügen…",
+  "Colonna {0}": "Spalte {0}",
+  "lo stesso testo della colonna prima unisce le due celle": "derselbe Text wie in der vorigen Spalte verbindet die beiden Zellen",
+  "Testi delle colonne": "Spaltentexte",
+  "Testi delle colonne della pagina {0}": "Spaltentexte der Seite {0}",
+  "Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella": "Ein Streifen mit dem Funktionstext jeder Spalte (z. B. „Not-Halt“), oben oder unten; benachbarte Spalten mit demselben Text werden eine Zelle"
 }

@@ -1,4 +1,5 @@
 // Rendering SVG di una pagina di schema: usato sia dall'editor sia dall'export PDF.
+import { columnCells, hasColumnTexts, COLUMN_BAND } from '../model/columnTexts';
 import type { ReportSheet, RevisionCloud } from '../model/derive';
 import { blockBox, voltageTableDrawing } from '../model/voltages';
 import { stationMiniDrawing, type StationMiniDrawing } from '../model/stationMini';
@@ -739,6 +740,7 @@ export function Frame({ project, page, pageIndex }: { project: Project; page: Pa
       ))}
       <rect x={FRAME.left} y={FRAME.top - 5} width={FRAME.right - FRAME.left} height={5} />
       <rect x={FRAME.left} y={FRAME.bottom} width={FRAME.right - FRAME.left} height={4} />
+      {hasColumnTexts(page) && <ColumnTextBand page={page} colW={colW} />}
       {ROWS > 0 && (() => {
         // Righe A, B, C… in una fascia di 4 mm sui due lati della cornice
         const rowH = (FRAME.bottom - FRAME.top) / ROWS;
@@ -755,6 +757,29 @@ export function Frame({ project, page, pageIndex }: { project: Project; page: Pa
         ]);
       })()}
       <TitleBlockView project={project} page={page} pageIndex={pageIndex} />
+    </g>
+  );
+}
+
+/** Fascia dei testi di funzione delle colonne, in alto o in fondo all'area di disegno */
+function ColumnTextBand({ page, colW }: { page: Page; colW: number }) {
+  const y0 = page.columnTextsBottom ? FRAME.bottom - COLUMN_BAND : FRAME.top;
+  const size = 2.2;
+  return (
+    <g>
+      <rect x={FRAME.left} y={y0} width={FRAME.right - FRAME.left} height={COLUMN_BAND} />
+      {columnCells(page.columnTexts).map(c => {
+        const x0 = FRAME.left + c.from * colW, w = (c.to - c.from + 1) * colW;
+        // Testo troppo lungo per la cella: tagliato con «…»
+        const max = Math.max(3, Math.floor((w - 1.5) / (size * 0.55)));
+        const text = c.text.length > max ? `${c.text.slice(0, max - 1)}…` : c.text;
+        return (
+          <g key={c.from}>
+            {c.from > 0 && <line x1={x0} y1={y0} x2={x0} y2={y0 + COLUMN_BAND} />}
+            {text && <text x={x0 + w / 2} y={y0 + COLUMN_BAND / 2 + size * 0.36} fontSize={size} textAnchor="middle" stroke="none" fill={look.ink}>{text}</text>}
+          </g>
+        );
+      })}
     </g>
   );
 }
