@@ -1123,6 +1123,8 @@ export interface ProjectSettings {
    * sulle linee e il rimando a sinistra (predefinito), oppure il testo compatto con il disegnino
    */
   contactImageStyle?: 'symbols' | 'text';
+  /** Codice d'ordine dell'articolo (o tipo) scritto sopra l'immagine dei contatti, come EPLAN */
+  contactImageOrder?: boolean;
   /**
    * Sezione e colore del filo su una lineetta obliqua che si sposta lungo il filo (predefinito);
    * false: scritti attaccati al numero filo

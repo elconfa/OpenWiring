@@ -4279,5 +4279,9 @@
   "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Fertige Projekte zum Öffnen, Studieren und Ändern: Jedes Beispiel besteht alle Prüfungen. Sie öffnen sich als neue, noch nicht gespeicherte Projekte.",
   "Progetto dimostrativo": "Demoprojekt",
   "Sicurezza, inverter, rete Profinet e una macchina completa": "Sicherheit, Frequenzumrichter, Profinet-Netzwerk und eine komplette Maschine",
-  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "Ein Stromkreis nach dem anderen: Selbsthaltung, Motor, Wendeschaltung, Zeitrelais"
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "Ein Stromkreis nach dem anderen: Selbsthaltung, Motor, Wendeschaltung, Zeitrelais",
+  "Codice d'ordine": "Bestellnummer",
+  "Codice d'ordine sui contatti delle bobine": "Bestellnummer am Kontaktspiegel",
+  "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "Schreibt die Bestellnummer des Spulenartikels (oder den Typ, falls sie fehlt) an den Kontaktspiegel",
+  "sopra l'immagine dei contatti": "am Kontaktspiegel"
 }

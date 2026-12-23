@@ -2213,6 +2213,11 @@ export function TagsSection() {
           <option value="text">{tx('testo compatto')}</option>
         </select>
       </Row>
+      <Row label={tx('Codice d\'ordine')}>
+        <label title={tx('Scrive sopra l\'immagine dei contatti il codice d\'ordine dell\'articolo della bobina (o il tipo, se manca)')}>
+          <input type="checkbox" checked={!!s.contactImageOrder} onChange={e => st().updateSettings({ contactImageOrder: e.target.checked || undefined })} /> {tx('sopra l\'immagine dei contatti')}
+        </label>
+      </Row>
     </Group>
   );
 }

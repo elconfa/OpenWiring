@@ -227,6 +227,8 @@ function deriveNow(project: Project, library: Part[], given?: Table[]): Derived 
   const deviceLines = new Map<string, string[]>();
   // Testi del componente messi nell'editor dei simboli: valore del dispositivo per ogni elemento
   const deviceFields = new Map<string, Partial<Record<FieldKey, string>>>();
+  // Codice d'ordine sopra l'immagine dei contatti (impostazione del progetto): per l'elemento principale
+  const contactOrder = new Map<string, string>();
   // Proprietà mostrate o nascoste sullo schema, per ogni simbolo (quelle del dispositivo per i dispositivi)
   const show = new Map<string, ShowMap<SymVisKey>>();
   for (const pg of project.pages) for (const e of pg.elements) if (e.kind === 'symbol' && e.show) show.set(e.id, e.show);
@@ -241,6 +243,7 @@ function deriveNow(project: Project, library: Part[], given?: Table[]): Derived 
   for (const d of buildDevices(project).values()) {
     if (d.elements.every(e => e.sym.role === 'terminal')) continue;
     const info = deviceInfo(d.elements, d.main, parts);
+    if (settings.contactImageOrder && d.main) { const code = info.orderNr || info.typeNr || info.partNr; if (code) contactOrder.set(d.main.inst.id, code); }
     // I punti PLC di una scheda hanno la stessa sigla, ma le loro scelte restano di ogni punto
     for (const e of d.elements) if (e.sym.role !== 'plc') { if (info.show) show.set(e.inst.id, info.show); else show.delete(e.inst.id); }
     const vis = (k: SymVisKey, sym?: { fields?: { f: string }[] }) => symShown(info.show, k, { showTexts: info.showTexts, settings, sym: sym as never });
@@ -428,7 +431,7 @@ function deriveNow(project: Project, library: Part[], given?: Table[]): Derived 
       if (gap) gaps.set(e.id, gap);
     }
     const wireLabelPos = texts.size ? placeWireLabels(project, pg, texts, designations, deviceLines, netlist.junctions.get(pg.id) ?? [], sizes, gaps) : undefined;
-    const pd: PageDerived = { wireLabelPos, labels, xrefs, linkTargets, linkWaiting, stripLabel, wireNumbers, wireTicks, wireRefs, bundleTaps: bundles.taps.filter(t => t.pageId === pg.id && t.name).map(t => ({ at: t.at, next: t.next, name: t.name!, size: t.bundle.tapSize, color: t.bundle.tapColor })), designations, deviceLines, deviceFields, show, textStyles, plcTexts, plcCells, drawWireColors: settingsOf(project).drawWireColors, contactImageBottom: settingsOf(project).contactImage !== 'symbol', contactImageText: settingsOf(project).contactImageStyle === 'text', pairLines: pairLines.get(pg.id), terminalText: settingsOf(project).terminalText, freeTexts: settingsOf(project).freeSymbolTexts, overview: pg.cardId ? overviews.get(pg.cardId) : undefined, stripSheet: strips.get(pg.id), cableMarks, revisionClouds: clouds.get(pg.id), connFrames: settingsOf(project).connectorFrames === false ? undefined : connectorFrames(project, pg), junctions: netlist.junctions.get(pg.id) ?? [], tNodes: pageTNodes(pg), partTables: pTables.get(pg.id) };
+    const pd: PageDerived = { wireLabelPos, labels, xrefs, linkTargets, linkWaiting, stripLabel, wireNumbers, wireTicks, wireRefs, bundleTaps: bundles.taps.filter(t => t.pageId === pg.id && t.name).map(t => ({ at: t.at, next: t.next, name: t.name!, size: t.bundle.tapSize, color: t.bundle.tapColor })), designations, deviceLines, deviceFields, contactOrder, show, textStyles, plcTexts, plcCells, drawWireColors: settingsOf(project).drawWireColors, contactImageBottom: settingsOf(project).contactImage !== 'symbol', contactImageText: settingsOf(project).contactImageStyle === 'text', pairLines: pairLines.get(pg.id), terminalText: settingsOf(project).terminalText, freeTexts: settingsOf(project).freeSymbolTexts, overview: pg.cardId ? overviews.get(pg.cardId) : undefined, stripSheet: strips.get(pg.id), cableMarks, revisionClouds: clouds.get(pg.id), connFrames: settingsOf(project).connectorFrames === false ? undefined : connectorFrames(project, pg), junctions: netlist.junctions.get(pg.id) ?? [], tNodes: pageTNodes(pg), partTables: pTables.get(pg.id) };
     if (pg.type === 'report') Object.defineProperty(pd, 'reportSheet', { get: () => sheets().get(pg.id), enumerable: true, configurable: true });
     // Layout con la legenda accanto: righe delle posizioni della pagina
     if (pg.type === 'layout' && pg.layout?.legend) {

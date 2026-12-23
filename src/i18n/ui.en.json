@@ -4279,5 +4279,9 @@
   "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Ready-made projects to open, study and modify: every example passes all checks. They open as new projects, not yet saved.",
   "Progetto dimostrativo": "Demo project",
   "Sicurezza, inverter, rete Profinet e una macchina completa": "Safety, inverter, Profinet network and a complete machine",
-  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "One circuit at a time: self-holding, motor, reversing, timer"
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "One circuit at a time: self-holding, motor, reversing, timer",
+  "Codice d'ordine": "Order code",
+  "Codice d'ordine sui contatti delle bobine": "Order code on coil contact images",
+  "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "Writes the order code of the coil's part (or its type, if missing) on the contact image",
+  "sopra l'immagine dei contatti": "on the contact image"
 }

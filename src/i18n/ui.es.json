@@ -4279,5 +4279,9 @@
   "Progetti pronti da aprire, studiare e modificare: ogni esempio passa tutti i controlli. Si aprono come progetti nuovi, non ancora salvati.": "Proyectos listos para abrir, estudiar y modificar: cada ejemplo pasa todos los controles. Se abren como proyectos nuevos, aún no guardados.",
   "Progetto dimostrativo": "Proyecto de demostración",
   "Sicurezza, inverter, rete Profinet e una macchina completa": "Seguridad, variador, red Profinet y una máquina completa",
-  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "Un circuito cada vez: autorretención, motor, inversión, temporizador"
+  "Un circuito per volta: autoritenuta, motore, inversione, temporizzatore": "Un circuito cada vez: autorretención, motor, inversión, temporizador",
+  "Codice d'ordine": "Código de pedido",
+  "Codice d'ordine sui contatti delle bobine": "Código de pedido en la imagen de contactos",
+  "Scrive sopra l'immagine dei contatti il codice d'ordine dell'articolo della bobina (o il tipo, se manca)": "Escribe en la imagen de contactos el código de pedido del artículo de la bobina (o el tipo, si falta)",
+  "sopra l'immagine dei contatti": "en la imagen de contactos"
 }

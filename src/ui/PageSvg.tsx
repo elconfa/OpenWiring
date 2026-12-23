@@ -257,6 +257,8 @@ export interface PageDerived {
   deviceLines: Map<string, string[]>;
   /** Valori dei testi del componente (campi del simbolo) per elemento */
   deviceFields: Map<string, Partial<Record<FieldKey, string>>>;
+  /** Codice d'ordine da scrivere sopra l'immagine dei contatti (id dell'elemento principale → codice) */
+  contactOrder?: Map<string, string>;
   /** Colore e altezza di ogni tipo di testo (impostazioni del progetto) */
   textStyles?: Record<TextStyleKey, Required<TextStyle>>;
   /** Proprietà mostrate o nascoste sullo schema per elemento (vedi visibility.ts) */
@@ -393,7 +395,7 @@ function ContactGlyph({ kind, x, y, k, color }: { kind: string; x: number; y: nu
  * lame sulla verticale cx. bottom: righe che finiscono a y (in fondo alla pagina), altrimenti che
  * cominciano a y (sotto il simbolo)
  */
-function ContactImageSymbols({ contacts, cx, y, bottom, xs, fill }: { contacts: NonNullable<CrossRefInfo['contacts']>; cx: number; y: number; bottom: boolean; xs: number; fill: string }) {
+function ContactImageSymbols({ contacts, cx, y, bottom, xs, fill, order }: { contacts: NonNullable<CrossRefInfo['contacts']>; cx: number; y: number; bottom: boolean; xs: number; fill: string; order?: string }) {
   const rows = contactImageRows(contacts);
   if (!rows.length) return null;
   const { s, pinSize } = contactImageScale(xs);
@@ -404,6 +406,7 @@ function ContactImageSymbols({ contacts, cx, y, bottom, xs, fill }: { contacts: 
   return (
     <g fill={fill} fontSize={pinSize}>
       <line x1={cx} y1={y0 + st.top} x2={cx} y2={y0 + st.bottom} stroke={look.ink} strokeWidth={0.18} strokeDasharray="1 0.6" />
+      {order && <text x={ox + Math.max(...geo.flatMap(g => g.labels.map(l => l.x))) + pinSize * 1.4} y={y0 + st.ys[0]} stroke="none" fontSize={xs}>{order}</text>}
       {rows.map((r, i) => {
         const g = geo[i], yr = y0 + st.ys[i];
         return (
@@ -499,7 +502,7 @@ export const SymbolView = memo(function SymbolView({ inst, sym, derived, selecte
       // Simboli dei contatti sulla verticale della bobina: in fondo alla pagina o sotto il simbolo
       const cx = (Math.min(...ws.map(w => w.x)) + Math.max(...ws.map(w => w.x))) / 2;
       const xs = Math.round(sXref.size * 0.9 * 100) / 100;
-      mirrorBox = <ContactImageSymbols contacts={xr.contacts} cx={cx} y={atBottom ? FRAME.bottom - 1.2 : Math.max(...ws.map(w => w.y)) + 3} bottom={atBottom} xs={xs} fill={sXref.fill ?? look.ink} />;
+      mirrorBox = <ContactImageSymbols contacts={xr.contacts} cx={cx} y={atBottom ? FRAME.bottom - 1.2 : Math.max(...ws.map(w => w.y)) + 3} bottom={atBottom} xs={xs} fill={sXref.fill ?? look.ink} order={derived.contactOrder?.get(inst.id)} />;
     } else if (atBottom) {
       // Come EPLAN: in fondo alla pagina, sotto la barra 0 V, sulla verticale della bobina.
       // Contatti NA (e altri) a sinistra della linea, NC a destra
@@ -535,15 +538,19 @@ export const SymbolView = memo(function SymbolView({ inst, sym, derived, selecte
       mirrorBox = (
         <g fill={sXref.fill ?? look.ink} fontSize={xs}>
           <line x1={cx} y1={y0 - step + 0.6} x2={cx} y2={yb + 0.8} stroke={look.ink} strokeWidth={0.2} />
+          {derived.contactOrder?.get(inst.id) && <text x={cx + 1.6} y={y0 - step + 0.4} stroke="none">{derived.contactOrder.get(inst.id)}</text>}
           <g stroke="none">{col(left, -1)}{col(right, 1)}</g>
         </g>
       );
     } else {
-      const y0 = Math.max(...ws.map(w => w.y)) + 3;
+      const order = derived.contactOrder?.get(inst.id);
+      const yo = Math.max(...ws.map(w => w.y)) + 3;
+      const y0 = order ? yo + sXref.size * 1.37 : yo;
       const x0 = Math.min(...ws.map(w => w.x)) - 4;
       const k = sXref.size / 1.9, g = CONTACT_GLYPH_W * k;
       mirrorBox = (
         <g fill={sXref.fill ?? look.ink} stroke="none" fontSize={sXref.size * 0.95}>
+          {order && <text x={x0} y={yo}>{order}</text>}
           {textContacts.map((c, i) => (
             <g key={i}>
               <ContactGlyph kind={c.kind} x={x0} y={y0 + i * sXref.size * 1.37 - sXref.size * 0.35} k={k} color={sXref.fill ?? look.ink} />
