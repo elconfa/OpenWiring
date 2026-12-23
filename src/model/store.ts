@@ -42,6 +42,7 @@ import { listEntries, updateList as updateListModel, deleteList as deleteListMod
 import { planTerminalRow, applyTerminalRow, type TerminalPick, type TerminalRowMode } from './terminalRow';
 import { stationMiniPlace } from './stationMini';
 import { revGridPlace } from './revisionGrid';
+import { renamePartRefs } from './partPrefix';
 import { newCable, dropOrphanCables, remarkCable, repairPartCables, cableFromPart, crossedWires, copyCableProps, pasteCableProps, lockCableConductors, syncCablesWithPart, differsFromPart, type CableClip } from './cables';
 import { allocateChannel, cardByTag, PLC_CARD_TYPES, newCard, cardType, reassignAddresses, adaptAddressFormat, keepAnalogFirst, stationFormat, needsReassign, cardFromPart, applyTagImport, syncOverviewPages, stationNames, type TagImportRow, type TagImportResult } from './plc';
 import { DEFAULT_SETTINGS, DEVICE_FIELDS, PIN_OWN_FIELDS, AUX_OWN_FIELDS } from './types';
@@ -694,6 +695,11 @@ export interface State {
   removePart(partNr: string): void;
   /** Toglie più articoli dalla libreria (i progetti conservano i loro) */
   removeParts(partNrs: string[]): void;
+  /**
+   * Cambia i codici degli articoli (vecchio → nuovo) nella libreria, nei set degli altri articoli e nel
+   * progetto aperto; full: gli articoli da rinominare già completi (attributi e foto dal database)
+   */
+  renamePartNumbers(changes: [string, string][], full: Part[]): number;
   /** Toglie l'articolo dal progetto aperto: dalla copia del progetto e da dispositivi, morsetti, cavi… */
   removePartFromProject(partNr: string): void;
   /**
@@ -3302,6 +3308,25 @@ export const useStore = create<State>((set, get) => {
       const library = get().library.filter(p => !drop.has(p.partNr));
       set({ library });
       persistLibrary(library);
+    },
+    renamePartNumbers(changes, full) {
+      const map = new Map(changes);
+      if (!map.size) return 0;
+      const fullBy = new Map(full.map(p => [p.partNr, p]));
+      const library = get().library.map(p => {
+        const to = map.get(p.partNr);
+        if (to) { const f = structuredClone({ ...(fullBy.get(p.partNr) ?? p), partNr: to }); delete f.lite; renamePartRefs(f.kit, map); return f; }
+        if (!p.kit?.some(k => map.has(k.partNr))) return p;
+        const c = { ...p, kit: structuredClone(p.kit) };
+        renamePartRefs(c.kit, map);
+        return c;
+      }).sort((a, b) => a.partNr.localeCompare(b.partNr));
+      set({ library });
+      persistLibrary(library);
+      let n = 0;
+      const txt = JSON.stringify(get().project);
+      if ([...map.keys()].some(k => txt.includes(JSON.stringify(k)))) get().commit(p => { n = renamePartRefs(p, map); });
+      return n;
     },
     removePartFromProject(partNr) {
       get().commit(p => {

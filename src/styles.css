@@ -1082,5 +1082,13 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 .modal.community .tabs-row .tabs-sep { width: 1px; align-self: stretch; background: var(--border, #d1d9e0); margin: 0 4px; }
 .modal.community .tabs-row > button.kind.on { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
 .community-list.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.community-diff { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-top: 6px; max-height: 34vh; overflow: auto; background: var(--panel); }
+.community-diff table { width: 100%; }
+.community-diff td { vertical-align: top; word-break: break-word; font-size: 12px; }
+.community-diff td.del { background: color-mix(in srgb, #d33 10%, transparent); }
+.community-diff td.ins { background: color-mix(in srgb, #2a2 12%, transparent); }
+.community-diff-pics { display: flex; gap: 16px; margin: 4px 0 8px; }
+.community-diff-pics > * { border: 1px solid var(--border); border-radius: 4px; background: #fff; }
+.badge.differs { background: color-mix(in srgb, #e90 22%, transparent); }
 .community-item.wide { grid-template-columns: auto 120px minmax(0, 1fr); }
 .community-item .badge.pending { background: #ddf4ff; color: #0969da; }

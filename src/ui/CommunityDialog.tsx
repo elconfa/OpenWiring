@@ -7,7 +7,7 @@ import { useStore } from '../model/store';
 import { kvGet, kvSet } from '../io/storage';
 import { COMMUNITY_REPO, COMMUNITY_SITE, DECLARATION, installedSymbol, localStates, remoteStates } from '../model/community';
 import {
-  installedPart, installedTitleBlock, localParts, localTitleBlocks, remoteParts, remoteTitleBlocks, repoFiles, shareItems, sharePayloadParts,
+  installedPart, installedTitleBlock, localParts, localTitleBlocks, mergeCommunityPart, remoteParts, remoteTitleBlocks, repoFiles, shareItems, sharePayloadParts, sharedPart,
   submissionUrl, tooBigForIssue, type ItemKind, type LibraryIndex,
 } from '../model/communityItems';
 import { accountAvailable, fetchIndex, fetchItemText, forgetToken, me, savedToken, sendPullRequest, startLogin, waitLogin, type DeviceCode } from '../io/communityNet';
@@ -15,6 +15,8 @@ import { SymbolPreview } from './SymbolLibrary';
 import { getSymbol } from '../model/geometry';
 import type { Part, SymbolDef, TitleBlockTemplate } from '../model/types';
 import { tx, tn } from '../i18n/ui';
+import { diffItems, type FieldChange } from '../model/itemDiff';
+import { withFullParts } from './partsDbSync';
 
 const openUrl = (u: string) => { window.open(u, '_blank', 'noopener'); };
 /** Simboli personali con il loro id nella comunità (già condivisi o collegati), per confrontare gli articoli */
@@ -24,7 +26,7 @@ const symbolMapOf = (ls: Awaited<ReturnType<typeof localStates>>) => new Map(ls.
 }));
 const STATE_LABEL: Record<string, string> = {
   new: tn('nuovo'), update: tn('aggiornato'), installed: tn('installato'), conflict: tn('aggiornato (hai una copia modificata)'),
-  present: tn('già nella tua libreria (stesso codice)'), modified: tn('modificato'), shared: tn('già nella comunità'), pending: tn('inviato, in attesa di approvazione'),
+  present: tn('già nella tua libreria (stesso codice)'), differs: tn('già nella tua libreria, con dati diversi'), modified: tn('modificato'), shared: tn('già nella comunità'), pending: tn('inviato, in attesa di approvazione'),
 };
 const KIND_LABEL: Record<ItemKind, string> = { symbols: tn('Simboli'), titleblocks: tn('Cartigli'), parts: tn('Articoli') };
 const KINDS: ItemKind[] = ['symbols', 'titleblocks', 'parts'];
@@ -53,7 +55,7 @@ function CommunityBody() {
         <span className="tabs-sep" />
         {KINDS.map(k => <button key={k} className={`kind${kind === k ? ' on' : ''}`} onClick={() => setKind(k)}>{tx(KIND_LABEL[k])}{index ? ` (${index[k].length})` : ''}</button>)}
         <span className="muted small" style={{ marginLeft: 'auto' }}>
-          {tx('Libreria {0}, licenza CC BY 4.0', COMMUNITY_REPO)} · <a href={COMMUNITY_SITE} onClick={e => { e.preventDefault(); openUrl(COMMUNITY_SITE); }}>{tx('galleria')}</a>
+          {tx('Libreria {0}, licenza CC BY 4.0 (articoli di OpenECraft: Apache-2.0)', COMMUNITY_REPO)} · <a href={COMMUNITY_SITE} onClick={e => { e.preventDefault(); openUrl(COMMUNITY_SITE); }}>{tx('galleria')}</a>
         </span>
       </div>
       {error && <p className="warn small">{error}</p>}
@@ -65,16 +67,20 @@ function CommunityBody() {
   );
 }
 
-interface Row { key: string; state: string; title: string; sub: string; extra?: string; img?: string; node?: ReactNode; search: string; maker?: string; blocked?: string; warn?: string }
+interface Row { local?: SymbolDef | Part; key: string; state: string; title: string; sub: string; extra?: string; img?: string; node?: ReactNode; search: string; maker?: string; blocked?: string; warn?: string }
 
-function Item({ r, checked, disabled, onToggle, wide }: { r: Row; checked: boolean; disabled: boolean; onToggle: () => void; wide?: boolean }) {
+/** Stati con una versione propria da confrontare */
+const COMPARABLE = new Set(['update', 'conflict', 'differs']);
+
+function Item({ r, checked, disabled, onToggle, wide, onDiff }: { r: Row; checked: boolean; disabled: boolean; onToggle: () => void; wide?: boolean; onDiff?: () => void }) {
   return (
     <label className={`community-item${r.blocked ? ' blocked' : ''}${checked ? ' on' : ''}${wide ? ' wide' : ''}`} title={r.blocked ?? r.warn ?? r.title}>
       <input type="checkbox" checked={checked && !disabled} disabled={disabled} onChange={onToggle} />
       {r.img ? <img src={r.img} alt="" width={wide ? 120 : 56} height={wide ? 30 : 56} loading="lazy" /> : <span className="community-thumb">{r.node}</span>}
       <span><b>{r.title}</b>{r.sub && <span className="muted small">{r.sub}</span>}{r.extra && <span className="muted small">{r.extra}</span>}
         <span className={`badge ${r.blocked ? 'blocked' : r.state}`}>{r.blocked ?? tx(STATE_LABEL[r.state] ?? r.state)}</span>
-        {r.warn && !r.blocked && <span className="badge modified">{r.warn}</span>}</span>
+        {r.warn && !r.blocked && <span className="badge modified">{r.warn}</span>}
+        {onDiff && <button className="mini" onClick={e => { e.preventDefault(); e.stopPropagation(); onDiff(); }} title={tx('Confronta la tua versione con quella della comunità')}>{tx('Differenze')}</button>}</span>
     </label>
   );
 }
@@ -90,18 +96,19 @@ function GetTab({ index, kind }: { index: LibraryIndex; kind: ItemKind }) {
   const [mk, setMk] = useState('');
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState('');
-  useEffect(() => { setSel(new Set()); setMk(''); }, [kind]);
+  const [diff, setDiff] = useState<{ title: string; changes: FieldChange[]; sym?: SymbolDef; img?: string } | null>(null);
+  useEffect(() => { setSel(new Set()); setMk(''); setDiff(null); }, [kind]);
   useEffect(() => {
     setRows(null);
-    if (kind === 'symbols') void remoteStates(index.symbols, symbolLibrary).then(l => setRows(l.map(({ entry: e, state }) => ({
-      key: e.id, state, title: e.name, sub: `${e.category} · ${e.author}`, extra: e.maker ? [e.maker, e.series].filter(Boolean).join(' · ') : undefined,
+    if (kind === 'symbols') void remoteStates(index.symbols, symbolLibrary).then(l => setRows(l.map(({ entry: e, state, local }) => ({
+      key: e.id, state, local, title: e.name, sub: `${e.category} · ${e.author}`, extra: e.maker ? [e.maker, e.series].filter(Boolean).join(' · ') : undefined,
       img: COMMUNITY_SITE + e.preview, maker: e.maker, search: `${e.name} ${e.category} ${e.author} ${e.description} ${e.func} ${(e.keywords ?? []).join(' ')} ${e.maker ?? ''} ${e.series ?? ''}`,
     }))));
     else if (kind === 'titleblocks') void remoteTitleBlocks(index.titleblocks, tbLibrary).then(l => setRows(l.map(({ entry: e, state }) => ({
       key: e.id, state, title: e.name, sub: e.author, img: COMMUNITY_SITE + e.preview, search: `${e.name} ${e.author}`,
     }))));
-    else void localStates(symbolLibrary, index.symbols).then(ls => remoteParts(index.parts, parts, symbolMapOf(ls))).then(l => setRows(l.map(({ entry: e, state }) => ({
-      key: e.id, state, title: e.partNr, sub: [e.manufacturer, e.descr1].filter(Boolean).join(' · '), extra: e.author,
+    else void localStates(symbolLibrary, index.symbols).then(ls => remoteParts(index.parts, parts, symbolMapOf(ls))).then(l => setRows(l.map(({ entry: e, state, local }) => ({
+      key: e.id, state, local, title: e.partNr, sub: [e.manufacturer, e.descr1].filter(Boolean).join(' · '), extra: e.author,
       img: e.preview ? COMMUNITY_SITE + e.preview : undefined, maker: e.manufacturer || undefined, search: `${e.partNr} ${e.manufacturer} ${e.typeNr} ${e.descr1} ${e.productGroup} ${e.author}`,
     }))));
   }, [index, kind, symbolLibrary, tbLibrary, parts]);
@@ -114,7 +121,14 @@ function GetTab({ index, kind }: { index: LibraryIndex; kind: ItemKind }) {
       if (kind === 'symbols') {
         const states = new Map(rows.map(r => [r.key, r.state]));
         const out: SymbolDef[] = [];
-        for (const e of index.symbols.filter(x => sel.has(x.id))) { setBusy(tx('Scarico «{0}»…', e.name)); out.push(installedSymbol(e, await fetchItemText(e, e.name), { copy: states.get(e.id) === 'conflict' })); }
+        const locals = new Map(rows.map(r => [r.key, r.local as SymbolDef | undefined]));
+        for (const e of index.symbols.filter(x => sel.has(x.id))) {
+          setBusy(tx('Scarico «{0}»…', e.name));
+          const got = installedSymbol(e, await fetchItemText(e, e.name), { copy: states.get(e.id) === 'conflict' });
+          // Proprio simbolo con lo stesso nome: si aggiorna lui (stesso id, i progetti lo ritrovano) e si collega
+          const own = states.get(e.id) === 'differs' ? locals.get(e.id) : undefined;
+          out.push(own ? { ...got, id: own.id, category: own.category, ...(own.source ? { source: own.source } : { source: undefined }), ...(own.replaces ? { replaces: own.replaces } : {}) } : got);
+        }
         st().addSymbolsToLibrary(out, tx('libreria della comunità'));
       } else if (kind === 'titleblocks') {
         const out: TitleBlockTemplate[] = [];
@@ -122,16 +136,28 @@ function GetTab({ index, kind }: { index: LibraryIndex; kind: ItemKind }) {
         st().addTitleBlocksToLibrary(out);
         st().logMsg(tx('{0} cartigli installati dalla libreria della comunità', out.length));
       } else {
-        const out: Part[] = [], syms: SymbolDef[] = [];
+        const out: Part[] = [], syms: SymbolDef[] = [], renames: [string, string][] = [], renamed: Part[] = [];
+        const locals = new Map(rows.map(r => [r.key, r.local as Part | undefined]));
+        const owns = await withFullParts(rows.filter(r => sel.has(r.key) && r.local).map(r => r.local as Part), true);
         for (const e of index.parts.filter(x => sel.has(x.id))) {
           setBusy(tx('Scarico «{0}»…', e.partNr));
-          out.push(installedPart(e, await fetchItemText(e, e.partNr)));
+          const got = installedPart(e, await fetchItemText(e, e.partNr));
+          // Aggiornamento di un articolo che hai già: restano i tuoi dati privati; codice cambiato: si rinomina
+          const l = locals.get(e.id);
+          const own = l && owns.find(p => p.partNr === l.partNr);
+          const merged = own ? mergeCommunityPart(own, got) : got;
+          if (own && own.partNr !== merged.partNr) { renames.push([own.partNr, merged.partNr]); renamed.push({ ...merged, partNr: own.partNr }); }
+          else out.push(merged);
           // Il simbolo della comunità collegato si installa insieme all'articolo, se manca
           const se = e.symbolId?.startsWith('comm:') ? index.symbols.find(s => s.id === e.symbolId) : undefined;
           if (se && !symbolLibrary.some(s => s.id === se.id || s.community?.id === se.id) && !syms.some(s => s.id === se.id)) syms.push(installedSymbol(se, await fetchItemText(se, se.name)));
         }
         if (syms.length) st().addSymbolsToLibrary(syms, tx('libreria della comunità'));
-        st().addPartsToLibrary(out, tx('libreria della comunità'));
+        if (renames.length) {
+          const refs = st().renamePartNumbers(renames, renamed);
+          st().logMsg(tx('{0} articoli aggiornati con il codice nuovo della comunità ({1}){2}', renames.length, renames.map(([a, b]) => `${a} → ${b}`).join(', '), refs ? tx('; {0} riferimenti cambiati nel progetto aperto', refs) : ''));
+        }
+        if (out.length) st().addPartsToLibrary(out, tx('libreria della comunità'));
       }
       setSel(new Set());
     } catch (e) {
@@ -139,7 +165,24 @@ function GetTab({ index, kind }: { index: LibraryIndex; kind: ItemKind }) {
     }
     setBusy('');
   };
-  const fresh = rows.filter(r => r.state === 'new' || r.state === 'update' || r.state === 'conflict').length;
+  /** Differenze tra la propria versione e quella della comunità */
+  const showDiff = async (r: Row) => {
+    try {
+      setBusy(tx('Confronto «{0}»…', r.title));
+      if (kind === 'symbols') {
+        const e = index.symbols.find(x => x.id === r.key)!, l = r.local as SymbolDef;
+        const remote = installedSymbol(e, await fetchItemText(e, e.name));
+        setDiff({ title: e.name, changes: diffItems(l as unknown as Record<string, unknown>, remote as unknown as Record<string, unknown>), sym: l, img: COMMUNITY_SITE + e.preview });
+      } else if (kind === 'parts') {
+        const e = index.parts.find(x => x.id === r.key)!;
+        const [own] = await withFullParts([r.local as Part], false);
+        const remote = installedPart(e, await fetchItemText(e, e.partNr));
+        setDiff({ title: e.partNr, changes: diffItems(sharedPart(own, ''), sharedPart(remote, '')) });
+      }
+    } catch (err) { st().logMsg((err as Error).message, 'error'); }
+    setBusy('');
+  };
+  const fresh = rows.filter(r => r.state === 'new' || r.state === 'update' || r.state === 'conflict' || r.state === 'differs').length;
   return (
     <>
       <div className="community-bar">
@@ -154,12 +197,34 @@ function GetTab({ index, kind }: { index: LibraryIndex; kind: ItemKind }) {
         <span className="muted small">{tx('{0} nella comunità, {1} nuovi o aggiornati per te', rows.length, fresh)}</span>
       </div>
       <div className={`community-list${kind === 'titleblocks' ? ' wide' : ''}`}>
-        {shown.map(r => <Item key={r.key} r={r} wide={kind === 'titleblocks'} checked={sel.has(r.key)} disabled={r.state === 'installed' || r.state === 'present'} onToggle={() => toggle(r.key)} />)}
+        {shown.map(r => <Item key={r.key} r={r} wide={kind === 'titleblocks'} checked={sel.has(r.key)} disabled={r.state === 'installed' || r.state === 'present'} onToggle={() => toggle(r.key)}
+          onDiff={r.local && COMPARABLE.has(r.state) && kind !== 'titleblocks' ? () => void showDiff(r) : undefined} />)}
         {!shown.length && <p className="muted">{rows.length ? tx('Hai già tutto quello che c\'è nella comunità.') : tx('Questa parte della libreria della comunità è ancora vuota: condividi i tuoi!')}</p>}
       </div>
+      {diff && (
+        <div className="community-diff">
+          <div className="community-bar">
+            <b>{tx('Differenze: {0}', diff.title)}</b>
+            <span className="muted small">{tx('a sinistra la tua versione, a destra quella della comunità')}</span>
+            <button className="mini" style={{ marginLeft: 'auto' }} onClick={() => setDiff(null)}>✕</button>
+          </div>
+          {diff.sym && (
+            <div className="community-diff-pics">
+              <SymbolPreview sym={diff.sym} size={120} />
+              <img src={diff.img} alt="" width={120} height={120} />
+            </div>
+          )}
+          {diff.changes.length ? (
+            <table className="grid">
+              <thead><tr><th>{tx('Campo')}</th><th>{tx('La tua versione')}</th><th>{tx('Comunità')}</th></tr></thead>
+              <tbody>{diff.changes.map(c => <tr key={c.path}><td>{tx(c.label)}</td><td className="del">{c.before ?? '—'}</td><td className="ins">{c.after ?? '—'}</td></tr>)}</tbody>
+            </table>
+          ) : <p className="muted small">{tx('Nessuna differenza nei dati condivisi.')}</p>}
+        </div>
+      )}
       <div className="community-bar">
         <span className="muted small">{busy || (kind === 'symbols' ? tx('I simboli vanno nella cartella «Comunità» della tua libreria. Sono forniti così come sono: controllali prima di usarli in un progetto.')
-          : kind === 'parts' ? tx('Gli articoli portano con sé il simbolo collegato. Un codice che hai già non viene sovrascritto. Controlla i dati sulla documentazione del produttore.')
+          : kind === 'parts' ? tx('Gli articoli portano con sé il simbolo collegato. Un codice che hai già si aggiorna solo se lo scegli (prima guarda le Differenze): restano prezzo, fornitore, foto e attributi tuoi. Controlla i dati sulla documentazione del produttore.')
           : tx('I cartigli si aggiungono ai tuoi cartigli personali. Sono forniti così come sono.'))}</span>
         <button className="primary" style={{ marginLeft: 'auto' }} disabled={!sel.size || !!busy} onClick={() => void install()}>{tx('Installa ({0})', sel.size)}</button>
       </div>

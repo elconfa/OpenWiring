@@ -29,9 +29,9 @@ interface Request {
 let show: ((r: Request) => void) | undefined;
 
 /** Chiede uno o più testi; restituisce null se l'utente annulla */
-export function ask(title: string, fields: AskField[]): Promise<string[] | null> {
+export function ask(title: string, fields: AskField[], message?: string): Promise<string[] | null> {
   return new Promise(resolve => {
-    if (show) show({ title, fields, resolve });
+    if (show) show({ title, fields, resolve, ...(message ? { message } : {}) });
     else resolve(null);
   });
 }

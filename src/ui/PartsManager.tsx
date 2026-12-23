@@ -144,6 +144,8 @@ export function PartsManager() {
           <button onClick={() => void A.exportPartsXlsx()} title={tx('Tutti gli articoli in un foglio Excel, da modificare e reimportare')}>{tx('Esporta Excel')}</button>
           <button onClick={() => void A.importPartsXlsx()} title={tx('Aggiunge e aggiorna gli articoli dal foglio Excel (colonna «Codice articolo» come chiave)')}>{tx('Importa Excel')}</button>
           <button onClick={A.exportParts}>{tx('Esporta XML (formato EPLAN)')}</button>
+          <button onClick={() => void A.addMakerPrefixes(removable.map(p => p.partNr))} title={tx('Mette davanti ai codici degli articoli elencati il prefisso del produttore (ABB., SIE., SCH., WEI.…), come nei cataloghi di OpenECraft e negli articoli EDZ')}>{tx('Prefisso del produttore…')}</button>
+          <button onClick={() => void A.exportOpenEcraft(removable.map(p => p.partNr))} title={tx('Gli articoli scritti da te, nel formato dei cataloghi di OpenECraft (ZIP con catalog.json e un file per articolo), con licenza e scheda tecnica')}>{tx('Esporta per OpenECraft…')}</button>
           {db && <button onClick={() => void A.exportPartsDb(removable.map(p => p.partNr))} title={tx('Gli articoli elencati, con foto e attributi, in un file SQLite da portare su un altro computer')}>{tx('Esporta libreria…')}</button>}
           {db && <button onClick={() => void A.importPartsDb()} title={tx('Articoli da un file della libreria (SQLite): quelli con lo stesso codice si sostituiscono')}>{tx('Importa libreria…')}</button>}
           {db && <button onClick={() => void window.elettro?.partsOpen?.()} title={tx('Mostra il file del database degli articoli')}>{tx('Database…')}</button>}

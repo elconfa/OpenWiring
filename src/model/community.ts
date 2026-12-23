@@ -111,19 +111,27 @@ export async function localStates(library: SymbolDef[], index: CommunityEntry[])
   return out;
 }
 
-export type RemoteState = 'new' | 'update' | 'installed' | 'conflict';
+/** differs: un proprio simbolo non collegato con lo stesso nome e la stessa categoria, ma disegno o dati diversi */
+export type RemoteState = 'new' | 'update' | 'installed' | 'conflict' | 'differs';
 
 /**
  * Simboli della comunità rispetto alla libreria personale: nuovo, aggiornato (la copia locale non è
- * stata modificata), installato, o cambiato da entrambe le parti (conflict: si installa come copia)
+ * stata modificata), installato, cambiato da entrambe le parti (conflict: si installa come copia) o
+ * diverso da un proprio simbolo con lo stesso nome non ancora collegato (differs: si aggiorna quello)
  */
 export async function remoteStates(index: CommunityEntry[], library: SymbolDef[]): Promise<{ entry: CommunityEntry; state: RemoteState; local?: SymbolDef }[]> {
   const byId = new Map(library.filter(s => s.community).map(s => [s.community!.id, s]));
   const hashes = new Set([...(await Promise.all(library.map(s => canonicalHash(s)))), ...(await Promise.all(library.map(shareHash)))]);
+  const own = library.filter(s => !s.community && !s.hidden);
   const out = [];
   for (const entry of index) {
     const local = byId.get(entry.id);
-    if (!local) { out.push({ entry, state: (hashes.has(entry.h) ? 'installed' : 'new') as RemoteState }); continue; }
+    if (!local) {
+      if (hashes.has(entry.h)) { out.push({ entry, state: 'installed' as RemoteState }); continue; }
+      const named = own.find(s => s.name.trim().toLowerCase() === entry.name.trim().toLowerCase() && shareCategory(s) === entry.category);
+      out.push(named ? { entry, state: 'differs' as RemoteState, local: named } : { entry, state: 'new' as RemoteState });
+      continue;
+    }
     if (local.community!.h === entry.h) { out.push({ entry, state: 'installed' as RemoteState, local }); continue; }
     const localH = await canonicalHash(local), cur = await shareHash(local);
     const base = local.community!.lh ?? local.community!.h;

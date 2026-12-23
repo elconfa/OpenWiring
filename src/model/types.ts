@@ -190,6 +190,11 @@ export interface SymbolDef {
   func?: string;
   /** Numero del simbolo nella norma IEC 60617 (es. S00227), se lo è */
   iec60617?: string;
+  /**
+   * Indirizzo web della scheda tecnica o del manuale pubblico del dispositivo da cui è disegnato il
+   * simbolo (frontali di schede PLC, controllori, robot…): va con il simbolo nella libreria della comunità
+   */
+  datasheet?: string;
   /** Id di altri simboli unificati con questo (doppioni): i progetti che li usano passano a questo */
   aliases?: string[];
   /** Simbolo che non compare nell'elenco della libreria (es. i canali dei gruppi I/O PLC) */

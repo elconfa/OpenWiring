@@ -2,6 +2,11 @@
 import { fittedProject } from '../model/notFitted';
 import { proposePageName } from '../model/pages';
 import { withFullParts, flushParts, applyFromDb, shrinkPicture } from './partsDbSync';
+import { prefixChanges } from '../model/partPrefix';
+import { kvGet } from '../io/storage';
+import { openEcraftZip } from '../io/openecraftExport';
+import { partBlock } from '../model/communityItems';
+import { isWebDoc } from '../model/partDocs';
 import { parseCommercialCsv, mergeCommercial } from '../io/commercialCsv';
 import type { Part } from '../model/types';
 import { samePath, useStore, emptyProject } from '../model/store';
@@ -422,6 +427,53 @@ export async function deletePart(partNr: string): Promise<boolean> {
   s.logMsg(fromProject && inLibrary ? tx('Articolo {0} eliminato dalla libreria e dal progetto', partNr)
     : fromProject ? tx('Articolo {0} tolto dal progetto', partNr) : tx('Articolo {0} eliminato dalla libreria (il progetto aperto ne conserva una copia)', partNr));
   return true;
+}
+
+/**
+ * Prefisso del produttore nei codici degli articoli elencati che non l'hanno (OT40F4 → ABB.OT40F4): si
+ * sceglie quali cambiare; i riferimenti del progetto aperto seguono, i progetti salvati tengono la loro copia.
+ */
+export async function addMakerPrefixes(partNrs: string[]): Promise<number> {
+  const s = st();
+  const listed = new Set(partNrs);
+  const changes = prefixChanges(s.library.filter(p => listed.has(p.partNr)));
+  if (!changes.length) { s.logMsg(tx('Tutti gli articoli elencati hanno già il prefisso del produttore (o non hanno il produttore)')); return 0; }
+  const picked = await askChecks(tx('Prefisso del produttore'),
+    tx('{0} codici senza il prefisso del produttore. Il codice nuovo vale nella libreria e nel progetto aperto; i progetti salvati tengono la loro copia dell\'articolo con il codice vecchio. Tipo e numero d\'ordine non cambiano.', changes.length),
+    changes.map(c => ({ label: `${c.from}  →  ${c.to}`, checked: true, group: c.manufacturer })), tx('Cambia i codici'));
+  if (!picked) return 0;
+  const chosen = changes.filter((_, i) => picked[i]);
+  if (!chosen.length) return 0;
+  const full = await withFullParts(s.library.filter(p => chosen.some(c => c.from === p.partNr)), true);
+  const refs = st().renamePartNumbers(chosen.map(c => [c.from, c.to]), full);
+  st().logMsg(refs ? tx('{0} codici con il prefisso del produttore; {1} riferimenti cambiati nel progetto aperto', chosen.length, refs) : tx('{0} codici con il prefisso del produttore', chosen.length));
+  return chosen.length;
+}
+
+/**
+ * Articoli elencati nel formato dei cataloghi di OpenECraft (ZIP da importare nel loro programma o da
+ * inviare al loro server): solo quelli scritti a mano, con la licenza scelta e le schede tecniche.
+ */
+export async function exportOpenEcraft(partNrs: string[]): Promise<void> {
+  const s = st();
+  const listed = new Set(partNrs);
+  const mine = s.library.filter(p => listed.has(p.partNr));
+  const ok = mine.filter(p => !partBlock(p));
+  if (!ok.length) { s.logMsg(tx('Nessun articolo da esportare: si esportano solo gli articoli scritti da te (non quelli importati da EDZ, XML, listini o OpenECraft)'), 'warn'); return; }
+  const author = (await kvGet<string>('communityAuthor'))?.trim() ?? '';
+  const r = await ask(tx('Esporta per OpenECraft'), [
+    { label: tx('Nome del catalogo'), value: 'OpenWiring community' },
+    { label: tx('Licenza e fonte dei dati (va in ogni articolo)'), value: `Apache-2.0${author ? `, ${author}` : ''}, from the manufacturers' public data sheets` },
+  ], tx('{0} articoli scritti da te ({1} importati restano fuori). OpenECraft chiede per ogni articolo la licenza e la fonte: la scheda tecnica pubblica del produttore. {2} articoli non hanno ancora il link della scheda tecnica.',
+    ok.length, mine.length - ok.length, ok.filter(p => !(p.docs ?? []).some(d => isWebDoc(d.path))).length));
+  if (!r) return;
+  const name = r[0].trim() || 'OpenWiring community', licence = r[1].trim();
+  if (!licence) { s.logMsg(tx('Scrivi la licenza: OpenECraft non accetta articoli senza'), 'warn'); return; }
+  const id = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'openwiring';
+  const full = await withFullParts(ok, false);
+  const { zip, count, skipped } = await openEcraftZip(full, { id, name, licence });
+  const saved = await saveFile(`${id}.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }]);
+  if (saved !== undefined || !window.elettro) s.logMsg(tx('{0} articoli esportati per OpenECraft{1}', count, skipped.length ? tx(' ({0} doppioni scartati: {1})', skipped.length, skipped.join(', ')) : ''));
 }
 
 export async function removeListedParts(partNrs: string[], filtered: boolean): Promise<boolean> {

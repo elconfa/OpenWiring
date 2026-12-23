@@ -1,7 +1,8 @@
 // Libreria della comunità: cartigli (titleblocks/) e articoli (parts/), e l'invio unico che mette insieme
 // simboli, cartigli e articoli. Un articolo collegato a un simbolo personale porta con sé il simbolo
 // (se si può condividere); i campi degli articoli sono solo quelli scritti dall'utente: niente prezzi,
-// fornitori, foto, documenti o attributi dei cataloghi.
+// fornitori, foto, file o attributi dei cataloghi. Dei documenti vanno solo gli indirizzi web (schede
+// tecniche e manuali pubblici del costruttore), la fonte dei dati dell'articolo.
 import type { Part, SymbolDef, TitleBlockTemplate } from './types';
 import { BUILTIN_SYMBOLS } from './symbols';
 import {
@@ -9,6 +10,7 @@ import {
   repoSafeName, shareBlock, shareCategory, sharedSymbol, type CommunityEntry,
 } from './community';
 import { tx } from '../i18n/ui';
+import { isWebDoc } from './partDocs';
 
 export interface TitleBlockEntry { id: string; path: string; preview: string; name: string; author: string; license: string; h: string; updated?: string }
 export interface PartEntry {
@@ -27,6 +29,16 @@ export type ItemKind = keyof LibraryIndex;
 export const IMPORTED_PART = /\.(xml|edz|zip|csv|xlsx?|html?)\b|EPLAN|Data Portal|\bEDZ\b|^Excel$/i;
 /** Campi degli articoli che si condividono */
 const PART_FIELDS = ['partNr', 'typeNr', 'orderNr', 'manufacturer', 'descr1', 'descr2', 'productGroup', 'width', 'height', 'depth', 'weight', 'powerLoss', 'symbolId', 'functionTemplates', 'cable', 'kit', 'connectorType', 'terminal'] as const;
+/** Documenti condivisi: al massimo 10 indirizzi web con nome e tipo */
+const MAX_DOCS = 10;
+export const sharedDocs = (docs: Part['docs']) => {
+  // Come scripts/lib.mjs del repository: solo https, senza spazi
+  const web = (docs ?? []).filter(d => /^https:\/\/[^\s"'<>]+$/i.test(d.path) && d.path.length <= 500).slice(0, MAX_DOCS)
+    .map(d => ({ name: d.name.slice(0, 120) || d.path, path: d.path, ...(d.kind ? { kind: d.kind } : {}) }));
+  return web.length ? web : undefined;
+};
+/** Articoli presi dai cataloghi di OpenECraft: sono già nella libreria della comunità, con la loro licenza */
+export const OPENECRAFT_PART = /^OpenECraft\b/;
 const BUILTIN = new Set(BUILTIN_SYMBOLS.map(s => s.id));
 const safePath = (p: unknown, dir: string) => typeof p === 'string' && p.startsWith(`${dir}/`) && !p.includes('..');
 
@@ -67,12 +79,15 @@ export function installedTitleBlock(e: TitleBlockEntry, text: string): TitleBloc
 /** Perché un articolo non si può condividere */
 export function partBlock(p: Part): string | undefined {
   if (p.source && IMPORTED_PART.test(p.source)) return tx('importato ({0}): si condividono solo gli articoli scritti da te', p.source);
+  if (p.source && OPENECRAFT_PART.test(p.source)) return tx('articolo di OpenECraft: è già nella libreria della comunità con la sua licenza');
   return undefined;
 }
 
 export function sharedPart(p: Part, author: string, symbolId?: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const k of PART_FIELDS) if (p[k] !== undefined && p[k] !== '') out[k] = p[k];
+  const docs = sharedDocs(p.docs);
+  if (docs) out.docs = docs;
   if (symbolId) out.symbolId = symbolId; else delete out.symbolId;
   if (!out.functionTemplates) out.functionTemplates = [];
   const own = p.community && p.community.author?.trim().toLowerCase() === author.trim().toLowerCase();
@@ -86,12 +101,21 @@ export function installedPart(e: PartEntry, text: string): Part {
   if (j.format !== 'openwiring-articolo' || typeof j.partNr !== 'string') throw new Error(tx('{0}: non è un articolo OpenWiring', e.path));
   const p: Part = { partNr: j.partNr, functionTemplates: [], attrs: {}, source: COMMUNITY_SOURCE, community: { id: e.id, h: e.h, author: j.community?.author ?? e.author } };
   for (const k of PART_FIELDS) if (j[k] !== undefined && k !== 'partNr') (p as unknown as Record<string, unknown>)[k] = j[k];
+  const docs = Array.isArray(j.docs) ? sharedDocs((j.docs as Part['docs'])!.filter(d => d && typeof d.path === 'string' && typeof d.name === 'string')) : undefined;
+  if (docs) p.docs = docs;
+  // Dati presi da un altro progetto (es. OpenECraft, Apache-2.0): la licenza e la fonte restano scritte
+  const c = j.community as { license?: string; upstream?: string } | undefined;
+  if (c?.license && c.license !== COMMUNITY_LICENSE) p.attrs = { Licenza: c.license, ...(c.upstream ? { Fonte: c.upstream } : {}) };
   return p;
 }
 
 // --- Stati rispetto alla comunità ---
 
-export type ItemState = 'new' | 'update' | 'installed' | 'conflict' | 'present';
+/**
+ * differs: stesso produttore e codice già nella propria libreria, non collegato alla comunità e con dati
+ * diversi (si può aggiornare, guardando prima le differenze)
+ */
+export type ItemState = 'new' | 'update' | 'installed' | 'conflict' | 'present' | 'differs';
 const hashOf = (x: Record<string, unknown>) => canonicalHash(x);
 
 /** Cartigli della comunità rispetto ai propri */
@@ -111,17 +135,46 @@ export async function remoteTitleBlocks(index: TitleBlockEntry[], local: TitleBl
 export type SymbolMap = Map<string, string>;
 const mapSym = (id: string | undefined, m?: SymbolMap) => (id ? m?.get(id) ?? id : undefined);
 
-/** Articoli della comunità rispetto alla libreria: un codice già presente non si sovrascrive («present») */
-export async function remoteParts(index: PartEntry[], local: Part[], symbolMap?: SymbolMap): Promise<{ entry: PartEntry; state: ItemState }[]> {
+/**
+ * Articoli della comunità rispetto alla libreria. Si riconoscono dall'id della comunità (anche con il codice
+ * cambiato, es. con il prefisso del produttore) o dal codice; un codice già presente non collegato è
+ * «installed» se ha gli stessi dati, altrimenti «differs» (non si sovrascrive senza sceglierlo).
+ */
+export async function remoteParts(index: PartEntry[], local: Part[], symbolMap?: SymbolMap): Promise<{ entry: PartEntry; state: ItemState; local?: Part }[]> {
   const byNr = new Map(local.map(p => [p.partNr.trim().toLowerCase(), p]));
+  const byId = new Map(local.filter(p => p.community).map(p => [p.community!.id, p]));
   return Promise.all(index.map(async entry => {
-    const l = byNr.get(entry.partNr.trim().toLowerCase());
+    const l = byId.get(entry.id) ?? byNr.get(entry.partNr.trim().toLowerCase());
     if (!l) return { entry, state: 'new' as ItemState };
-    if (l.community?.id !== entry.id) return { entry, state: 'present' as ItemState };
-    if (l.community.h === entry.h) return { entry, state: 'installed' as ItemState };
-    const h = await hashOf(sharedPart(l, '', mapSym(l.symbolId, symbolMap)));
-    return { entry, state: (h === entry.h ? 'installed' : h === (l.community.lh ?? l.community.h) ? 'update' : 'conflict') as ItemState };
+    const h = () => hashOf(sharedPart(l, '', mapSym(l.symbolId, symbolMap)));
+    if (l.community?.id !== entry.id) {
+      if (l.community) return { entry, state: 'present' as ItemState, local: l };
+      return { entry, state: ((await h()) === entry.h ? 'installed' : 'differs') as ItemState, local: l };
+    }
+    if (l.community.h === entry.h && l.partNr === entry.partNr) return { entry, state: 'installed' as ItemState, local: l };
+    const lh = await h();
+    return { entry, state: (lh === entry.h ? 'installed' : lh === (l.community.lh ?? l.community.h) ? 'update' : 'conflict') as ItemState, local: l };
   }));
+}
+
+/**
+ * Articolo della comunità installato sopra quello proprio (aggiornamento): i campi condivisi vengono dalla
+ * comunità, restano i dati propri (prezzo, fornitore, foto, attributi, note, file PDF collegati)
+ */
+export function mergeCommunityPart(own: Part, remote: Part): Part {
+  const out: Part = { ...own };
+  for (const k of PART_FIELDS) delete (out as unknown as Record<string, unknown>)[k];
+  for (const k of PART_FIELDS) if (remote[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = remote[k];
+  out.partNr = remote.partNr;
+  out.functionTemplates = remote.functionTemplates ?? [];
+  const files = (own.docs ?? []).filter(d => !isWebDoc(d.path));
+  const docs = [...files, ...(remote.docs ?? []).filter(d => !files.some(f => f.path === d.path))];
+  if (docs.length) out.docs = docs; else delete out.docs;
+  out.attrs = { ...own.attrs, ...remote.attrs };
+  out.community = remote.community;
+  // Articolo proprio aggiornato dalla comunità: resta proprio (si può ancora condividere)
+  if (!own.source || own.source === COMMUNITY_SOURCE) out.source = remote.source; else out.source = own.source;
+  return out;
 }
 
 export type ShareState = 'new' | 'modified' | 'shared' | 'pending';

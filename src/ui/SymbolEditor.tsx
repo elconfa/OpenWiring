@@ -14,7 +14,8 @@ import { placeableTexts, textPlace } from '../model/symbolTexts';
 import { BUILTIN_SYMBOLS } from '../model/symbols';
 import { TB_AREA, TB_PLACEHOLDERS, fillTitleText, placeholderValues } from '../model/titleBlocks';
 import { dxfToPrims, dxfSymbolInfo, dxfSymbolPrims } from '../io/dxfImport';
-import { openFiles } from '../io/fileio';
+import { openFiles, openDocument } from '../io/fileio';
+import { isWebDoc } from '../model/partDocs';
 import { setEditorDirty } from './editorDirty';
 import { ask, askText, askChoice, askConfirm } from './Ask';
 import { ALIGN_MODES, DISTRIBUTE_MODES, alignDeltas, distributeDeltas, type AlignBox, type AlignMode, type DistributeAxis } from '../model/align';
@@ -1716,6 +1717,11 @@ export function SymbolEditor() {
                 <datalist id="sym-makers">{[...new Set([...st().symbolLibrary.map(x => x.maker), ...partsLib.map(p => p.manufacturer)].filter((x): x is string => !!x?.trim()))].sort().map(m => <option key={m} value={m} />)}</datalist>
               </td></tr>
               <tr><td className="prop-name">{tx('Serie')}</td><td className="prop-value"><input value={sym.series ?? ''} placeholder={tx('es. PLCnext, SIRIUS')} onChange={e => update({ series: e.target.value || undefined })} /></td></tr>
+              <tr><td className="prop-name" title={tx('Indirizzo web della scheda tecnica o del manuale pubblico da cui hai disegnato il simbolo: va con il simbolo nella libreria della comunità')}>{tx('Scheda tecnica (link)')}</td><td className="prop-value nowrap">
+                <input key={`ds-${sym.id}`} defaultValue={sym.datasheet ?? ''} placeholder="https://…" style={{ width: 'calc(100% - 46px)' }}
+                  onBlur={e => { const v = e.target.value.trim(); if (v === (sym.datasheet ?? '')) return; if (v && !isWebDoc(v)) { st().logMsg(tx('L\'indirizzo deve cominciare con http:// o https://'), 'warn'); return; } update({ datasheet: v || undefined }); }} />
+                <button className="mini" disabled={!sym.datasheet} onClick={() => sym.datasheet && void openDocument(sym.datasheet)}>{tx('Apri')}</button>
+              </td></tr>
               {(sym.source === 'DXF' || sym.source === DXF_OWN) ? (
                 <tr><td className="prop-name" title={tx('Solo i disegni tuoi si possono condividere nella libreria della comunità')}>{tx('Provenienza')}</td><td className="prop-value">
                   <select value={sym.source} onChange={e => update({ source: e.target.value })}>

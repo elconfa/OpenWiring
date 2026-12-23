@@ -118,11 +118,13 @@ describe('cartigli e articoli della comunità', () => {
     const it3 = await shareItems({ symbols: [], titleblocks: [], parts: [part({ symbolId: 'no' })] }, 'Mario', { symbolLibrary: [], index: empty });
     expect(it3.parts[0].symbolId).toBe('no');
   });
-  it('stati degli articoli: un codice già presente non si sovrascrive; installazione', async () => {
+  it('stati degli articoli: un codice già presente non si sovrascrive da solo; installazione', async () => {
     const h = 'h1';
     const e = { id: 'comm:part0001', path: 'parts/ACME/SPIA-24V.ecpart', partNr: 'SPIA-24V', manufacturer: 'ACME', typeNr: '', descr1: '', productGroup: '', author: 'Mario', license: 'CC-BY-4.0', h };
     expect((await remoteParts([e], []))[0].state).toBe('new');
-    expect((await remoteParts([e], [part()]))[0].state).toBe('present');
+    // Stesso codice, non collegato e con dati diversi: si aggiorna solo scegliendolo
+    expect((await remoteParts([e], [part()]))[0].state).toBe('differs');
+    expect((await remoteParts([e], [part({ community: { id: 'comm:altro0001', h: 'z' } })]))[0].state).toBe('present');
     const p = installedPart(e, JSON.stringify({ format: 'openwiring-articolo', id: e.id, partNr: 'SPIA-24V', manufacturer: 'ACME', price: 9, functionTemplates: [], community: { author: 'Mario' } }));
     expect(p).toMatchObject({ partNr: 'SPIA-24V', manufacturer: 'ACME', source: 'OpenWiring-library', community: { id: e.id, h } });
     expect(p.price).toBeUndefined();
