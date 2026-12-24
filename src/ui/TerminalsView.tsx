@@ -13,7 +13,7 @@ import { nextTerminal, freeTerminalNo } from '../model/terminals';
 import { ColSplitter } from './split';
 import { tx } from '../i18n/ui';
 import { EmptyState } from './EmptyState';
-import { importWmc, exportWmc } from './actions';
+import { importWmc, exportWmc, insertStripBlock } from './actions';
 import { startTerminalRow } from './terminalRowChooser';
 
 /**
@@ -146,6 +146,10 @@ export function TerminalsView() {
           <button onClick={() => void importWmc()} title={tx('Legge il file CAEdex di Weidmüller Configurator: articoli, ponticelli, separatori e morsetti in più delle morsettiere del progetto, e le morsettiere nuove')}>{tx('Da Weidmüller…')}</button>
           <button onClick={() => void exportWmc()} title={tx('Scrive le morsettiere del progetto in un file CAEdex da aprire in Weidmüller Configurator')}>{tx('Per Weidmüller…')}</button>
           <button onClick={() => st().setDialog('stripStyle')} title={tx('Testi e colonne delle pagine delle morsettiere (anche con il tasto destro sulla pagina)')}>{tx('Personalizza la lista…')}</button>
+          <label className="small nowrap" title={tx('Pagine delle morsettiere con i morsetti disegnati (piani, ponticelli a barra, graffe) e la tabella di cablaggio, invece dell\'elenco a righe')}>
+            <input type="checkbox" checked={project.settings?.stripStyle?.mode === 'graphic'}
+              onChange={e => st().updateSettings({ stripStyle: { ...st().project.settings?.stripStyle, mode: e.target.checked ? 'graphic' : undefined } })} /> {tx('morsetti disegnati')}</label>
+          <button disabled={!strip} onClick={() => void insertStripBlock(strip)} title={tx('Morsetti disegnati e tabella di cablaggio di questa morsettiera, come blocco nella pagina di schema corrente')}>{tx('Inserisci il disegno nella pagina')}</button>
         </div>
         {strip && (
           <div className="parts-toolbar">

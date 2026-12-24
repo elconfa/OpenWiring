@@ -1,5 +1,6 @@
 // Rendering SVG di una pagina di schema: usato sia dall'editor sia dall'export PDF.
 import { connectorBlockDrawing } from '../model/connectorBlock';
+import { stripBlockDrawing } from '../model/stripBlock';
 import { connectorSheet } from '../model/drawings';
 import { ConnectorBlockSvg } from './ConnectorBlockSvg';
 import { columnCells, hasColumnTexts, COLUMN_BAND } from '../model/columnTexts';
@@ -1152,6 +1153,24 @@ function PartTableView({ tb, at, selected }: { tb: PartTable; at: Pt; selected: 
 /** Tabella «Tensioni utilizzate nello schema elettrico» (blocco della pagina, vedi voltages.ts) */
 /** Miniatura dell'isola I/O: moduli in fila, quelli usati nella pagina in grigio con la freccia (punto 187) */
 /** Blocco del connettore in una pagina qualsiasi: elenco dei pin, tabella e faccia */
+function StripBlockView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
+  const d = stripBlockDrawing(project, block.strip ?? '', [], undefined, { table: !block.noTable });
+  return <g data-id={block.id}><ConnectorBlockSvg d={d} x={block.x} y={block.y} ink={selected ? SEL : look.ink} t={tx} /></g>;
+}
+
+/** Pagina della morsettiera in modo grafico: i morsetti del foglio disegnati, con la tabella di cablaggio */
+function StripGraphic({ project, data, t }: { project: Project; data?: StripSheetData; t: (s: string) => string }) {
+  if (!data) return <text x={30} y={30} fontSize={4} fill="#cf222e">{tx('Morsettiera vuota o eliminata: rigenera gli schemi dalla vista Morsettiere')}</text>;
+  const d = stripBlockDrawing(project, data.strip, [], undefined, { rows: data.rows, endStopTop: data.endStopTop, endStopBottom: data.endStopBottom, endPlate: data.endPlate });
+  return (
+    <g>
+      <ConnectorBlockSvg d={d} x={28} y={24} t={t} />
+      {data.sheets > 1 && <text x={28} y={20} fontSize={2.2} fill="#8a929c">{tx('foglio {0} di {1}', data.sheet + 1, data.sheets)}</text>}
+      {data.accessories && <text x={28} y={24 + d.h + 6} fontSize={2} fill={look.ink}>{`${t('Accessori')}: ${data.accessories.join('  ·  ')}`}</text>}
+    </g>
+  );
+}
+
 function ConnectorBlockView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
   const d = connectorBlockDrawing(project, connectorSheet(project, block.conn ?? ''), []);
   return <g data-id={block.id}><ConnectorBlockSvg d={d} x={block.x} y={block.y} ink={selected ? SEL : look.ink} t={tx} /></g>;
@@ -1492,7 +1511,9 @@ export function PageContent({ project, page, pageIndex, derived, selection, offs
       {!bare && page.type === 'cover' && coverStyleOf(project).frame === 'border' && <rect x={FRAME.left} y={FRAME.top} width={FRAME.right - FRAME.left} height={TITLE_TOP + TB_H - FRAME.top} fill="none" stroke={look.ink} strokeWidth={look.w.frame} />}
       {derived.projected && <ProjectedZone project={project} page={page} data={derived.projected} />}
       {page.type === 'plc' && <g transform={fixedLayoutFit()}><PlcOverview data={derived.overview} t={L.t} S={drawingStyleOf(project, 'plc')} /></g>}
-      {page.type === 'strip' && <g transform={fixedLayoutFit()}><StripDiagram data={derived.stripSheet} t={L.t} style={stripTextOf(project)} cols={project.settings?.stripStyle} /></g>}
+      {page.type === 'strip' && <g transform={fixedLayoutFit()}>{project.settings?.stripStyle?.mode === 'graphic'
+        ? <StripGraphic project={project} data={derived.stripSheet} t={L.t} />
+        : <StripDiagram data={derived.stripSheet} t={L.t} style={stripTextOf(project)} cols={project.settings?.stripStyle} />}</g>}
       {page.type === 'report' && <ReportPage data={derived.reportSheet} />}
       {derived.drawing && <DrawingPage d={derived.drawing} t={L.t} project={project} />}
       {derived.connFrames?.map((f, i) => (
@@ -1573,6 +1594,7 @@ export function PageContent({ project, page, pageIndex, derived, selection, offs
         if (e.kind === 'zone' || e.kind === 'nofit') return null; // riquadri di luogo sotto a tutto, «non montato» sopra
         if (e.kind === 'image') return e.front ? <ImageView key={e.id} img={e} selected={sel} offset={off} /> : null;
         if (e.kind === 'block' && (e.block === 'station' || e.block === 'revgrid')) return <g key={e.id} transform={tr}><StationMiniView project={project} block={e} selected={sel} /></g>;
+        if (e.kind === 'block' && e.block === 'strip') return <g key={e.id} transform={tr}><StripBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block' && e.block === 'connector') return <g key={e.id} transform={tr}><ConnectorBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block' && e.block === 'cover') return <g key={e.id} transform={tr}><CoverBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block') return <g key={e.id} transform={tr}><VoltageTableView project={project} block={e} selected={sel} /></g>;

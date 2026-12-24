@@ -25,6 +25,7 @@ import { repairQetFills, qetFilledSymbols } from '../io/qetRepair';
 import { symbolsFromFolder, symbolsFromFolderAsync, isSymbolFile } from '../io/symbolImport';
 import type { SymbolDef, TitleBlockTemplate } from '../model/types';
 import { parsePartsXml, exportPartsXml } from '../io/eplanXml';
+import { allStrips } from '../model/terminals';
 import { parseOpenEcraftCatalog, partsOfCatalog, openEcraftFromFiles, openEcraftFromZip } from '../io/openecraftParts';
 import { pageToDxf } from '../io/dxf';
 import type { PdfOptions } from '../io/pdfOptions';
@@ -864,6 +865,27 @@ export async function insertConnectorBlock(conn?: string) {
   const pg = st().project.pages.find(p => p.id === st().pageId);
   if (!pg || (pg.type !== 'multiline' && pg.type !== 'singleline')) { st().logMsg(tx('Il disegno del connettore va in una pagina di schema'), 'warn'); return; }
   const b = { kind: 'block' as const, id: uid('b'), x: FRAME.left + 10, y: FRAME.top + 14, block: 'connector' as const, conn: c };
+  st().addElements([b]);
+  st().setSelection([b.id]);
+}
+
+/** Morsettiera disegnata (morsetti, ponticelli, graffe e tabella di cablaggio) come blocco nella pagina corrente */
+export async function insertStripBlock(strip?: string) {
+  const { project } = st();
+  const list = allStrips(project);
+  if (!list.length) { st().logMsg(tx('Nel progetto non ci sono morsettiere: disegna prima i morsetti'), 'warn'); return; }
+  let s = strip, noTable = false;
+  const r = await ask(tx('Disegno della morsettiera'), [
+    ...(s ? [] : [{ label: tx('Morsettiera'), value: list[0], options: list.map(x => ({ value: x, label: `-${x}` })) }]),
+    { label: tx('Tabella di cablaggio'), value: 'yes', options: [{ value: 'yes', label: tx('accanto ai morsetti') }, { value: 'no', label: tx('senza tabella') }] },
+  ]);
+  if (!r) return;
+  if (!s) s = r[0];
+  noTable = r[r.length - 1] === 'no';
+  st().setView('schema');
+  const pg = st().project.pages.find(p => p.id === st().pageId);
+  if (!pg || (pg.type !== 'multiline' && pg.type !== 'singleline')) { st().logMsg(tx('Il disegno della morsettiera va in una pagina di schema'), 'warn'); return; }
+  const b = { kind: 'block' as const, id: uid('b'), x: FRAME.left + 10, y: FRAME.top + 14, block: 'strip' as const, strip: s, ...(noTable ? { noTable: true } : {}) };
   st().addElements([b]);
   st().setSelection([b.id]);
 }

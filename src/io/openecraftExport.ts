@@ -70,10 +70,10 @@ export function oecItem(p: Part, licence: string): Record<string, unknown> {
     note: clean(p.descr1) && clean(p.descr2) ? clean(p.descr2) : '',
     top_group: 'Electrical',
     group: clean(p.productGroup),
-    subgroup: '',
+    subgroup: clean(p.subGroup),
     identifier: '',
-    price: 0, currency: 'EUR', price_unit: 1, pack_quantity: 1, quantity_unit: 'pcs',
-    voltage: '', current: '', power: '', tech_data: '', certificates: '',
+    price: 0, currency: clean(p.currency) || 'EUR', price_unit: 1, pack_quantity: p.packQty && p.packQty > 0 ? Math.round(p.packQty) : 1, quantity_unit: clean(p.qtyUnit) || 'pcs',
+    voltage: clean(p.voltage), current: clean(p.current), power: clean(p.power), tech_data: '', certificates: '',
     datasheet: sheet?.path ?? '',
     ...(web.length > (sheet ? 1 : 0) ? { links: web.filter(d => d !== sheet).map(d => ({ kind: docKind(d) === 'manual' ? 'Manual' : 'ProductPage', url: d.path, title: d.name })) } : {}),
     width: num(p.width), height: num(p.height), depth: num(p.depth), weight: num(p.weight),
@@ -82,7 +82,7 @@ export function oecItem(p: Part, licence: string): Record<string, unknown> {
     functions: fns,
     accessories: [],
     ...(p.kit?.length ? { components: p.kit.map(k => ({ number: k.partNr, quantity: k.qty ?? 1 })) } : {}),
-    licence,
+    licence: clean(p.license) || licence,
   };
 }
 

@@ -22,7 +22,7 @@ const SCHEMA = `
 `;
 
 /** Testo indicizzato per la ricerca: campi principali e valori degli attributi */
-const searchText = (p, attrs) => [p.partNr, p.typeNr, p.orderNr, p.manufacturer, p.supplier, p.descr1, p.descr2, p.productGroup, p.note, p.source, ...Object.values(attrs)]
+const searchText = (p, attrs) => [p.partNr, p.typeNr, p.orderNr, p.manufacturer, p.supplier, p.descr1, p.descr2, p.productGroup, p.subGroup, p.voltage, p.current, p.power, p.note, p.source, ...Object.values(attrs)]
   .filter(Boolean).join(' ');
 
 /** Ricerca a testo completo: ogni parola è l'inizio di una parola dell'articolo */

@@ -33,7 +33,8 @@ describe('cataloghi di OpenECraft', () => {
     expect(k.functionTemplates[1].connections).toEqual(['1', '2']);
     expect(k.docs?.[0].path).toBe('https://example.com/p/CT9%2024');
     expect(k.source).toContain('Apache-2.0');
-    expect(k.attrs.Tensione).toBe('24 V DC');
+    expect(k.voltage).toBe('24 V DC');
+    expect(k.license).toContain('Apache-2.0');
     // Senza codice d'ordine niente collegamento che lo usa; il morsetto è un articolo morsetto
     expect(parts[1].docs).toEqual([]);
     expect(parts[1].terminal).toEqual({ levels: 1 });

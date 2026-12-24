@@ -28,7 +28,7 @@ export type ItemKind = keyof LibraryIndex;
  */
 export const IMPORTED_PART = /\.(xml|edz|zip|csv|xlsx?|html?)\b|EPLAN|Data Portal|\bEDZ\b|^Excel$/i;
 /** Campi degli articoli che si condividono */
-const PART_FIELDS = ['partNr', 'typeNr', 'orderNr', 'manufacturer', 'descr1', 'descr2', 'productGroup', 'width', 'height', 'depth', 'weight', 'powerLoss', 'symbolId', 'functionTemplates', 'cable', 'kit', 'connectorType', 'terminal'] as const;
+const PART_FIELDS = ['partNr', 'typeNr', 'orderNr', 'manufacturer', 'descr1', 'descr2', 'productGroup', 'subGroup', 'voltage', 'current', 'power', 'width', 'height', 'depth', 'weight', 'powerLoss', 'symbolId', 'functionTemplates', 'cable', 'kit', 'connectorType', 'terminal'] as const;
 /** Documenti condivisi: al massimo 10 indirizzi web con nome e tipo */
 const MAX_DOCS = 10;
 export const sharedDocs = (docs: Part['docs']) => {
@@ -105,7 +105,7 @@ export function installedPart(e: PartEntry, text: string): Part {
   if (docs) p.docs = docs;
   // Dati presi da un altro progetto (es. OpenECraft, Apache-2.0): la licenza e la fonte restano scritte
   const c = j.community as { license?: string; upstream?: string } | undefined;
-  if (c?.license && c.license !== COMMUNITY_LICENSE) p.attrs = { Licenza: c.license, ...(c.upstream ? { Fonte: c.upstream } : {}) };
+  if (c?.license && c.license !== COMMUNITY_LICENSE) p.license = [c.license, c.upstream].filter(Boolean).join(' · ');
   return p;
 }
 
@@ -171,6 +171,7 @@ export function mergeCommunityPart(own: Part, remote: Part): Part {
   const docs = [...files, ...(remote.docs ?? []).filter(d => !files.some(f => f.path === d.path))];
   if (docs.length) out.docs = docs; else delete out.docs;
   out.attrs = { ...own.attrs, ...remote.attrs };
+  if (remote.license) out.license = remote.license;
   out.community = remote.community;
   // Articolo proprio aggiornato dalla comunità: resta proprio (si può ancora condividere)
   if (!own.source || own.source === COMMUNITY_SOURCE) out.source = remote.source; else out.source = own.source;

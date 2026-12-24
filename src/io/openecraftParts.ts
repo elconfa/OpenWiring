@@ -6,13 +6,16 @@ import type { Part, FunctionTemplate, PartDoc } from '../model/types';
 import { tn } from '../i18n/ui';
 import { unzipSync, strFromU8 } from 'fflate';
 
-interface OecFunction { kind: string; pins?: string }
-interface OecPart {
+export interface OecFunction { kind: string; pins?: string }
+export interface OecPart {
   number: string; type_number?: string; order_number?: string; manufacturer?: string; description?: string;
   group?: string; subgroup?: string; top_group?: string; identifier?: string;
-  width?: number; height?: number; depth?: number; weight?: number; price?: number; currency?: string;
+  width?: number; height?: number; depth?: number; weight?: number; price?: number; currency?: string; price_unit?: number;
+  pack_quantity?: number; quantity_unit?: string; licence?: string;
   mounting?: string; voltage?: string; current?: string; power?: string; tech_data?: string; note?: string;
   datasheet?: string; accessories?: string[]; functions?: OecFunction[];
+  /** Dal server: collegamenti dell'articolo, foto (JPEG in base64), catalogo e revisione */
+  links?: OecLink[]; picture?: string; catalog?: string; revision?: number;
 }
 interface OecLink { kind?: string; url?: string; title?: string }
 interface OecCatalog { catalog?: { id?: string; name?: string; manufacturer?: string; version?: string }; part_links?: OecLink[]; parts?: OecPart[] }
@@ -61,7 +64,7 @@ function linksOf(p: OecPart, links: OecLink[]): PartDoc[] {
   const fill = (url: string) => url.replace(/\{(order_number|type_number|number)\}/g, (_m, k: keyof OecPart) => encodeURIComponent(String(p[k] ?? p.type_number ?? p.number)));
   const docs: PartDoc[] = [];
   if (p.datasheet && /^https?:\/\//i.test(p.datasheet)) docs.push({ name: 'Scheda tecnica', path: p.datasheet, kind: 'datasheet' });
-  for (const l of links) {
+  for (const l of [...links, ...(p.links ?? [])]) {
     if (!l.url || !/^https?:\/\//i.test(l.url)) continue;
     if (/\{order_number\}/.test(l.url) && !p.order_number) continue;
     docs.push({ name: l.title || LINK_NAMES[l.kind ?? ''] || l.kind || 'Collegamento', path: fill(l.url) });
@@ -110,24 +113,35 @@ export function partsOfCatalog(data: unknown, source: string): { parts: Part[]; 
   const name = [cat.name ?? cat.manufacturer ?? cat.id, cat.version].filter(Boolean).join(' ');
   const src = `OpenECraft · ${name || source} (Apache-2.0)`;
   const links = data.part_links ?? [];
-  const parts = data.parts!.map((p): Part => {
-    const attrs: Record<string, string> = { Fonte: src };
-    const put = (k: string, v: unknown) => { if (v !== undefined && v !== null && String(v).trim()) attrs[k] = String(v).trim(); };
-    put('Tensione', p.voltage); put('Corrente', p.current); put('Potenza', p.power); put('Montaggio', p.mounting);
-    put('Lettera di sigla', p.identifier); put('Gruppo', p.top_group ? `${p.top_group} / ${p.group ?? ''}` : p.group);
-    put('Sottogruppo', p.subgroup); put('Valuta', p.currency); put('Accessori', p.accessories?.join(', '));
-    const fns = p.functions ?? [];
-    return {
-      partNr: p.number,
-      typeNr: p.type_number, orderNr: p.order_number, manufacturer: p.manufacturer ?? cat.manufacturer,
-      descr1: p.description, descr2: p.subgroup, productGroup: p.group,
-      width: p.width, height: p.height, depth: p.depth, weight: p.weight, price: typeof p.price === 'number' ? p.price : undefined,
-      note: [p.tech_data, p.note].filter(Boolean).join('\n') || undefined,
-      docs: linksOf(p, links),
-      functionTemplates: functionsOf(fns),
-      ...(fns.some(f => f.kind === 'Terminal') ? { terminal: { levels: 1 } } : {}),
-      attrs, source: src,
-    };
-  });
-  return { parts, name };
+  return { parts: data.parts!.map(p => oecToPart(p, src, links, cat.manufacturer)), name };
+}
+
+/** Revisione dell'articolo sul server di OpenECraft (attributo), per sapere se è cambiato */
+export const OEC_REVISION = 'OpenECraft revisione';
+
+/** Un articolo di OpenECraft (file di catalogo o server) come articolo della libreria */
+export function oecToPart(p: OecPart, src: string, links: OecLink[] = [], maker?: string): Part {
+  const attrs: Record<string, string> = { Fonte: src };
+  const put = (k: string, v: unknown) => { if (v !== undefined && v !== null && String(v).trim()) attrs[k] = String(v).trim(); };
+  put('Montaggio', p.mounting);
+  put('Lettera di sigla', p.identifier); put('Gruppo', p.top_group ? `${p.top_group} / ${p.group ?? ''}` : p.group);
+  put('Accessori', p.accessories?.join(', ')); put(OEC_REVISION, p.revision);
+  const t = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined);
+  const fns = p.functions ?? [];
+  return {
+    partNr: p.number,
+    typeNr: t(p.type_number), orderNr: t(p.order_number), manufacturer: t(p.manufacturer) ?? maker,
+    descr1: t(p.description), productGroup: t(p.group), subGroup: t(p.subgroup),
+    voltage: t(p.voltage), current: t(p.current), power: t(p.power),
+    currency: t(p.currency), priceUnit: n(p.price_unit), packQty: n(p.pack_quantity), qtyUnit: t(p.quantity_unit),
+    license: t(p.licence) ?? src,
+    width: n(p.width), height: n(p.height), depth: n(p.depth), weight: n(p.weight), price: n(p.price),
+    note: [p.tech_data, p.note].filter(Boolean).join('\n') || undefined,
+    docs: linksOf(p, links),
+    functionTemplates: functionsOf(fns),
+    ...(fns.some(f => f.kind === 'Terminal') ? { terminal: { levels: 1 } } : {}),
+    ...(typeof p.picture === 'string' && /^[A-Za-z0-9+/=\s]{40,}$/.test(p.picture) ? { picture: `data:image/jpeg;base64,${p.picture.replace(/\s+/g, '')}` } : {}),
+    attrs, source: src,
+  };
 }

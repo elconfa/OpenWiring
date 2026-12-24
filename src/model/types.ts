@@ -735,10 +735,14 @@ export interface BlockItem {
   id: string;
   x: number;
   y: number;
-  /** connector: elenco dei pin, tabella e faccia del connettore (connectorBlock.ts); voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts); cover: parte della copertina (cover.ts) */
-  block: 'voltages' | 'station' | 'revgrid' | 'cover' | 'connector';
+  /** connector: elenco dei pin, tabella e faccia del connettore (connectorBlock.ts); strip: morsettiera disegnata con la tabella (stripBlock.ts); voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts); cover: parte della copertina (cover.ts) */
+  block: 'voltages' | 'station' | 'revgrid' | 'cover' | 'connector' | 'strip';
   /** Connettore mostrato (block 'connector'): sigla senza trattino */
   conn?: string;
+  /** Morsettiera mostrata (block 'strip': morsetti disegnati e tabella di cablaggio, stripBlock.ts) */
+  strip?: string;
+  /** Blocco della morsettiera senza la tabella di cablaggio */
+  noTable?: boolean;
   /** Parte della copertina (block 'cover') */
   part?: CoverPart;
   /** Miniatura: stazione PLC mostrata (assente = quella dei canali disegnati nella pagina) */
@@ -972,11 +976,26 @@ export interface Part {
   descr1?: string;
   descr2?: string;
   productGroup?: string;
+  /** Sottogruppo del prodotto (es. «Contattori di potenza»), come in OpenECraft e nella libreria della comunità */
+  subGroup?: string;
+  /** Dati elettrici principali, testo con l'unità (es. «24 V DC», «9 A», «4 kW»): non sono numeri perché spesso sono campi («100–240 V AC») */
+  voltage?: string;
+  current?: string;
+  power?: string;
   width?: number;
   height?: number;
   depth?: number;
   weight?: number;
   price?: number;
+  /** Valuta del prezzo (es. EUR); vuoto = quella di sempre */
+  currency?: string;
+  /** Il prezzo vale per questo numero di pezzi (di serie 1) */
+  priceUnit?: number;
+  /** Pezzi per confezione e unità di quantità (pz, m…) */
+  packQty?: number;
+  qtyUnit?: string;
+  /** Licenza o fonte dei dati, come la dichiara chi ha scritto l'articolo (es. «dalla scheda tecnica del costruttore», «Apache-2.0, OpenECraft») */
+  license?: string;
   note?: string;
   macro?: string;
   /** Simbolo da usare nello schema per questo articolo (al posto della scatola nera) */
@@ -1673,6 +1692,8 @@ export interface StripStyle {
   /** Colonne nascoste e larghezze in mm (ext, extWire, intWire, int, loc) */
   hide?: string[];
   widths?: Record<string, number>;
+  /** graphic: morsetti disegnati con la tabella di cablaggio (stripBlock.ts); assente = elenco a righe */
+  mode?: 'graphic';
 }
 
 export interface AcceptedIssue { note?: string; date: string; author?: string }

@@ -14,7 +14,7 @@ export interface FieldChange {
 /** Nomi dei campi da mostrare */
 const LABELS: Record<string, string> = {
   partNr: tn('Codice articolo'), typeNr: tn('Tipo'), orderNr: tn('Numero d\'ordine'), manufacturer: tn('Costruttore'),
-  descr1: tn('Descrizione'), descr2: tn('Descrizione 2'), productGroup: tn('Gruppo prodotto'), width: tn('Larghezza'),
+  descr1: tn('Descrizione'), descr2: tn('Descrizione 2'), productGroup: tn('Gruppo prodotto'), subGroup: tn('Sottogruppo'), voltage: tn('Tensione'), current: tn('Corrente'), power: tn('Potenza'), width: tn('Larghezza'),
   height: tn('Altezza'), depth: tn('Profondità'), weight: tn('Peso'), powerLoss: tn('Potenza dissipata'), symbolId: tn('Simbolo'),
   functionTemplates: tn('Modello funzione'), cable: tn('Cavo'), kit: tn('Set di articoli'), connectorType: tn('Tipo di connettore'),
   terminal: tn('Morsetto'), docs: tn('Documenti'), name: tn('Nome'), description: tn('Descrizione'), letter: tn('Lettera di sigla'),

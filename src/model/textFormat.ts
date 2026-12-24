@@ -434,6 +434,7 @@ export function pagesToText(project: Project, opts: TextExportOptions = {}): str
       if (e.kind === 'text') out.push(`  testo @${pt(e)}${e.size !== 3 ? ` h=${num(e.size)}` : ''}${e.w ? ` l=${num(e.w)}` : ''}${e.rot ? ` rot=${num(e.rot)}` : ''}${e.align ? ` allinea=${ALIGN_TEXT[e.align]}` : ''} ${q(e.text)}`);
       else if (e.kind === 'nofit') out.push(`  nonmontato @${pt(e)} ${num(e.w)}x${num(e.h)}   # le parti dentro non si montano`);
       else if (e.kind === 'block' && e.block === 'revgrid') out.push(`  blocco revisioni @${pt(e)}${e.cols ? ` colonne=${e.cols}` : ''}   # stato revisione fogli: l'ultima revisione di ogni foglio`);
+      else if (e.kind === 'block' && e.block === 'strip') out.push(`  blocco morsettiera @${pt(e)} -${bare(e.strip ?? '')}${e.noTable ? ' senzatabella' : ''}   # morsetti disegnati, ponticelli e tabella di cablaggio`);
       else if (e.kind === 'block' && e.block === 'connector') out.push(`  blocco connettore @${pt(e)} -${bare(e.conn ?? '')}   # elenco dei pin, tabella e faccia del connettore`);
       else if (e.kind === 'block' && e.block === 'station') out.push(`  blocco stazione @${pt(e)}${e.station ? ` ${q(e.station)}` : ''}   # miniatura dell'isola I/O con la freccia sui moduli usati nella pagina`);
       else if (e.kind === 'block') out.push(`  blocco tensioni @${pt(e)}   # tabella delle tensioni utilizzate (righe in Progetto ▸ Tensioni utilizzate)`);
@@ -789,13 +790,19 @@ export function importPagesText(project: Project, text: string): TextImportResul
       }
       case 'blocco': {
         const at = parsePt(t[2]?.s ?? ''), what = t[1]?.s.toLowerCase();
+        if (what === 'morsettiera') {
+          const strip = t[3]?.s.replace(/^-/, '');
+          if (!at || !strip) return err('formato: blocco morsettiera @x,y -<sigla> [senzatabella]');
+          page.elements.push({ kind: 'block', id: uid('b'), x: at.x, y: at.y, block: 'strip', strip, ...(t.slice(4).some(x => x.s.toLowerCase() === 'senzatabella') ? { noTable: true } : {}) });
+          return;
+        }
         if (what === 'connettore') {
           const conn = t[3]?.s.replace(/^-/, '');
           if (!at || !conn) return err('formato: blocco connettore @x,y -<sigla>');
           page.elements.push({ kind: 'block', id: uid('b'), x: at.x, y: at.y, block: 'connector', conn });
           return;
         }
-        if ((what !== 'tensioni' && what !== 'stazione' && what !== 'revisioni') || !at) return err('formato: blocco tensioni @x,y  |  blocco stazione @x,y ["stazione"]  |  blocco revisioni @x,y [colonne=16]  |  blocco connettore @x,y -<sigla>');
+        if ((what !== 'tensioni' && what !== 'stazione' && what !== 'revisioni') || !at) return err('formato: blocco tensioni @x,y  |  blocco stazione @x,y ["stazione"]  |  blocco revisioni @x,y [colonne=16]  |  blocco connettore @x,y -<sigla>  |  blocco morsettiera @x,y -<sigla>');
         if (what === 'revisioni') {
           const c = t.slice(3).map(tok => kv(tok)).find(k => k?.[0] === 'colonne');
           const cols = c ? parseInt(c[1], 10) || undefined : undefined;

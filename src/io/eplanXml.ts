@@ -100,6 +100,13 @@ export function parsePartsXml(xml: string, source = ''): ParseResult {
       height: num(g('P_ARTICLE_HEIGHT')),
       depth: num(g('P_ARTICLE_DEPTH')),
       weight: num(g('P_ARTICLE_WEIGHT')),
+      subGroup: g('P_ARTICLE_PRODUCTSUBGROUP') || undefined,
+      voltage: withUnit(g('P_ARTICLE_VOLTAGE'), 'V', g('P_ARTICLE_VOLTAGETYPE')),
+      current: withUnit(g('P_ARTICLE_ELECTRICALCURRENT'), 'A'),
+      power: withUnit(g('P_ARTICLE_ELECTRICALPOWER'), 'W'),
+      priceUnit: positive(g('P_ARTICLE_PRICEUNIT')),
+      packQty: positive(g('P_ARTICLE_PACKAGINGQUANTITY')),
+      qtyUnit: g('P_ARTICLE_QUANTITYUNIT') || undefined,
       price: num(g('P_ARTICLE_SALESPRICE_1') || g('P_ARTICLE_PURCHASEPRICE_1')),
       note: g('P_ARTICLE_NOTE') || undefined,
       macro: g('P_ARTICLE_MACRO') || undefined,
@@ -110,6 +117,17 @@ export function parsePartsXml(xml: string, source = ''): ParseResult {
   }
   return { parts, warnings };
 }
+
+/** Valore elettrico con l'unità: «690» → «690 V»; il tipo (AC, DC, AC 50/60 Hz) si aggiunge se non c'è già */
+export function withUnit(v: string, unit: string, type = ''): string | undefined {
+  let t = v.trim();
+  if (!t || /^0+([.,]0*)?$/.test(t)) return undefined;
+  if (/^[\d.,\s–-]+$/.test(t)) t = `${t} ${unit}`;
+  const ty = type.trim();
+  if (ty && !/\b(AC|DC|UC)\b/i.test(t)) t = `${t} ${ty}`;
+  return t;
+}
+const positive = (v: string) => { const n = num(v); return n && n > 0 ? n : undefined; };
 
 /** Percorso dell'immagine indicata nell'articolo, es. "$(MD_IMG)\Siemens\3RT2015.jpg" */
 export function pictureRef(part: Part): string | undefined {
@@ -133,6 +151,8 @@ export function exportPartsXml(parts: Part[]): string {
     if (p.descr1) attrs.P_ARTICLE_DESCR1 = p.descr1;
     if (p.descr2) attrs.P_ARTICLE_DESCR2 = p.descr2;
     if (p.note) attrs.P_ARTICLE_NOTE = p.note;
+    set('P_ARTICLE_PRODUCTSUBGROUP', p.subGroup); set('P_ARTICLE_VOLTAGE', p.voltage); set('P_ARTICLE_ELECTRICALCURRENT', p.current);
+    set('P_ARTICLE_ELECTRICALPOWER', p.power); set('P_ARTICLE_PRICEUNIT', p.priceUnit); set('P_ARTICLE_PACKAGINGQUANTITY', p.packQty);
     set('P_ARTICLE_WIDTH', p.width); set('P_ARTICLE_HEIGHT', p.height); set('P_ARTICLE_DEPTH', p.depth); set('P_ARTICLE_WEIGHT', p.weight);
     const head = Object.entries(attrs).map(([k, v]) => `${k}="${xmlEsc(v)}"`).join('\n        ');
     lines.push(`  <part ${head}>`);

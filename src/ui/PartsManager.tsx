@@ -15,6 +15,8 @@ import { CONNECTOR_TYPES, connectorGroup, connectorTypeName, GENERIC_CONNECTOR }
 import { DOC_KINDS, docKind, docKindInfo, edzDocs, fileName, isAbsPath, isWebDoc, kindFromName, relToFolder } from '../model/partDocs';
 import { openDocument } from '../io/fileio';
 import { PartSearchDialog } from './PartSearchDialog';
+import { OecServerDialog } from './OecServerDialog';
+import { PartCheckDialog } from './PartCheckDialog';
 import { tx, tn } from '../i18n/ui';
 import { partsInDb, searchPartsDb, useFullPart } from './partsDbSync';
 import { partsIndex } from '../model/devices';
@@ -23,9 +25,13 @@ import { edzPrefs, setEdzPrefs } from './edzPrefs';
 const FIELDS: [keyof Part, string, 'text' | 'number'][] = [
   ['typeNr', tn('Numero tipo'), 'text'], ['orderNr', tn('Numero d\'ordine'), 'text'], ['manufacturer', tn('Costruttore'), 'text'],
   ['supplier', tn('Fornitore'), 'text'], ['descr1', tn('Descrizione 1'), 'text'], ['descr2', tn('Descrizione 2'), 'text'],
-  ['productGroup', tn('Gruppo prodotto'), 'text'], ['width', tn('Larghezza (mm)'), 'number'], ['height', tn('Altezza (mm)'), 'number'],
+  ['productGroup', tn('Gruppo prodotto'), 'text'], ['subGroup', tn('Sottogruppo'), 'text'],
+  ['voltage', tn('Tensione (con unità)'), 'text'], ['current', tn('Corrente (con unità)'), 'text'], ['power', tn('Potenza (con unità)'), 'text'],
+  ['width', tn('Larghezza (mm)'), 'number'], ['height', tn('Altezza (mm)'), 'number'],
   ['depth', tn('Profondità (mm)'), 'number'], ['weight', tn('Peso (kg)'), 'number'], ['price', tn('Prezzo'), 'number'],
-  ['powerLoss', tn('Potenza dissipata (W)'), 'number'], ['note', tn('Note'), 'text'],
+  ['currency', tn('Valuta'), 'text'], ['priceUnit', tn('Prezzo per (pezzi)'), 'number'], ['packQty', tn('Pezzi per confezione'), 'number'],
+  ['qtyUnit', tn('Unità di quantità'), 'text'],
+  ['powerLoss', tn('Potenza dissipata (W)'), 'number'], ['license', tn('Licenza / fonte dei dati'), 'text'], ['note', tn('Note'), 'text'],
 ];
 
 export function PartsManager() {
@@ -111,6 +117,8 @@ export function PartsManager() {
   const db = partsInDb();
 
   const [searchIn, setSearchIn] = useState<string | null>(null);
+  const [oecServer, setOecServer] = useState(false);
+  const [checking, setChecking] = useState(false);
   const newPart = async () => {
     const r = await ask(tx('Nuovo articolo'), [
       { label: tx('Codice articolo'), placeholder: tx('es. SIE.3RT2015-1BB41') },
@@ -128,6 +136,8 @@ export function PartsManager() {
   return (
     <div className="parts-view">
       {searchIn !== null && <PartSearchDialog initial={searchIn} onClose={() => setSearchIn(null)} />}
+      {oecServer && <OecServerDialog onClose={() => setOecServer(false)} />}
+      {checking && <PartCheckDialog onPick={nr => { setQ(''); setSel(nr); setChecking(false); }} onClose={() => setChecking(false)} />}
       <div className="parts-list">
         <div className="parts-toolbar">
           <input className="search" placeholder={tx('Cerca codice, tipo, descrizione, costruttore…')} value={q} onChange={e => setQ(e.target.value)} />
@@ -140,6 +150,8 @@ export function PartsManager() {
             <input type="checkbox" checked={edz.symbols} onChange={edzOpt('symbols')} /> {tx('simboli dalle macro')}</label>
           <button onClick={newPart}>{tx('Nuovo articolo')}</button>
           <button onClick={() => st().openCommunity('get', undefined, 'parts')} title={tx('Articoli condivisi dagli utenti di OpenWiring (con il loro simbolo), e invio dei tuoi')}>{tx('Libreria della comunità…')}</button>
+          <button onClick={() => setOecServer(true)} title={tx('Cerca sul server pubblico degli articoli di OpenECraft e copia gli articoli nella libreria')}>{tx('Server di OpenECraft…')}</button>
+          <button onClick={() => setChecking(true)} title={tx('Controlla i dati degli articoli: modelli funzione senza punti di connessione, simboli e set mancanti, dati mancanti o fuori misura, doppioni')}>{tx('Verifica articoli…')}</button>
           <button onClick={() => setSearchIn(sel ?? q)} title={tx('Dove è usato un articolo, nel progetto aperto e nei progetti di una cartella')}>{tx('Cerca nei progetti…')}</button>
           <button onClick={() => void A.exportPartsXlsx()} title={tx('Tutti gli articoli in un foglio Excel, da modificare e reimportare')}>{tx('Esporta Excel')}</button>
           <button onClick={() => void A.importPartsXlsx()} title={tx('Aggiunge e aggiorna gli articoli dal foglio Excel (colonna «Codice articolo» come chiave)')}>{tx('Importa Excel')}</button>

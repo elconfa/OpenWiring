@@ -18,7 +18,10 @@ export interface ConnectorBlockDrawing {
   circles: { cx: number; cy: number; r: number; fill?: boolean }[];
   /** Archi «(» dei pin femmina: centro a destra dell'apertura */
   arcs: { cx: number; cy: number; r: number }[];
-  texts: { x: number; y: number; s: string; size: number; anchor?: 'start' | 'middle' | 'end'; bold?: boolean }[];
+  /** tr: testo fisso da tradurre nella lingua del progetto */
+  texts: { x: number; y: number; s: string; size: number; anchor?: 'start' | 'middle' | 'end'; bold?: boolean; tr?: boolean }[];
+  /** Graffe e altri tratti curvi (percorsi SVG), se ci sono */
+  paths?: { d: string; w?: number }[];
   w: number;
   h: number;
 }

@@ -439,6 +439,9 @@ export interface TerminalConn {
   int: string;
   extWire: string;
   intWire: string;
+  /** Sezione dei fili dei due lati (mm²), se scritta sui fili */
+  extCross?: string;
+  intCross?: string;
   jumper?: Jumper;
   separator: boolean;
   /** Posizioni sullo schema, es. ["1.3"] */
@@ -474,7 +477,7 @@ export function terminalConnections(p: Project, strip?: string, nets?: Net[]): T
     for (const row of rows) {
       let spareNets = 0, otherNets = 0;
       const side = (pinIdx: number) => {
-        const targets = new Set<string>(), wires = new Set<string>();
+        const targets = new Set<string>(), wires = new Set<string>(), cross = new Set<string>();
         const own = new Set(row.els.map(e => e.inst.id));
         for (const e of row.els) {
           const pin = e.sym.pins[pinIdx];
@@ -491,14 +494,16 @@ export function terminalConnections(p: Project, strip?: string, nets?: Net[]): T
             else for (const x of n.pins.filter(x => !own.has(x.el.inst.id)).slice(0, 2)) targets.add(`-${x.ref}`);
           }
           if (n.wireNo) wires.add(n.wireNo);
+          for (const w of n.wires) if (w.wire.cross) cross.add(w.wire.cross);
         }
-        return { t: [...targets].join(', '), w: [...wires].join(', ') };
+        return { t: [...targets].join(', '), w: [...wires].join(', '), c: [...cross].join(', ') };
       };
       const ext = side(0), int = side(1);
       const g = groups.get(phys(row))!;
       const own = g.flatMap(r => r.els).map(e => e.inst.partNr).find(Boolean);
       out.push({
         row, ext: ext.t, int: int.t, extWire: ext.w, intWire: int.w,
+        ...(ext.c ? { extCross: ext.c } : {}), ...(int.c ? { intCross: int.c } : {}),
         jumper: jumperOf(d, row.no), separator: d.separators.includes(row.no),
         locations: row.els.map(e => ({ loc: locationOf(e), id: e.inst.id })),
         type: row.els[0]?.sym.name ?? 'Riserva',

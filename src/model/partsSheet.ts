@@ -7,8 +7,9 @@ import type { FunctionTemplate, Part, PartCable } from './types';
 import { tn, tx } from '../i18n/ui';
 import { partConductors } from './cables';
 
-type Key = 'partNr' | 'typeNr' | 'orderNr' | 'manufacturer' | 'supplier' | 'descr1' | 'descr2' | 'productGroup'
-  | 'width' | 'height' | 'depth' | 'weight' | 'price' | 'note' | 'symbolId' | 'functions'
+type Key = 'partNr' | 'typeNr' | 'orderNr' | 'manufacturer' | 'supplier' | 'descr1' | 'descr2' | 'productGroup' | 'subGroup'
+  | 'voltage' | 'current' | 'power' | 'width' | 'height' | 'depth' | 'weight' | 'price' | 'currency' | 'priceUnit' | 'packQty' | 'qtyUnit'
+  | 'license' | 'note' | 'symbolId' | 'functions'
   | 'cableMarking' | 'cableConductors' | 'cableCross' | 'cableShield';
 
 export const PART_COLUMNS: { key: Key; label: string; num?: true; w: number }[] = [
@@ -20,11 +21,20 @@ export const PART_COLUMNS: { key: Key; label: string; num?: true; w: number }[] 
   { key: 'descr1', label: tn('Descrizione 1'), w: 40 },
   { key: 'descr2', label: tn('Descrizione 2'), w: 30 },
   { key: 'productGroup', label: tn('Gruppo prodotto'), w: 16 },
+  { key: 'subGroup', label: tn('Sottogruppo'), w: 16 },
+  { key: 'voltage', label: tn('Tensione (con unità)'), w: 12 },
+  { key: 'current', label: tn('Corrente (con unità)'), w: 12 },
+  { key: 'power', label: tn('Potenza (con unità)'), w: 12 },
   { key: 'width', label: tn('Larghezza (mm)'), num: true, w: 10 },
   { key: 'height', label: tn('Altezza (mm)'), num: true, w: 10 },
   { key: 'depth', label: tn('Profondità (mm)'), num: true, w: 10 },
   { key: 'weight', label: tn('Peso (kg)'), num: true, w: 9 },
   { key: 'price', label: tn('Prezzo'), num: true, w: 9 },
+  { key: 'currency', label: tn('Valuta'), w: 7 },
+  { key: 'priceUnit', label: tn('Prezzo per (pezzi)'), num: true, w: 8 },
+  { key: 'packQty', label: tn('Pezzi per confezione'), num: true, w: 8 },
+  { key: 'qtyUnit', label: tn('Unità di quantità'), w: 7 },
+  { key: 'license', label: tn('Licenza / fonte dei dati'), w: 24 },
   { key: 'note', label: tn('Note'), w: 24 },
   { key: 'symbolId', label: tn('Simbolo'), w: 18 },
   { key: 'functions', label: tn('Funzioni (punti di connessione)'), w: 30 },

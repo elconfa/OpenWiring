@@ -1,13 +1,14 @@
 // Sito pubblico (GitHub Pages): copia la pagina iniziale da site/ e trasforma il manuale
 // (docs/manuale/<lingua>/*.md) in pagine HTML navigabili con indice, ricerca e cambio lingua.
 //
-//   node scripts/build-site.mjs        → _site/   (anteprima: npx serve _site)
+//   node scripts/build-site.mjs        → _site/   (anteprima: npx serve _site; --no-app senza la versione online)
 //
 // Il manuale resta scritto solo in Markdown: il sito si rigenera a ogni push su main.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
@@ -138,5 +139,9 @@ for (const L of LANGS) {
 fs.writeFileSync(path.join(OUT, 'manual', 'index.html'), `<!doctype html><meta charset="utf-8"><title>OpenWiring Manual</title>
 <script>var l=(navigator.language||'en').slice(0,2);location.replace(([${LANGS.map(l => `'${l.id}'`).join(',')}].indexOf(l)>=0?l:'en')+'/index.html');</script>
 <a href="en/index.html">OpenWiring Manual</a>`);
+// Versione online (stessa interfaccia dell'app, senza Electron) in _site/app: «Prova online»
+if (!process.argv.includes('--no-app')) {
+  execFileSync(process.execPath, [path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--outDir', path.join(OUT, 'app'), '--emptyOutDir'], { cwd: ROOT, stdio: 'inherit' });
+}
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log('sito in', path.relative(ROOT, OUT));
