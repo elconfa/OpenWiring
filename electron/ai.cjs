@@ -139,12 +139,14 @@ function register(ipcMain, net, safeStorage) {
     return { status: res.status, text: await res.text() };
   });
   // Libreria dei simboli della comunità: sito della libreria, API di GitHub e accesso con codice (device flow)
-  // e server pubblico degli articoli di OpenECraft (solo lettura: ricerca e articoli)
-  const COMMUNITY_HOSTS = ['elconfa.com', 'elconfa.github.io', 'api.github.com', 'github.com', 'parts-server.openecraft.org'];
+  // e server pubblico degli articoli di OpenECraft (solo lettura: ricerca e articoli); file del repository di
+  // OpenECraft su GitHub (solo lettura: regole e cataloghi da scaricare o a cui inviare articoli)
+  const COMMUNITY_HOSTS = ['elconfa.com', 'elconfa.github.io', 'api.github.com', 'github.com', 'parts-server.openecraft.org', 'raw.githubusercontent.com'];
   ipcMain.handle('community-http', async (_ev, { url, method = 'GET', headers = {}, body }) => {
     const u = new URL(url);
     if (u.protocol !== 'https:' || !COMMUNITY_HOSTS.includes(u.hostname)) throw new Error(`Indirizzo non consentito: ${u.hostname}`);
     if (u.hostname === 'github.com' && !u.pathname.startsWith('/login/')) throw new Error('Indirizzo non consentito');
+    if (u.hostname === 'raw.githubusercontent.com' && (method !== 'GET' || !u.pathname.startsWith('/nilres/OpenECraft/'))) throw new Error('Indirizzo non consentito');
     if (u.hostname === 'parts-server.openecraft.org' && !(method === 'GET' ? /^\/api\/v1\/(parts|catalogs)\b/.test(u.pathname) : u.pathname === '/api/v1/search')) throw new Error('Indirizzo non consentito');
     const res = await net.fetch(url, { method, headers: { 'User-Agent': 'OpenWiring', ...headers }, body });
     return { status: res.status, text: await res.text() };

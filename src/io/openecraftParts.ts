@@ -14,6 +14,9 @@ export interface OecPart {
   pack_quantity?: number; quantity_unit?: string; licence?: string;
   mounting?: string; voltage?: string; current?: string; power?: string; tech_data?: string; note?: string;
   datasheet?: string; accessories?: string[]; functions?: OecFunction[];
+  /** Articolo che si monta su un altro (contatto ausiliario, blocco contatti) e lato su cui va */
+  accessory?: boolean; accessory_mount?: string;
+  mounting_data?: { power_loss?: number };
   /** Dal server: collegamenti dell'articolo, foto (JPEG in base64), catalogo e revisione */
   links?: OecLink[]; picture?: string; catalog?: string; revision?: number;
 }
@@ -24,7 +27,7 @@ interface OecCatalog { catalog?: { id?: string; name?: string; manufacturer?: st
 const NAMES: Record<string, string> = {
   Coil: 'Bobina', No: 'Contatto NA', Nc: 'Contatto NC', Changeover: 'Contatto in scambio', PushbuttonNo: 'Pulsante NA',
   MainContact: 'Contatto di potenza', MainContacts3: 'Contatto di potenza', MainContacts4: 'Contatto di potenza',
-  Breaker1: 'Polo interruttore', Breaker3: 'Polo interruttore', Breaker4: 'Polo interruttore', MotorProtection: 'Polo salvamotore',
+  Breaker1: 'Polo interruttore', Breaker2: 'Polo interruttore', Breaker3: 'Polo interruttore', Breaker4: 'Polo interruttore', MotorProtection: 'Polo salvamotore',
   Overload: 'Polo relè termico', Fuse: 'Fusibile', Fuse3: 'Fusibile', Disconnector3: 'Polo sezionatore', ResidualCurrent: 'Polo differenziale',
   SurgeProtection: 'Scaricatore di sovratensione', PowerSupply: 'Alimentatore', Signal: 'Segnalazione', SocketOutlet: 'Presa',
   PlcInput: 'Ingresso PLC', PlcOutput: 'Uscita PLC', PlcAnalogInput: 'Ingresso analogico', PlcAnalogOutput: 'Uscita analogica',
@@ -40,7 +43,7 @@ export function isOpenEcraftCatalog(data: unknown): data is OecCatalog {
   return !!d && typeof d === 'object' && Array.isArray(d.parts) && !!d.catalog && d.parts.every(p => typeof p?.number === 'string');
 }
 
-function functionsOf(fns: OecFunction[]): FunctionTemplate[] {
+export function functionsOf(fns: OecFunction[]): FunctionTemplate[] {
   const out: FunctionTemplate[] = [];
   for (const f of fns) {
     const pins = (f.pins ?? '').split(/\s+/).filter(Boolean);
@@ -126,6 +129,10 @@ export function oecToPart(p: OecPart, src: string, links: OecLink[] = [], maker?
   put('Montaggio', p.mounting);
   put('Lettera di sigla', p.identifier); put('Gruppo', p.top_group ? `${p.top_group} / ${p.group ?? ''}` : p.group);
   put('Accessori', p.accessories?.join(', ')); put(OEC_REVISION, p.revision);
+  if (p.accessory) { put('Accessorio', 'sì'); put('Montaggio accessorio', p.accessory_mount); }
+  // Il morsetto nomina il suo ponticello con la riga «Jumper: <codice>» dei dati tecnici
+  put('Ponticello', /^Jumper:\s*(\S+)/m.exec(p.tech_data ?? '')?.[1]);
+  put('Dati tecnici', p.tech_data);
   const t = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined);
   const fns = p.functions ?? [];
@@ -137,10 +144,11 @@ export function oecToPart(p: OecPart, src: string, links: OecLink[] = [], maker?
     currency: t(p.currency), priceUnit: n(p.price_unit), packQty: n(p.pack_quantity), qtyUnit: t(p.quantity_unit),
     license: t(p.licence) ?? src,
     width: n(p.width), height: n(p.height), depth: n(p.depth), weight: n(p.weight), price: n(p.price),
+    ...(n(p.mounting_data?.power_loss) ? { powerLoss: p.mounting_data!.power_loss } : {}),
     note: [p.tech_data, p.note].filter(Boolean).join('\n') || undefined,
     docs: linksOf(p, links),
     functionTemplates: functionsOf(fns),
-    ...(fns.some(f => f.kind === 'Terminal') ? { terminal: { levels: 1 } } : {}),
+    ...(fns.some(f => f.kind === 'Terminal') ? { terminal: { levels: Math.min(3, Number(/^Levels:\s*(\d)/m.exec(p.tech_data ?? '')?.[1]) || 1) } } : {}),
     ...(typeof p.picture === 'string' && /^[A-Za-z0-9+/=\s]{40,}$/.test(p.picture) ? { picture: `data:image/jpeg;base64,${p.picture.replace(/\s+/g, '')}` } : {}),
     attrs, source: src,
   };

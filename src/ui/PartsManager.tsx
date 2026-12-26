@@ -16,9 +16,12 @@ import { DOC_KINDS, docKind, docKindInfo, edzDocs, fileName, isAbsPath, isWebDoc
 import { openDocument } from '../io/fileio';
 import { PartSearchDialog } from './PartSearchDialog';
 import { OecServerDialog } from './OecServerDialog';
+import { OecSendDialog } from './OecSendDialog';
+import { OecGithubDialog } from './OecGithubDialog';
+import { partBlock } from '../model/communityItems';
 import { PartCheckDialog } from './PartCheckDialog';
 import { tx, tn } from '../i18n/ui';
-import { partsInDb, searchPartsDb, useFullPart } from './partsDbSync';
+import { partsInDb, searchPartsDb, useFullPart, withFullParts } from './partsDbSync';
 import { partsIndex } from '../model/devices';
 import { edzPrefs, setEdzPrefs } from './edzPrefs';
 
@@ -118,6 +121,14 @@ export function PartsManager() {
 
   const [searchIn, setSearchIn] = useState<string | null>(null);
   const [oecServer, setOecServer] = useState(false);
+  const [oecGithub, setOecGithub] = useState(false);
+  const [oecSend, setOecSend] = useState<Part[] | null>(null);
+  /** Invio a OpenECraft: solo gli articoli elencati scritti da te, con tutti i dati */
+  const sendOec = async () => {
+    const mine = removable.filter(p => !partBlock(p));
+    if (!mine.length) { st().logMsg(tx('Nessun articolo da inviare: si inviano solo gli articoli scritti da te (non quelli importati da EDZ, XML, listini o OpenECraft)'), 'warn'); return; }
+    setOecSend(await withFullParts(mine, false));
+  };
   const [checking, setChecking] = useState(false);
   const newPart = async () => {
     const r = await ask(tx('Nuovo articolo'), [
@@ -137,6 +148,8 @@ export function PartsManager() {
     <div className="parts-view">
       {searchIn !== null && <PartSearchDialog initial={searchIn} onClose={() => setSearchIn(null)} />}
       {oecServer && <OecServerDialog onClose={() => setOecServer(false)} />}
+      {oecGithub && <OecGithubDialog onClose={() => setOecGithub(false)} />}
+      {oecSend && <OecSendDialog parts={oecSend} onClose={() => setOecSend(null)} />}
       {checking && <PartCheckDialog onPick={nr => { setQ(''); setSel(nr); setChecking(false); }} onClose={() => setChecking(false)} />}
       <div className="parts-list">
         <div className="parts-toolbar">
@@ -151,6 +164,7 @@ export function PartsManager() {
           <button onClick={newPart}>{tx('Nuovo articolo')}</button>
           <button onClick={() => st().openCommunity('get', undefined, 'parts')} title={tx('Articoli condivisi dagli utenti di OpenWiring (con il loro simbolo), e invio dei tuoi')}>{tx('Libreria della comunità…')}</button>
           <button onClick={() => setOecServer(true)} title={tx('Cerca sul server pubblico degli articoli di OpenECraft e copia gli articoli nella libreria')}>{tx('Server di OpenECraft…')}</button>
+          <button onClick={() => setOecGithub(true)} title={tx('Scarica i cataloghi di OpenECraft dal loro repository su GitHub e controlla gli aggiornamenti e le correzioni ai tuoi invii')}>{tx('OpenECraft su GitHub…')}</button>
           <button onClick={() => setChecking(true)} title={tx('Controlla i dati degli articoli: modelli funzione senza punti di connessione, simboli e set mancanti, dati mancanti o fuori misura, doppioni')}>{tx('Verifica articoli…')}</button>
           <button onClick={() => setSearchIn(sel ?? q)} title={tx('Dove è usato un articolo, nel progetto aperto e nei progetti di una cartella')}>{tx('Cerca nei progetti…')}</button>
           <button onClick={() => void A.exportPartsXlsx()} title={tx('Tutti gli articoli in un foglio Excel, da modificare e reimportare')}>{tx('Esporta Excel')}</button>
@@ -158,6 +172,7 @@ export function PartsManager() {
           <button onClick={A.exportParts}>{tx('Esporta XML (formato EPLAN)')}</button>
           <button onClick={() => void A.addMakerPrefixes(removable.map(p => p.partNr))} title={tx('Mette davanti ai codici degli articoli elencati il prefisso del produttore (ABB., SIE., SCH., WEI.…), come nei cataloghi di OpenECraft e negli articoli EDZ')}>{tx('Prefisso del produttore…')}</button>
           <button onClick={() => void A.exportOpenEcraft(removable.map(p => p.partNr))} title={tx('Gli articoli scritti da te, nel formato dei cataloghi di OpenECraft (ZIP con catalog.json e un file per articolo), con licenza e scheda tecnica')}>{tx('Esporta per OpenECraft…')}</button>
+          <button onClick={() => void sendOec()} title={tx('Gli articoli elencati scritti da te diventano una pull request al catalogo del costruttore in OpenECraft, con i dati nel loro formato da controllare prima dell\'invio')}>{tx('Invia a OpenECraft…')}</button>
           {db && <button onClick={() => void A.exportPartsDb(removable.map(p => p.partNr))} title={tx('Gli articoli elencati, con foto e attributi, in un file SQLite da portare su un altro computer')}>{tx('Esporta libreria…')}</button>}
           {db && <button onClick={() => void A.importPartsDb()} title={tx('Articoli da un file della libreria (SQLite): quelli con lo stesso codice si sostituiscono')}>{tx('Importa libreria…')}</button>}
           {db && <button onClick={() => void window.elettro?.partsOpen?.()} title={tx('Mostra il file del database degli articoli')}>{tx('Database…')}</button>}

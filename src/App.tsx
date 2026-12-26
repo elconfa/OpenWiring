@@ -77,6 +77,7 @@ import { autosaveMinutes, startScreenOn } from './ui/appPrefs';
 import { StartScreen } from './ui/StartScreen';
 import { CustomListsDialog } from './ui/CustomListsDialog';
 import { checkUpdates } from './ui/updates';
+import { autoCheckOec } from './ui/oecUpdates';
 import { isElectron } from './io/fileio';
 import { handleShortcut, modalOpen } from './ui/shortcuts';
 
@@ -251,6 +252,8 @@ export function App() {
       if (startScreenOn()) useStore.getState().setDialog('start');
       // Versione nuova su GitHub (solo app installata: la versione web è sempre l'ultima)
       if (isElectron()) void checkUpdates();
+      // Articoli presi da OpenECraft o inviati: aggiornamenti e correzioni (dopo il caricamento della libreria)
+      if (isElectron()) setTimeout(() => void autoCheckOec(), 20000);
     });
   }, []);
 

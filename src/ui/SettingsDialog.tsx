@@ -25,6 +25,7 @@ import { ODA_URL } from './actions';
 import { ProfilesPanel } from './ProfilesPanel';
 import { ShortcutsPanel } from './ShortcutsPanel';
 import { checkUpdates, currentVersion, setUpdateCheckOn, updateCheckOn } from './updates';
+import { oecCheckOn, setOecCheckOn } from './oecUpdates';
 
 const FOLDERS: [FolderKind, string, string][] = [
   ['projects', tn('Progetti'), tn('Apri e salva i progetti (.ecad)')],
@@ -147,11 +148,13 @@ function DwgRows() {
 /** Controllo delle versioni nuove su GitHub */
 function UpdateRows() {
   const [on, setOn] = useState(updateCheckOn);
+  const [oec, setOec] = useState(oecCheckOn);
   return (
     <>
       <label className="inline"><input type="checkbox" checked={on} onChange={e => { setOn(e.target.checked); setUpdateCheckOn(e.target.checked); }} />{tx('Controlla all\'avvio se c\'è una versione nuova (una volta al giorno, solo nell\'app installata)')}</label>
       <p className="small muted">{tx('Versione installata: {0}. Il controllo legge solo il numero dell\'ultima versione su GitHub, senza inviare dati.', currentVersion())}</p>
       <p><button onClick={() => void checkUpdates(true)}>{tx('Cerca aggiornamenti ora')}</button></p>
+      <label className="inline"><input type="checkbox" checked={oec} onChange={e => { setOec(e.target.checked); setOecCheckOn(e.target.checked); }} />{tx('Controlla all\'avvio gli articoli presi da OpenECraft e le correzioni ai tuoi invii (una volta al giorno, solo se ne hai)')}</label>
     </>
   );
 }
