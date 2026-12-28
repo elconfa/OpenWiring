@@ -2,12 +2,13 @@
 // modificabile da una persona o da un assistente di intelligenza artificiale. I collegamenti
 // si possono scrivere per sigla e punto di connessione ("collega -2S1:14 -2K1:A1"): il
 // programma calcola il percorso del filo.
+import { baseSymbolId, isResolvedSymbol } from './symbolVariants';
 import { deviceLetter } from './letterCodes';
 import { isDeletedSymbol } from './symbolSync';
 import type { Project, Page, Element, SymbolInstance, Wire, SymbolDef, PinDir, PinDef, Prim, Pt, Cable, PageType, ExtraPart } from './types';
 import { PAGE_W, PAGE_H } from './types';
 import { isRailEnd } from './checks';
-import { getSymbol, pinsWorld, samePt, onSegmentInterior, uid, pinDirWorld } from './geometry';
+import { getSymbol, rawSymbol, pinsWorld, samePt, onSegmentInterior, uid, pinDirWorld } from './geometry';
 import { effectivePinLabels, allPlaced } from './devices';
 import { NO_PARTNER, WAITING, isIncomingLink, pairLinks } from './links';
 import { distOf, distSymbolId, newDistributor, parseOuts, syncDistSymbols } from './distributors';
@@ -925,8 +926,8 @@ export function importPagesText(project: Project, text: string): TextImportResul
         e.symbolId = distSymbolId(d, gi);
       }
       // Simbolo della libreria personale: il progetto ne tiene una copia, come inserendolo a mano
-      if (e.kind === 'symbol' && !BUILTIN_SYMBOLS.some(b => b.id === e.symbolId) && !work.customSymbols.some(c => c.id === e.symbolId)) {
-        const lib = getSymbol(e.symbolId);
+      if (e.kind === 'symbol' && !BUILTIN_SYMBOLS.some(b => b.id === baseSymbolId(e.symbolId)) && !work.customSymbols.some(c => c.id === baseSymbolId(e.symbolId))) {
+        const lib = rawSymbol(e.symbolId);
         if (lib) work.customSymbols.push(structuredClone(lib));
       }
       if (e.kind === 'symbol' && e.tag === '\u0000auto') {

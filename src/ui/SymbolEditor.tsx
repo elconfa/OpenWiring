@@ -2,9 +2,10 @@
 // loro tipo, testi del componente), al centro il disegno, a destra le proprietà. «Salva» aggiorna il
 // simbolo e tutti i componenti dello schema che lo usano; «Salva come…» crea un simbolo nuovo, solo
 // nella libreria. Lo stesso editor modifica i cartigli: grafica, testi con segnaposto e area del logo.
-import { useEffect, useRef, useState } from 'react';
+import { baseSymbolId } from '../model/symbolVariants';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../model/store';
-import type { FieldKey, IoKind, Prim, PinDef, PinDir, PinKind, PinMedium, Pt, SymbolDef, SymField, SymbolRole, TitleBlockTemplate, WireLineType, PinLabelPos, TextMoveKey, TextPlace } from '../model/types';
+import type { FieldKey, IoKind, Prim, PinDef, PinDir, PinKind, PinMedium, Pt, SymbolDef, SymbolInput, SymField, SymbolRole, TitleBlockTemplate, WireLineType, PinLabelPos, TextMoveKey, TextPlace } from '../model/types';
 import { WIRE_LINE_TYPES, WIRE_WIDTHS, WIRE_WIDTH_DEFAULT, primLineType, textsUnderTag } from '../model/types';
 import { DEVICE_LINE_KEYS } from '../model/visibility';
 import { PrimSvg } from './PageSvg';
@@ -56,6 +57,11 @@ function FunctionField({ sym, update }: { sym: SymbolDef; update: (p: Partial<Sy
     </span>
   );
 }
+import { oecSymbolFile, oecSymbolItem, oecSymbolProblems, OEC_SYMBOL_STANDARDS, OEC_SYMBOL_CATEGORIES } from '../io/oecSymbol';
+import { oecSymbolHash } from '../io/openecraftSymbolsCore';
+import { oecRules } from '../io/oecRules';
+import { strToU8 } from 'fflate';
+import { evalWhen, inputValues, whenNames } from '../model/symbolVariants';
 import { ROTS, allowedRots, type Rot } from '../model/rotations';
 
 type PinTool = 'pin' | 'pin-in' | 'pin-out' | 'pin-bus' | 'pin-bus-in' | 'pin-bus-out';
@@ -238,6 +244,8 @@ export function SymbolEditor() {
   const importedAtOpen = !!symDraft?.source && symDraft.source !== 'DXF' && symDraft.source !== DXF_OWN && IMPORTED_SOURCE.test(symDraft.source);
   const [tool, setTool] = useState<ETool>('select');
   const [sel, setSel] = useState<Item[]>([]);
+  // Grafiche variabili: null = si vedono tutte; altrimenti solo quelle della variante con questi valori
+  const [variantView, setVariantView] = useState<Record<string, string> | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hover, setHover] = useState<Pt | null>(null);
   /** Riga di comando: comando in corso, testo scritto, ultimi messaggi, ultimo comando (Invio lo ripete) */
@@ -412,7 +420,8 @@ export function SymbolEditor() {
     ...[...new Set(sym.prims.map(layerOf))].filter(n => n !== '0' && !(sym.layers ?? []).some(l => l.name === n)).map(name => ({ name })),
   ];
   const layerInfo = (n: string) => layerList.find(l => l.name === n) ?? { name: n };
-  const visiblePrim = (i: number) => !layerInfo(layerOf(sym.prims[i])).hidden;
+  const visiblePrim = (i: number) => !layerInfo(layerOf(sym.prims[i])).hidden
+    && (!variantView || !sym.prims[i].when || evalWhen(sym.prims[i].when!, inputValues(sym, variantView)));
   const pickable = (i: number) => visiblePrim(i) && !layerInfo(layerOf(sym.prims[i])).locked;
   /** Nuova primitiva sul livello attivo */
   const onLayer = <T extends Prim>(q: T): T => (curLayer === '0' ? q : { ...q, layer: curLayer });
@@ -1202,7 +1211,7 @@ export function SymbolEditor() {
   /** Unico elemento selezionato: le sue proprietà compaiono a destra */
   const one = sel.length === 1 ? sel[0] : undefined;
   /** Componenti dello schema che usano il simbolo aperto */
-  const usedBy = (id: string) => project.pages.reduce((n, pg) => n + pg.elements.filter(e => e.kind === 'symbol' && e.symbolId === id).length, 0);
+  const usedBy = (id: string) => project.pages.reduce((n, pg) => n + pg.elements.filter(e => e.kind === 'symbol' && baseSymbolId(e.symbolId) === id).length, 0);
   const isBuiltin = BUILTIN_IDS.has(sym.id);
   const saveTb = (use: boolean) => {
     const t = st().saveTitleBlock({ id: sym.id, name: sym.name.trim() || 'Cartiglio', prims: sym.prims });
@@ -1492,7 +1501,7 @@ export function SymbolEditor() {
             {view.prims.map((p, i) => {
               const on = isSel({ kind: 'prim', i }) || offsetSrc === i;
               const pp = shown(p);
-              if (!pp || layerInfo(layerOf(p)).hidden) return null;
+              if (!pp || !visiblePrim(i)) return null;
               if (pp.t === 'rect' && pp.logo) {
                 return (
                   <g key={i} stroke={on ? '#1f6feb' : '#8250df'} strokeDasharray="1 0.6">
@@ -1752,11 +1761,30 @@ export function SymbolEditor() {
                 })}
               </td></tr>
               <tr><td className="prop-name">{tx('Specchiabile')}</td><td className="prop-value"><input type="checkbox" checked={!sym.noMirror} onChange={e => update({ noMirror: e.target.checked ? undefined : true })} /></td></tr>
+              <SymbolInputsRows sym={sym} update={update} view={variantView} setView={setVariantView} />
               </>}
+              {!isTb && sel.length > 0 && sel.every(it => (it.kind === 'prim' && sym.prims[it.i]) || (it.kind === 'pin' && sym.pins[it.i])) && (() => {
+                const whens = sel.map(it => (it.kind === 'prim' ? sym.prims[it.i].when : it.kind === 'pin' ? sym.pins[it.i].when : undefined) ?? '');
+                const same = whens.every(w => w === whens[0]) ? whens[0] : undefined;
+                const setWhen = (w: string) => update({
+                  prims: sym.prims.map((p, i) => (sel.some(it => it.kind === 'prim' && it.i === i) && !p.lock ? withWhen(p, w) : p)),
+                  pins: sym.pins.map((p, i) => (sel.some(it => it.kind === 'pin' && it.i === i) && !p.lock ? withWhen(p, w) : p)),
+                });
+                const bad = same ? whenNames(same).filter(n => !(sym.inputs ?? []).some(x => x.name === n)) : [];
+                return (
+                  <tr><td className="prop-name" title={tx('Grafica variabile: l\'elemento c\'è solo se la condizione sulle scelte del simbolo vale. Es. «outlets = 2 or outlets = 4», «usb and not ip44», «usb». Vuoto = sempre.')}>{sel.length > 1 ? tx('Condizione ({0} elementi)', sel.length) : tx('Condizione')}</td>
+                    <td className="prop-value">
+                      <input key={`${sel.map(it => ('i' in it ? it.i : 't')).join(',')}-${same ?? '*'}`} defaultValue={same ?? ''} placeholder={same === undefined ? tx('condizioni diverse') : tx('sempre')}
+                        onBlur={e => { const w = e.target.value.trim(); if (w !== (same ?? '')) setWhen(w); }} />
+                      {bad.length > 0 && <div className="small warn-text">{tx('Scelte che il simbolo non ha: {0}', bad.join(', '))}</div>}
+                    </td></tr>
+                );
+              })()}
               <tr><td className="prop-name">{tx('Elementi')}</td><td className="prop-value">{isTb ? tx('{0} elementi', sym.prims.length) : tx('{0} grafici · {1} punti di connessione', sym.prims.length, sym.pins.length)}</td></tr>
               {sel.length > 1 && <tr className="prop-group"><td colSpan={2}>{tx('{0} elementi selezionati', sel.length)}</td></tr>}
               {sel.some(it => isLocked(sym, it)) && <tr><td colSpan={2} className="small warn-text">{tx('Bloccato: non si sposta e non si modifica. «Sblocca» per cambiarlo.')}</td></tr>}
               {canExplode && <tr><td colSpan={2} className="small muted">{tx('Gruppo: si sposta e si allinea intero. «Esplodi» per modificare gli elementi uno per uno.')}</td></tr>}
+              {!isTb && <OecSymbolRows sym={sym} />}
               {!isTb && sym.id && <tr><td className="prop-name">{tx('Usato nello schema')}</td><td className="prop-value">{usedBy(sym.id)}</td></tr>}
               {!isTb && (() => {
                 // Articoli che usano questo simbolo: i codici dei produttori stanno sugli articoli, non sul simbolo
@@ -1964,4 +1992,107 @@ export function SymbolEditor() {
 function shapeOf(tool: ETool, a: Pt, b: Pt): Prim | undefined {
   if (tool !== 'logo') return undefined;
   return { t: 'rect', x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y), logo: true };
+}
+
+/** Elemento con la condizione data (vuota: la toglie) */
+function withWhen<T extends { when?: string }>(x: T, w: string): T {
+  const { when: _w, ...rest } = x;
+  return (w ? { ...rest, when: w } : rest) as T;
+}
+
+/**
+ * Scelte del simbolo per le grafiche variabili (come gli «inputs» di OpenECraft): nome, tipo, valore di serie,
+ * valori ammessi; e la variante da vedere nell'editor
+ */
+function SymbolInputsRows({ sym, update, view, setView }: { sym: SymbolDef; update: (p: Partial<SymbolDef>) => void; view: Record<string, string> | null; setView: (v: Record<string, string> | null) => void }) {
+  const inputs = sym.inputs ?? [];
+  const save = (list: SymbolInput[]) => update({ inputs: list.length ? list : undefined });
+  const edit = (i: number, patch: Partial<SymbolInput>) => save(inputs.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+  const add = () => {
+    let n = 1;
+    while (inputs.some(x => x.name === `scelta${n}`)) n++;
+    save([...inputs, { name: `scelta${n}`, kind: 'bool', default: 'false' }]);
+  };
+  const values = inputValues(sym, view ?? {});
+  return (
+    <>
+      <tr className="prop-group"><td colSpan={2} title={tx('Scelte che si fanno sul dispositivo (es. numero di prese, USB): gli elementi con una condizione compaiono solo nelle varianti in cui vale')}>{tx('Grafiche variabili')}</td></tr>
+      {inputs.map((x, i) => (
+        <tr key={i}>
+          <td className="prop-name"><input value={x.name} title={tx('Nome usato nelle condizioni (lettere, cifre e _)')} onChange={e => edit(i, { name: e.target.value.replace(/[^A-Za-z0-9_]/g, '') })} /></td>
+          <td className="prop-value nowrap">
+            <select value={x.kind} onChange={e => { const kind = e.target.value as SymbolInput['kind']; edit(i, { kind, default: kind === 'bool' ? 'false' : kind === 'number' ? (x.values?.[0] ?? '1') : '', ...(kind === 'bool' ? { values: undefined } : {}) }); }} style={{ width: 'auto' }}>
+              <option value="bool">{tx('sì/no')}</option><option value="number">{tx('numero')}</option><option value="text">{tx('testo')}</option>
+            </select>
+            {x.kind === 'bool'
+              ? <label className="small"><input type="checkbox" checked={x.default === 'true'} onChange={e => edit(i, { default: e.target.checked ? 'true' : 'false' })} /> {tx('di serie')}</label>
+              : <>
+                <input style={{ width: 70 }} value={x.default} title={tx('Valore di serie')} onChange={e => edit(i, { default: e.target.value })} />
+                <input style={{ width: 90 }} defaultValue={(x.values ?? []).join(', ')} placeholder={tx('valori: 1, 2, 3')} title={tx('Valori ammessi, separati da virgola (vuoto: qualsiasi)')}
+                  onBlur={e => { const v = e.target.value.split(',').map(s => s.trim()).filter(Boolean); edit(i, { values: v.length ? v : undefined }); }} />
+              </>}
+            <button className="mini" title={tx('Togli la scelta')} onClick={() => save(inputs.filter((_, k) => k !== i))}>✕</button>
+          </td>
+        </tr>
+      ))}
+      <tr><td colSpan={2}>
+        <button className="mini" onClick={add}>{tx('Aggiungi scelta')}</button>{' '}
+        {inputs.length > 0 && <label className="small"><input type="checkbox" checked={!!view} onChange={e => setView(e.target.checked ? {} : null)} /> {tx('Vedi una variante')}</label>}
+      </td></tr>
+      {view && inputs.map(x => (
+        <tr key={`v-${x.name}`}><td className="prop-name small">{tx('Vedi con {0}', x.name)}</td><td className="prop-value">
+          {x.kind === 'bool'
+            ? <input type="checkbox" checked={values[x.name] === 'true'} onChange={e => setView({ ...view, [x.name]: e.target.checked ? 'true' : 'false' })} />
+            : x.values?.length
+              ? <select value={values[x.name]} onChange={e => setView({ ...view, [x.name]: e.target.value })}>{x.values.map(v => <option key={v} value={v}>{v}</option>)}</select>
+              : <input value={values[x.name]} onChange={e => setView({ ...view, [x.name]: e.target.value })} />}
+        </td></tr>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Il simbolo per OpenECraft: i loro controlli (griglia, sigla, tipo di funzione, categoria, nome inglese, condizioni) e
+ * il file nella forma dei loro simboli inclusi, da mettere in crates/openecraft-model/library/<norma>/symbol/
+ */
+function OecSymbolRows({ sym }: { sym: SymbolDef }) {
+  const [standard, setStandard] = useState(sym.oec?.standard ?? 'iec');
+  const [kind, setKind] = useState('');
+  const [category, setCategory] = useState('');
+  const kinds = useMemo(() => [...oecRules().kinds].sort(), []);
+  const opts = { standard, ...(kind ? { functionKind: kind } : {}), ...(category ? { category } : {}) };
+  const item = oecSymbolItem(sym, opts);
+  // Un loro simbolo non cambiato torna com'era: i controlli servono ai simboli nuovi o modificati
+  const unchanged = !!sym.oec && oecSymbolHash(sym) === sym.oec.h && !kind && !category && standard === sym.oec.standard;
+  const problems = unchanged ? [] : oecSymbolProblems(sym, opts, oecRules().kinds);
+  const save = async () => {
+    const f = await oecSymbolFile(sym, opts);
+    await saveFile(f.path.split('/').pop()!, strToU8(f.text), [{ name: 'JSON', extensions: ['json'] }]);
+    useStore.getState().logMsg(tx('Simbolo per OpenECraft salvato: va in {0}', f.path.replace(/\/[^/]+$/, '/')));
+  };
+  return (
+    <>
+      <tr className="prop-group"><td colSpan={2} title={tx('Il simbolo nella forma dei simboli inclusi in OpenECraft (docs/features/symbols.md, «Contributing a symbol»)')}>{tx('OpenECraft')}</td></tr>
+      <tr><td className="prop-name">{tx('Norma')}</td><td className="prop-value">
+        <select value={standard} onChange={e => setStandard(e.target.value)}>{OEC_SYMBOL_STANDARDS.map(s => <option key={s} value={s}>{s.toUpperCase()}</option>)}</select>
+      </td></tr>
+      <tr><td className="prop-name">{tx('Tipo di funzione')}</td><td className="prop-value">
+        <select value={kind || String(item.function_kind ?? '')} onChange={e => setKind(e.target.value)}>
+          <option value="">{tx('— scegli —')}</option>
+          {kinds.map(k => <option key={k} value={k}>{k}</option>)}
+        </select>
+      </td></tr>
+      <tr><td className="prop-name">{tx('Categoria')}</td><td className="prop-value">
+        <select value={category || String(item.category ?? '')} onChange={e => setCategory(e.target.value)}>
+          {OEC_SYMBOL_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </td></tr>
+      <tr><td colSpan={2}>
+        {unchanged && <p className="small muted">{tx('Simbolo di OpenECraft non modificato: il file torna com\'era.')}</p>}
+        {problems.length ? <ul className="oec-problems small">{problems.map((p, i) => <li key={i} className={p.error ? 'error' : 'warn'}>{p.error ? '✕' : '⚠'} {p.text}</li>)}</ul> : <p className="small ok">✓ {tx('Pronto per OpenECraft')}</p>}
+        <button className="mini" disabled={problems.some(p => p.error)} onClick={() => void save()} title={tx('Il file del simbolo come i loro: poi numero dell\'elemento e nomi tradotti si aggiungono nel loro repository')}>{tx('Salva il file per OpenECraft…')}</button>
+      </td></tr>
+    </>
+  );
 }

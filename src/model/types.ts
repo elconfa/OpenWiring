@@ -29,7 +29,11 @@ export interface PrimStroke {
  * g si selezionano e si spostano insieme e restano come sono finché non si esplode il gruppo),
  * lock = bloccata (non si sposta, non si modifica, non si cancella finché non si sblocca)
  */
-export interface PrimEdit { g?: string; lock?: boolean }
+export interface PrimEdit {
+  g?: string; lock?: boolean;
+  /** Grafica variabile: la primitiva c'è solo se la condizione sulle scelte del simbolo vale (vedi symbolVariants.ts) */
+  when?: string;
+}
 
 /** Primitive grafiche dei simboli, in coordinate locali del simbolo. */
 export type Prim = (
@@ -59,6 +63,8 @@ export interface PinDef {
   label: string;
   /** Bloccato nell'editor dei simboli: non si sposta e non si cancella finché non si sblocca */
   lock?: boolean;
+  /** Il punto c'è solo se la condizione sulle scelte del simbolo vale (vedi symbolVariants.ts) */
+  when?: string;
   /**
    * Verso del segnale: ingresso, uscita (assente = ingresso e uscita). «terminal» viene dalle versioni
    * precedenti (morsetto a vite) e vale come ingresso e uscita
@@ -147,10 +153,30 @@ export type SymbolRole = 'main' | 'aux' | 'single' | 'potential' | 'link' | 'ter
 /** Tipo di canale PLC: ingresso/uscita digitale o analogico */
 export type IoKind = 'DI' | 'DO' | 'AI' | 'AO';
 
+/** Scelta di un simbolo con grafiche variabili (come gli «inputs» di OpenECraft) */
+export interface SymbolInput {
+  /** Nome usato nelle condizioni (lettere, cifre e _) */
+  name: string;
+  kind: 'bool' | 'number' | 'text';
+  /** Valore di serie («true»/«false» per bool) */
+  default: string;
+  /** Valori ammessi (es. «1», «2», «3», «4»): si sceglie da un elenco */
+  values?: string[];
+  /** Nome mostrato nelle proprietà del dispositivo (assente: il nome) */
+  label?: string;
+}
+
 export interface SymbolDef {
   id: string;
   name: string;
   category: string;
+  /** Scelte delle grafiche variabili: i dispositivi le hanno nel loro symbolId (vedi symbolVariants.ts) */
+  inputs?: SymbolInput[];
+  /**
+   * Simbolo preso da OpenECraft: norma, chiave, il loro «item» com'era e l'impronta della grafica com'era tradotta,
+   * per riscriverlo identico se non è cambiato (vedi io/oecSymbol.ts)
+   */
+  oec?: { standard: string; key: string; item: Record<string, unknown>; h: string; /** id del loro file (numero assegnato da loro) */ id?: string };
   /** Lettera di sigla DT secondo IEC 81346 (K, S, Q, F, ...) */
   letter: string;
   role: SymbolRole;

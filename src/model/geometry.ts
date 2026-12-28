@@ -1,6 +1,7 @@
 import type { Pt, SymbolDef, SymbolInstance, Project, Prim, PinDef, PinDir } from './types';
 import { GRID } from './types';
 import { BUILTIN_SYMBOLS } from './symbols';
+import { baseSymbolId, isVariableSymbol, resolveSymbol } from './symbolVariants';
 
 const builtinById = new Map(BUILTIN_SYMBOLS.map(s => [s.id, s]));
 
@@ -18,8 +19,19 @@ function projectSymbol(list: SymbolDef[], id: string): SymbolDef | undefined {
   return ix.m.get(id);
 }
 
+/**
+ * Simbolo di un id; con le grafiche variabili quello risolto con le scelte scritte nell'id (o di serie): per
+ * modificarlo, copiarlo o salvarlo serve quello di origine (rawSymbol)
+ */
 export function getSymbol(id: string, project?: Project): SymbolDef | undefined {
-  return builtinById.get(id) ?? (project ? projectSymbol(project.customSymbols, id) : undefined) ?? libraryById.get(id);
+  const base = rawSymbol(id, project);
+  return base && isVariableSymbol(base) ? resolveSymbol(base, id) : base;
+}
+
+/** Simbolo di origine, con tutte le grafiche variabili e le loro condizioni */
+export function rawSymbol(id: string, project?: Project): SymbolDef | undefined {
+  const b = baseSymbolId(id);
+  return builtinById.get(b) ?? (project ? projectSymbol(project.customSymbols, b) : undefined) ?? libraryById.get(b);
 }
 
 let gridSize = GRID;

@@ -1,4 +1,5 @@
 import { insertCard, isPlcGroupSymbol, socketCfgOf, type PlcInsertCfg } from './plcInsert';
+import { baseSymbolId, isResolvedSymbol } from './symbolVariants';
 import { deviceLetter } from './letterCodes';
 import { cableEnds } from './cableEnds';
 import { syncPairs, newRepresentation, placeSideReps, setContactPlace, type ContactPlace } from './pairs';
@@ -46,7 +47,7 @@ import { renamePartRefs } from './partPrefix';
 import { newCable, dropOrphanCables, remarkCable, repairPartCables, cableFromPart, crossedWires, copyCableProps, pasteCableProps, lockCableConductors, syncCablesWithPart, differsFromPart, type CableClip } from './cables';
 import { allocateChannel, cardByTag, PLC_CARD_TYPES, newCard, cardType, reassignAddresses, adaptAddressFormat, keepAnalogFirst, stationFormat, needsReassign, cardFromPart, applyTagImport, syncOverviewPages, stationNames, type TagImportRow, type TagImportResult } from './plc';
 import { DEFAULT_SETTINGS, DEVICE_FIELDS, PIN_OWN_FIELDS, AUX_OWN_FIELDS } from './types';
-import { getSymbol, snap, uid, setLibrarySymbols, instanceBounds } from './geometry';
+import { getSymbol, rawSymbol, snap, uid, setLibrarySymbols, instanceBounds } from './geometry';
 import { blackBoxFromPart, BUILTIN_SYMBOLS } from './symbols';
 import { guessFunction, type SymbolFunction } from './symbolFunctions';
 import { isDeletedSymbol, deletedCategory, applySymbolChoices, mergeSymbols, remapSymbol, type SymbolDiff, type SymbolChoice } from './symbolSync';
@@ -3001,6 +3002,8 @@ export const useStore = create<State>((set, get) => {
     },
     editSymbol: null,
     openSymbolEditor(sym) {
+      // Dal dispositivo arriva il simbolo con le sue scelte: si modifica quello di origine, con tutte le varianti
+      if (sym && isResolvedSymbol(sym)) sym = rawSymbol(sym.id, get().project) ?? sym;
       const draft: SymbolDef = sym
         ? structuredClone(sym)
         : { id: '', name: tx('Nuovo simbolo'), category: tx('Simboli personali'), letter: 'A', role: 'single', prims: [], pins: [], tagPos: { x: -8, y: 4 } };
@@ -3024,11 +3027,11 @@ export const useStore = create<State>((set, get) => {
       get().addSymbolsToLibrary([s], '');
       const partNr = s.id.startsWith('bb:') ? s.id.slice(3) : undefined;
       const p0 = get().project;
-      const used = builtin && p0.pages.some(pg => pg.elements.some(e => e.kind === 'symbol' && e.symbolId === from));
+      const used = builtin && p0.pages.some(pg => pg.elements.some(e => e.kind === 'symbol' && baseSymbolId(e.symbolId) === from));
       if (used || p0.customSymbols.some(x => x.id === s.id) || (partNr && p0.parts.some(x => x.partNr === partNr && x.symbolId !== s.id))) {
         get().commit(p => {
           if (used) {
-            for (const pg of p.pages) for (const e of pg.elements) if (e.kind === 'symbol' && e.symbolId === from) e.symbolId = s.id;
+            for (const pg of p.pages) for (const e of pg.elements) if (e.kind === 'symbol' && baseSymbolId(e.symbolId) === from) e.symbolId = s.id + e.symbolId.slice(from.length);
             p.customSymbols.push(structuredClone(s));
           } else p.customSymbols = p.customSymbols.map(x => (x.id === s.id ? structuredClone(s) : x));
           // La scatola nera modificata resta il simbolo dell'articolo (non viene rigenerata)
@@ -3522,8 +3525,9 @@ function proposeLinkName(p: Project, page: Page): string {
  * così il file .ecad resta completo anche su un altro computer.
  */
 export function ensureSymbolInProject(p: Project, symbolId: string) {
+  symbolId = baseSymbolId(symbolId);
   if (p.customSymbols.some(x => x.id === symbolId)) return;
-  const sym = getSymbol(symbolId);
+  const sym = rawSymbol(symbolId);
   if (sym && !BUILTIN_IDS.has(symbolId)) p.customSymbols.push(structuredClone(sym));
 }
 const BUILTIN_IDS = new Set(BUILTIN_SYMBOLS.map(x => x.id));

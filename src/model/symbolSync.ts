@@ -3,6 +3,7 @@
 // all'apertura si confronta con la libreria e l'utente sceglie quale versione tenere.
 // Qui anche i simboli eliminati (cartella «Eliminare», non più usabili finché non si spostano di
 // nuovo nell'albero) e l'unificazione dei doppioni.
+import { baseSymbolId, isResolvedSymbol } from './symbolVariants';
 import type { Project, SymbolDef } from './types';
 
 /** Categoria (e cartella) dei simboli eliminati dalla libreria personale */
@@ -103,7 +104,7 @@ export function compareWithLibrary(p: Project, library: SymbolDef[]): SymbolDiff
 
 /** Il progetto usa il simbolo to al posto di from (schema, articoli, copia nel progetto) */
 export function remapSymbol(p: Project, fromId: string, to: SymbolDef) {
-  for (const pg of p.pages) for (const e of pg.elements) if (e.kind === 'symbol' && e.symbolId === fromId) e.symbolId = to.id;
+  for (const pg of p.pages) for (const e of pg.elements) if (e.kind === 'symbol' && baseSymbolId(e.symbolId) === fromId) e.symbolId = to.id + e.symbolId.slice(fromId.length);
   for (const x of p.parts) if (x.symbolId === fromId) x.symbolId = to.id;
   const copy = structuredClone(to);
   const i = p.customSymbols.findIndex(x => x.id === fromId);

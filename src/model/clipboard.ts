@@ -1,11 +1,12 @@
 // Copia/incolla di elementi tra pagine e tra progetti, duplicazione di pagine.
 // Le copie ricevono sigle nuove (le bobine e i contatti copiati insieme restano collegati),
 // numeri filo nuovi e, per i punti I/O PLC, il primo canale libero.
+import { baseSymbolId, isResolvedSymbol } from './symbolVariants';
 import { deviceLetter } from './letterCodes';
 import { nextProjectPageNo } from './pageOrder';
 import type { Project, Element, SymbolDef, Part, Pt, Page, Cable } from './types';
 import { nextCableTag } from './cables';
-import { getSymbol, uid, snapPt } from './geometry';
+import { getSymbol, rawSymbol, uid, snapPt } from './geometry';
 import { BUILTIN_SYMBOLS } from './symbols';
 import { nextTagFor } from './numbering';
 import { nextTerminal, parseTerminalNo, terminalNo } from './terminals';
@@ -51,8 +52,8 @@ export function copyElements(project: Project, page: Page, ids: string[]): ClipD
   const parts: Part[] = [];
   for (const e of elements) {
     if (e.kind !== 'symbol') continue;
-    if (!BUILTIN.has(e.symbolId) && !symbols.some(s => s.id === e.symbolId)) {
-      const s = getSymbol(e.symbolId, project);
+    if (!BUILTIN.has(baseSymbolId(e.symbolId)) && !symbols.some(s => s.id === baseSymbolId(e.symbolId))) {
+      const s = rawSymbol(e.symbolId, project);
       if (s) symbols.push(structuredClone(s));
     }
     if (e.partNr && !parts.some(p => p.partNr === e.partNr)) {

@@ -1,5 +1,6 @@
 // Controlli di progetto (come la «Verifica» di EPLAN): sigle, contatti, rimandi,
 // fili aperti, morsetti, PLC. Ogni problema porta alla posizione nello schema.
+import { baseSymbolId, isResolvedSymbol } from './symbolVariants';
 import { notFitted } from './notFitted';
 import { deviceLetter } from './letterCodes';
 import { cableEnds } from './cableEnds';
@@ -621,7 +622,7 @@ export function orphanData(project: Project): Issue[] {
   const symUsed = new Set<string>();
   for (const pg of project.pages) {
     for (const e of pg.elements) {
-      if (e.kind === 'symbol') { use(e.partNr); symUsed.add(e.symbolId); }
+      if (e.kind === 'symbol') { use(e.partNr); symUsed.add(baseSymbolId(e.symbolId)); }
       if (e.kind === 'wire') use(e.busCable?.partNr);
     }
     for (const it of pg.layout?.items ?? []) use(it.partNr);

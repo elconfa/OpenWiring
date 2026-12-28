@@ -182,7 +182,8 @@ export function repoDir(category: string): string {
 
 /** Simbolo da inviare: senza i dati locali, con funzione, autore e (per gli aggiornamenti propri) l'id della comunità */
 export async function sharedSymbol(s: SymbolDef, author: string): Promise<Record<string, unknown>> {
-  const { category: _c, textDef: _t, community, aliases: _a, replaces: _r, source, id: _id, modified: _m, ...rest } = s;
+  // Il file originale di OpenECraft (licenza loro) non va con un simbolo dell'utente
+  const { category: _c, textDef: _t, community, aliases: _a, replaces: _r, source, id: _id, modified: _m, oec: _o, ...rest } = s;
   const sym: Record<string, unknown> = { ...rest, func: s.func && s.func !== 'altro' ? s.func : guessFunction(s) };
   if (source && source !== COMMUNITY_SOURCE && source !== COMMUNITY_SOURCE_OLD) sym.source = source;
   // Aggiornamento di un proprio simbolo già nella comunità: stesso id; un simbolo di altri modificato è nuovo

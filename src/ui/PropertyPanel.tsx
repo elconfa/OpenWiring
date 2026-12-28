@@ -1,4 +1,5 @@
 // Editor delle proprietà a due colonne (Proprietà | Valore), come in FreeCAD.
+import { inputValues, symbolValues, symbolIdWith } from '../model/symbolVariants';
 import { notFitted } from '../model/notFitted';
 import { deviceLetter } from '../model/letterCodes';
 import { PART_TABLE_COLS, partTableColsOf } from '../model/partTables';
@@ -158,6 +159,25 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 /** Interruttore mostra/nascondi di una proprietà sullo schema */
 export interface Vis { on: boolean; set: (on: boolean) => void }
+
+/** Scelte delle grafiche variabili del simbolo (prese 1–4, USB…): i valori vanno nel symbolId del dispositivo */
+function SymbolChoices({ inst, sym }: { inst: SymbolInstance; sym: import('../model/types').SymbolDef }) {
+  const values = inputValues(sym, symbolValues(inst.symbolId));
+  const set = (name: string, v: string) => useStore.getState().updateElement(inst.id, { symbolId: symbolIdWith(inst.symbolId, sym.inputs, { ...values, [name]: v }) });
+  return (
+    <>
+      {sym.inputs!.map(i => (
+        <Row key={i.name} label={i.label || i.name}>
+          {i.kind === 'bool'
+            ? <input type="checkbox" checked={values[i.name] === 'true'} onChange={e => set(i.name, e.target.checked ? 'true' : 'false')} />
+            : i.values?.length
+              ? <select value={values[i.name]} onChange={e => set(i.name, e.target.value)}>{i.values.map(v => <option key={v} value={v}>{v}</option>)}</select>
+              : <input key={`${inst.id}-${i.name}`} defaultValue={values[i.name]} onBlur={e => { if (e.target.value !== values[i.name]) set(i.name, e.target.value); }} />}
+        </Row>
+      ))}
+    </>
+  );
+}
 
 function Row({ label, children, vis }: { label: string; children?: React.ReactNode; vis?: Vis }) {
   const q = useContext(SettingsFilter);
@@ -545,6 +565,7 @@ function SymbolProps({ inst }: { inst: SymbolInstance }) {
             </select>
           </Row>
         )}
+        {sym.inputs?.length ? <SymbolChoices inst={inst} sym={sym} /> : null}
         <Row label={tx('Ruolo')}>{tx(({ main: tn('Principale (riferimenti incrociati)'), aux: tn('Contatto secondario'), single: tn('Dispositivo'), potential: tn('Potenziale'), link: tn('Rimando'), terminal: tn('Morsetto'), plc: tn('Punto I/O PLC'), pin: tn('Pin di connettore'), netnode: tn('Nodo di rete'), oneline: tn('Unifilare (rappresentazione)') } as const)[sym.role])}</Row>
       </Group>
       {sym.role === 'terminal' && inst.tag.includes(':') && <TerminalProps inst={inst} />}

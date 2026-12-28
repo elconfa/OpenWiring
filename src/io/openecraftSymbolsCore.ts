@@ -4,7 +4,8 @@
 // direzione si ricava dalla posizione sul bordo), sigla, ruolo nei rimandi e funzione.
 // Senza dipendenze: lo stesso codice, compilato, è scripts/oec-symbols.mjs del repository OpenWiring-library
 // (compilato con esbuild). La funzione mancante si propone con guess (nell'app: guessFunction).
-import type { PinDef, PinDir, Prim, SymbolDef, SymbolRole } from '../model/types';
+import type { PinDef, PinDir, Prim, SymbolDef, SymbolInput, SymbolRole } from '../model/types';
+import { evalWhen } from '../model/symbolVariants';
 
 type Pt = { x: number; y: number };
 interface OecPrim {
@@ -16,10 +17,10 @@ interface OecPrim {
   When?: { when: string; draw: OecPrim };
 }
 export interface OecSymbolFile {
-  kind: 'symbol'; standard?: string; key?: string; name?: string;
+  kind: 'symbol'; id?: string; standard?: string; key?: string; name?: string;
   item: {
     name: string; key?: string; letter?: string; func?: unknown; function_kind?: string; class?: string; category?: string;
-    domain?: string; prims: OecPrim[]; pins: { pos: Pt; label?: string }[]; inputs?: { name: string; kind?: string; default?: string }[];
+    domain?: string; prims: OecPrim[]; pins: { pos: Pt; label?: string; when?: string }[]; inputs?: { name: string; kind?: string; default?: string; values?: string[] }[];
   };
 }
 
@@ -30,7 +31,7 @@ export function isOpenEcraftSymbol(d: unknown): d is OecSymbolFile {
 }
 
 /** Funzione del simbolo dal tipo di funzione di OpenECraft (poi dalla classe) */
-const BY_KIND: Record<string, string> = {
+export const BY_KIND: Record<string, string> = {
   Coil: 'bobina', No: 'contatto-na', SwitchNo: 'contatto-na', Nc: 'contatto-nc', SwitchNc: 'contatto-nc', PushbuttonNo: 'pulsante-na', PushbuttonNc: 'pulsante-nc',
   Changeover: 'contatto-scambio', NoOnDelay: 'contatto-temporizzato', NcOnDelay: 'contatto-temporizzato', NoOffDelay: 'contatto-temporizzato', NcOffDelay: 'contatto-temporizzato',
   MainContact: 'contatti-potenza', MainContacts3: 'contatti-potenza', MainContacts4: 'contatti-potenza', Disconnector3: 'sezionatore', Disconnector4: 'sezionatore',
@@ -43,7 +44,7 @@ const BY_KIND: Record<string, string> = {
   Cylinder: 'cilindro', Pump: 'pompa', FluidComponent: 'pneumatica', PlugPin: 'connettore', Sensor: 'sensore', SensorNc: 'sensore', Transmitter: 'sensore',
   Thermistor: 'sonda-temperatura',
 };
-const BY_CLASS: Record<string, string> = {
+export const BY_CLASS: Record<string, string> = {
   luminaire: 'illuminazione', signal_lamp: 'lampada-spia', acoustic_signal: 'cicalino', resistor: 'resistore', capacitor: 'condensatore', diode: 'diodo',
   rectifier: 'raddrizzatore', fan: 'ventilatore', inductor: 'induttore', solenoid: 'elettromagnete', temperature_sensor: 'sonda-temperatura',
   pressure_sensor: 'pressostato', level_sensor: 'livello', flow_sensor: 'flussostato', position_switch: 'finecorsa', plug: 'connettore', terminal: 'morsetto',
@@ -92,24 +93,26 @@ const anchorOf = (a?: string) => (a === 'Left' ? 'start' : a === 'Right' ? 'end'
 /** Testi centrati in verticale in OpenECraft, sulla linea di base da noi */
 const baseline = (y: number, size: number) => r(y + size * 0.35);
 
-/** Condizione di una grafica variabile («outlets = 1 or outlets = 3», «ip44 and not usb») con i valori di serie */
-export function evalWhen(expr: string, values: Record<string, string>): boolean {
-  return expr.split(/\s+or\s+/).some(alt => alt.split(/\s+and\s+/).every(term => {
-    const neg = /^not\s+/.test(term.trim());
-    const t = term.trim().replace(/^not\s+/, '');
-    const m = /^(\w+)\s*(=|!=)\s*(\S+)$/.exec(t);
-    const v = m ? (m[2] === '=' ? values[m[1]] === m[3] : values[m[1]] !== m[3]) : ['true', '1', 'yes'].includes((values[t] ?? '').toLowerCase());
-    return neg ? !v : v;
-  }));
-}
+export { evalWhen };
 
-function primOf(p: OecPrim, values: Record<string, string>, out: Prim[], tag: { pos?: { x: number; y: number }; anchor?: 'start' | 'middle' | 'end' }) {
+function primOf(p: OecPrim, out: Prim[], tag: { pos?: { x: number; y: number }; anchor?: 'start' | 'middle' | 'end' }, when?: string) {
+  const n = out.length;
   if (p.Line) out.push({ t: 'line', x1: r(p.Line.a.x), y1: r(p.Line.a.y), x2: r(p.Line.b.x), y2: r(p.Line.b.y), ...(p.Line.dashed ? { dash: true } : {}) });
   else if (p.Circle) out.push({ t: 'circle', cx: r(p.Circle.c.x), cy: r(p.Circle.c.y), r: r(p.Circle.r), ...(p.Circle.fill ? { fill: true } : {}) });
   else if (p.Poly && p.Poly.pts.length >= 2) out.push({ t: 'poly', pts: p.Poly.pts.map(q => ({ x: r(q.x), y: r(q.y) })), ...(p.Poly.closed ? { closed: true } : {}), ...(p.Poly.fill ? { fill: true } : {}) });
   else if (p.Text && p.Text.text) { const size = p.Text.size ?? 2.5; out.push({ t: 'text', x: r(p.Text.pos.x), y: baseline(p.Text.pos.y, size), s: p.Text.text, size, anchor: anchorOf(p.Text.anchor) }); }
   else if (p.Field?.kind === 'Tag' && !tag.pos) { tag.pos = { x: r(p.Field.pos.x), y: baseline(p.Field.pos.y, p.Field.size ?? 2.5) }; tag.anchor = anchorOf(p.Field.anchor); }
-  else if (p.When && evalWhen(p.When.when, values)) primOf(p.When.draw, values, out, tag);
+  else if (p.When) primOf(p.When.draw, out, tag, when ? `${when} and ${p.When.when}` : p.When.when);
+  // Grafica variabile: la condizione va con la primitiva (vedi model/symbolVariants.ts)
+  if (when && out.length > n && !p.When) out[out.length - 1].when = when;
+}
+
+/** Impronta della traduzione (grafica, punti, scelte, nome e lettera): se non cambia, il simbolo torna a OpenECraft com'era */
+export function oecSymbolHash(s: Pick<SymbolDef, 'name' | 'letter' | 'prims' | 'pins' | 'inputs'>): string {
+  const text = JSON.stringify([s.name, s.letter, s.prims, s.pins.map(p => [p.x, p.y, p.label, p.when ?? '']), s.inputs ?? []]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
 }
 
 /** Direzione del punto di connessione: il lato del disegno su cui sta (o il più vicino) */
@@ -135,13 +138,16 @@ function bounds(prims: Prim[], pins: Pt[]) {
 export function symbolFromOpenEcraft(f: OecSymbolFile, source = 'OpenECraft (MIT o Apache-2.0)', guess: (s: SymbolDef) => string = () => 'altro'): SymbolDef {
   const it = f.item;
   const std = f.standard ?? 'general';
-  const values = Object.fromEntries((it.inputs ?? []).map(i => [i.name, String(i.default ?? '')]));
+  const inputs: SymbolInput[] = (it.inputs ?? []).map(i => ({
+    name: i.name, kind: i.kind === 'number' ? 'number' : i.kind === 'text' ? 'text' : 'bool', default: String(i.default ?? (i.kind === 'bool' || !i.kind ? 'false' : '')),
+    ...(Array.isArray(i.values) && i.values.length ? { values: i.values.map(String) } : {}),
+  }));
   const prims: Prim[] = [];
   const tag: { pos?: { x: number; y: number }; anchor?: 'start' | 'middle' | 'end' } = {};
-  for (const p of it.prims) primOf(p, values, prims, tag);
+  for (const p of it.prims) primOf(p, prims, tag);
   const pts = it.pins.map(p => ({ x: r(p.pos.x), y: r(p.pos.y) }));
   const b = bounds(prims, pts);
-  const pins: PinDef[] = it.pins.map((p, i) => ({ id: String(i + 1), x: pts[i].x, y: pts[i].y, dir: pinDir(pts[i], b), label: p.label ?? '' }));
+  const pins: PinDef[] = it.pins.map((p, i) => ({ id: String(i + 1), x: pts[i].x, y: pts[i].y, dir: pinDir(pts[i], b), label: p.label ?? '', ...(p.when ? { when: p.when } : {}) }));
   const fn = it.func as { Main?: unknown; Aux?: string; Plug?: string } | string | undefined;
   const aux = typeof fn === 'object' && fn?.Aux ? AUX[fn.Aux] : undefined;
   const role: SymbolRole = aux ? 'aux' : fn === 'Terminal' ? 'terminal' : fn === 'Potential' ? 'potential' : fn === 'Interruption' ? 'link'
@@ -150,12 +156,13 @@ export function symbolFromOpenEcraft(f: OecSymbolFile, source = 'OpenECraft (MIT
   const sym: SymbolDef = {
     id: `oec:${std}:${it.key ?? f.key ?? it.name}`,
     name: it.name, category: `OpenECraft / ${OEC_STANDARDS[std] ?? std} / ${cat}`,
-    letter: it.letter ?? '', role, prims, pins,
+    letter: it.letter ?? '', role, prims, pins, ...(inputs.length ? { inputs } : {}),
     ...(aux ? { contact: aux.contact, ...(aux.timed ? { timed: true } : {}) } : {}),
     ...(tag.pos ? { tagPos: tag.pos, ...(tag.anchor ? { tagAnchor: tag.anchor } : {}) } : {}),
     source,
   };
   const func = specificFunction(it.class, it.name) ?? BY_KIND[it.function_kind ?? ''] ?? BY_CLASS[it.class ?? ''];
   sym.func = func ?? guess(sym);
+  sym.oec = { standard: std, key: it.key ?? f.key ?? it.name, item: it as unknown as Record<string, unknown>, h: oecSymbolHash(sym), ...(f.id ? { id: f.id } : {}) };
   return sym;
 }
