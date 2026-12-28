@@ -74,7 +74,7 @@ describe('OpenECraft su GitHub: scaricamento', () => {
     const p = githubPart(cat.parts[0], cat);
     expect(p.source).toBe('OpenECraft · GitHub schneider_electric 2026.4 (Apache-2.0)');
     expect(takenFile(p)).toEqual({ catalog: 'schneider_electric', path: 'parts/SE/A9A26904.json', sha: 'a'.repeat(40) });
-    expect([p.attrs.Accessorio, p.attrs['Montaggio accessorio'], p.attrs['Dati tecnici']]).toEqual(['sì', 'Left', 'Contacts: 1 changeover\nWidth: 9 mm']);
+    expect([p.accessory, p.accessoryMount, p.techData]).toEqual([true, 'Left', 'Contacts: 1 changeover\nWidth: 9 mm']);
     const t = await loadTarget(dir);
     expect([t.manufacturer, t.prefix, [...t.numbers]]).toEqual(['Schneider Electric', 'SE', ['se.a9a26904']]);
   });
@@ -101,11 +101,9 @@ describe('OpenECraft su GitHub: correzioni del responsabile', () => {
     const up = { ...upstream, accessories: ['SE.A9F75206'], description: 'Auxiliary contact iOF' };
     const changes = itemChanges(sent, up);
     const p = applyChanges(own, up, changes, localNumber(lib, []));
-    expect(p.attrs.Accessorio).toBe('sì');
-    expect(p.attrs['Montaggio accessorio']).toBe('Left');
-    expect(p.attrs.Accessori).toBe('SCH.A9F75206');
-    // La descrizione italiana resta; l'inglese va nell'attributo
+    expect([p.accessory, p.accessoryMount, p.accessories]).toEqual([true, 'Left', ['SCH.A9F75206']]);
+    // La descrizione italiana resta; l'inglese va in descriptions.en
     expect(p.descr1).toBe('Contatto ausiliario iOF');
-    expect(p.attrs['OpenECraft descrizione']).toBe('Auxiliary contact iOF');
+    expect(p.descriptions?.en).toBe('Auxiliary contact iOF');
   });
 });

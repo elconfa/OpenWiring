@@ -14,8 +14,10 @@ import type { FunctionTemplate, Part } from '../model/types';
 import { isWebDoc, docKind } from '../model/partDocs';
 import { oecItemId, oecFunctionKind } from './openecraftExport';
 import { functionsOf } from './openecraftParts';
+import { oecFieldsOf, oecItemFromPart, oecFunctionsOf, orderItem, LEGACY_ATTRS } from './oecItem';
+import { oecMakerCode, makerPrefix } from '../model/partPrefix';
 import { functionKind } from '../model/articlePins';
-import { tn, tx } from '../i18n/ui';
+import { tn, tx, uiLang } from '../i18n/ui';
 
 export const OEC_REPO = 'nilres/OpenECraft';
 export const OEC_BRANCH = 'master';
@@ -63,7 +65,8 @@ export function catalogNumbers(paths: string[]): Set<string> {
   return out;
 }
 
-export interface OecFn { kind: string; pins: string; description: string }
+/** Funzione di OpenECraft; i campi in più (channel, signal_type…) passano come sono */
+export interface OecFn { kind: string; pins: string; description: string; [extra: string]: string }
 export type OecMount = '' | 'Left' | 'Right' | 'Front';
 
 /** Articolo come lo si invierà: i campi si propongono e si correggono nella revisione */
@@ -77,6 +80,8 @@ export interface OecDraft {
   width: number; height: number; depth: number; weight: number; pack_quantity: number; power_loss: number;
   mounting: string; functions: OecFn[]; accessories: string[]; accessory: boolean; accessory_mount: OecMount;
   licence: string;
+  /** L'articolo intero nel formato di OpenECraft (descrizioni in altre lingue, fits, dati di montaggio…): i campi della revisione lo sovrascrivono */
+  base?: Record<string, unknown>;
 }
 
 // --- Proposte ---
@@ -202,8 +207,16 @@ export function defaultFunctions(subgroup: string, text: string): OecFn[] {
   }
 }
 
-/** Funzioni dell'articolo nel formato di OpenECraft: i poli uguali uno dopo l'altro diventano una funzione sola */
+/**
+ * Funzioni dell'articolo nel formato di OpenECraft: quelle con il tipo di OpenECraft come sono, le altre dedotte
+ * (i poli uguali uno dopo l'altro diventano una funzione sola)
+ */
 export function oecFunctions(templates: FunctionTemplate[], subgroup: string): OecFn[] {
+  if (templates.some(t => t.kind)) return oecFunctionsOf(templates, run => guessFunctions(run, subgroup)) as OecFn[];
+  return guessFunctions(templates, subgroup);
+}
+
+function guessFunctions(templates: FunctionTemplate[], subgroup: string): OecFn[] {
   if (NO_FUNCTIONS.has(subgroup)) return [];
   if (TERMINAL_SUBGROUPS.test(subgroup)) return [{ kind: 'Terminal', pins: '', description: '' }];
   const out: OecFn[] = [];
@@ -251,7 +264,7 @@ export function fixCrossSections(s: string): string {
 
 /** Descrizione inglese proposta: la propria se è già in inglese, altrimenti sottogruppo + tipo + dati elettrici */
 export function proposeDescription(p: Part, subgroup: string): string {
-  const own = clean(p.attrs?.['OpenECraft descrizione']) || clean(p.descr1);
+  const own = oecFieldsOf(p).english || clean(p.descr1);
   if (own && !looksItalian(own)) return fixCrossSections(own);
   const poles = /(\d)\s*P(?:\+N)?\b/i.exec(`${p.descr1 ?? ''} ${p.typeNr ?? ''}`)?.[0];
   const bits = [poles, clean(p.current), clean(p.voltage)].filter((x): x is string => !!x && !clean(p.typeNr).includes(x));
@@ -277,11 +290,11 @@ export function proposeDrafts(parts: Part[], rules: OecRules, target: OecTarget,
   const numberOf = new Map<string, string>();
   for (const p of parts) numberOf.set(p.partNr, `${target.prefix}.${orderOf(p).replace(/\s+/g, '')}`);
   const mapNr = (nr: string) => numberOf.get(nr) ?? nr.replace(/^[A-Za-z][A-Za-z0-9&]{0,7}\./, m => (target.numbers.has(`${target.prefix}.${nr.slice(m.length)}`.toLowerCase()) ? `${target.prefix}.` : m));
-  const listOf = (s: string | undefined) => (s ?? '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
-  const accessoryOf = new Set(parts.flatMap(p => listOf(p.attrs?.['Accessori']).map(mapNr)));
+  const accessoryOf = new Set(parts.flatMap(p => oecFieldsOf(p).accessories.map(mapNr)));
   return parts.map(p => {
+    const own = oecFieldsOf(p);
     const text = [p.productGroup, p.subGroup, p.descr1, p.descr2, p.typeNr].filter(Boolean).join(' | ');
-    let group = clean(p.attrs?.['OpenECraft gruppo']) || clean(p.productGroup), subgroup = clean(p.subGroup);
+    let group = own.group, subgroup = clean(p.subGroup);
     if (!(rules.groups[group] ?? []).includes(subgroup)) {
       const own = Object.entries(rules.groups).find(([, subs]) => subs.includes(subgroup));
       const hit = own ? [own[0], subgroup] : SUBGROUP_WORDS.map(([re, g, s]) => (re.test(text) ? [g, s] : null)).find(Boolean);
@@ -292,25 +305,28 @@ export function proposeDrafts(parts: Part[], rules: OecRules, target: OecTarget,
     const web = (p.docs ?? []).filter(d => isWebDoc(d.path));
     const datasheet = (web.find(d => docKind(d) === 'datasheet') ?? web[0])?.path ?? '';
     const number = numberOf.get(p.partNr)!;
-    const accessories = listOf(p.attrs?.['Accessori']).map(mapNr);
-    const isAcc = accessoryOf.has(number) || /^(sì|si|yes|true)$/i.test(clean(p.attrs?.['Accessorio'])) || !!ACCESSORY_MOUNT[subgroup];
-    const mount = (clean(p.attrs?.['Montaggio accessorio']) as OecMount) || ACCESSORY_MOUNT[subgroup] || (isAcc ? 'Front' : '');
-    const tech = fixCrossSections(clean(p.attrs?.['Dati tecnici']) || (looksItalian(clean(p.note)) ? '' : clean(p.note)));
-    const jumper = clean(p.attrs?.['Ponticello']);
+    const accessories = own.accessories.map(mapNr);
+    const isAcc = accessoryOf.has(number) || own.accessory || !!ACCESSORY_MOUNT[subgroup];
+    const mount = (own.accessoryMount as OecMount) || ACCESSORY_MOUNT[subgroup] || (isAcc ? 'Front' : '');
+    const tech = fixCrossSections(own.techData || (p.techData === undefined && !looksItalian(own.note) ? own.note : ''));
+    const jumper = own.jumper;
+    const base = oecItemFromPart(p, { lang: uiLang() });
+    base.fits = ((base.fits as string[] | undefined) ?? []).map(mapNr);
     return {
       partNr: p.partNr, include: !target.numbers.has(number.toLowerCase()),
       number, type_number: clean(p.typeNr) || orderOf(p), order_number: orderOf(p).replace(/\s+/g, ''), manufacturer: target.manufacturer,
       description: proposeDescription(p, subgroup), group, subgroup,
-      identifier: clean(p.attrs?.['Lettera di sigla']) || (group === 'Mounting' ? '' : LETTER[subgroup] ?? (group === 'Terminals' ? 'X' : '')),
+      identifier: own.identifier || (group === 'Mounting' ? '' : LETTER[subgroup] ?? (group === 'Terminals' ? 'X' : '')),
       voltage: clean(p.voltage), current: clean(p.current), power: clean(p.power),
       tech_data: jumper && !/^Jumper:/m.test(tech) ? [tech, `Jumper: ${mapNr(jumper)}`].filter(Boolean).join('\n') : tech,
       datasheet,
       width: num(p.width), height: num(p.height), depth: num(p.depth), weight: num(p.weight),
       pack_quantity: p.packQty && p.packQty > 0 ? Math.round(p.packQty) : 1, power_loss: num(p.powerLoss),
-      mounting: clean(p.attrs?.['Montaggio']) || (group === 'Mounting' ? '' : 'Mounting rail 35 mm'),
+      mounting: own.mounting || (group === 'Mounting' ? '' : 'Mounting rail 35 mm'),
       functions: (() => { const f = oecFunctions(p.functionTemplates, subgroup); return f.length || NO_FUNCTIONS.has(subgroup) ? f : defaultFunctions(subgroup, text); })(),
       accessories, accessory: isAcc, accessory_mount: isAcc ? mount : '',
-      licence: licenceText(login, target.manufacturer, datasheet),
+      licence: clean(p.license) && /apache|compiled by/i.test(p.license!) ? clean(p.license) : licenceText(login, target.manufacturer, datasheet),
+      base,
     };
   });
 }
@@ -323,10 +339,11 @@ const hasUnit = (v: string, units: string[]) => !/\d/.test(v) || v.split(/[^A-Za
 export interface OecProblem { partNr: string; field: string; text: string; error: boolean }
 
 /** Problemi delle bozze incluse: gli errori bloccano l'invio, gli avvisi no */
-export function checkDrafts(drafts: OecDraft[], rules: OecRules, target: OecTarget): OecProblem[] {
+export function checkDrafts(drafts: OecDraft[], rules: OecRules, target: OecTarget, local?: { known: Set<string> }): OecProblem[] {
   const out: OecProblem[] = [];
   const sent = drafts.filter(d => d.include);
-  const known = new Set([...target.numbers, ...sent.map(d => d.number.toLowerCase())]);
+  const known = new Set([...target.numbers, ...sent.map(d => d.number.toLowerCase()), ...(local?.known ?? [])]);
+  const where = local ? tn('non c\'è nella libreria') : tn('non c\'è nel catalogo né fra gli articoli inviati');
   const seen = new Set<string>();
   for (const d of sent) {
     const e = (field: string, text: string, error = true) => out.push({ partNr: d.partNr, field, text, error });
@@ -360,9 +377,9 @@ export function checkDrafts(drafts: OecDraft[], rules: OecRules, target: OecTarg
     if (!/^https?:\/\//i.test(d.datasheet)) e('datasheet', tn('manca il link della scheda tecnica pubblica del costruttore (la fonte dei dati)'));
     if (!(d.weight >= 0 && d.weight <= 10000)) e('weight', tn('peso fuori misura (in kg)'));
     if (!d.width || !d.height || !d.depth) e('width', tn('senza le tre misure OpenECraft non disegna il modello 3D'), false);
-    if (!d.licence.trim()) e('licence', tn('manca la licenza'));
-    for (const a of d.accessories) if (!known.has(a.toLowerCase()) && !a.startsWith('GEN.')) e('accessories', tx('l\'accessorio «{0}» non c\'è nel catalogo né fra gli articoli inviati', a));
-    for (const m of d.tech_data.matchAll(/^Jumper:\s*(\S+)/gm)) if (!known.has(m[1].toLowerCase()) && !m[1].startsWith('GEN.')) e('tech_data', tx('il ponticello «{0}» non c\'è nel catalogo né fra gli articoli inviati', m[1]));
+    if (!d.licence.trim() && !local) e('licence', tn('manca la licenza'));
+    for (const a of d.accessories) if (!known.has(a.toLowerCase()) && !a.startsWith('GEN.')) e('accessories', tx('l\'accessorio «{0}» {1}', a, tx(where)), !local);
+    for (const m of d.tech_data.matchAll(/^Jumper:\s*(\S+)/gm)) if (!known.has(m[1].toLowerCase()) && !m[1].startsWith('GEN.')) e('tech_data', tx('il ponticello «{0}» {1}', m[1], tx(where)), !local);
   }
   return out;
 }
@@ -371,18 +388,21 @@ export function checkDrafts(drafts: OecDraft[], rules: OecRules, target: OecTarg
 
 /** «item» di OpenECraft, con i campi nell'ordine dei loro file */
 export function draftItem(d: OecDraft): Record<string, unknown> {
-  return {
+  const md = { ...((d.base?.mounting_data as Record<string, unknown> | undefined) ?? {}) };
+  if (d.power_loss) md.power_loss = d.power_loss; else delete md.power_loss;
+  return orderItem({
+    ...(d.base ?? {}),
     number: d.number, type_number: d.type_number.trim(), order_number: d.order_number, manufacturer: d.manufacturer, supplier: '',
     description: d.description.trim(), note: '', top_group: 'Electrical', group: d.group, subgroup: d.subgroup, identifier: d.identifier.trim(),
     price: 0, currency: 'EUR', price_unit: 1, pack_quantity: d.pack_quantity, quantity_unit: 'pcs',
     voltage: d.voltage.trim(), current: d.current.trim(), power: d.power.trim(), tech_data: d.tech_data.trim(), certificates: '', datasheet: d.datasheet.trim(),
     width: d.width, height: d.height, depth: d.depth, weight: d.weight, mounting: d.mounting.trim(),
-    ...(d.power_loss ? { mounting_data: { power_loss: d.power_loss } } : {}),
-    functions: d.functions.map(f => ({ kind: f.kind, pins: f.pins.trim(), description: f.description })),
+    mounting_data: md,
+    functions: d.functions.map(f => ({ ...f, pins: f.pins.trim() })),
     accessories: d.accessories,
-    ...(d.accessory ? { accessory: true, ...(d.accessory_mount ? { accessory_mount: d.accessory_mount } : {}) } : {}),
+    accessory: d.accessory, accessory_mount: d.accessory ? d.accessory_mount : '',
     licence: d.licence.trim(),
-  };
+  });
 }
 
 /** Percorso del file di un articolo nel loro repository */
@@ -447,18 +467,27 @@ export async function contributionFiles(drafts: OecDraft[], target: OecTarget, b
 
 /**
  * Articolo della libreria con le scelte fatte nella revisione (sottogruppo, gruppo, descrizione inglese, sigla,
- * dati tecnici, accessorio, scheda tecnica): al prossimo invio si ripropongono uguali. Il gruppo proprio resta.
+ * dati tecnici, accessorio, scheda tecnica) nei campi propri: al prossimo invio si ripropongono uguali. Il gruppo
+ * diventa quello di OpenECraft, la descrizione nella lingua dell'app resta.
  */
 export function rememberDraft(p: Part, d: OecDraft): Part {
   const attrs = { ...p.attrs };
-  const put = (k: string, v: string) => { attrs[k] = v.trim(); };
-  put('OpenECraft gruppo', d.group); put('OpenECraft descrizione', d.description); put('Lettera di sigla', d.identifier);
-  put('Dati tecnici', d.tech_data); put('Accessorio', d.accessory ? 'sì' : ''); put('Montaggio accessorio', d.accessory ? d.accessory_mount : '');
+  // Gli attributi con cui le versioni fino alla 2.2.12 tenevano questi dati si tolgono (vuoto = togli)
+  for (const k of LEGACY_ATTRS) if (k in attrs || p.lite) attrs[k] = '';
   const docs = [...(p.docs ?? [])];
   // Funzioni proposte dall'app: nell'articolo senza modello funzione restano come modello funzione
   const functionTemplates = p.functionTemplates.length || !d.functions.some(f => f.pins) ? p.functionTemplates : functionsOf(d.functions);
   if (d.datasheet && !docs.some(x => x.path === d.datasheet)) docs.unshift({ name: tn('Scheda tecnica'), path: d.datasheet, kind: 'datasheet' });
-  return { ...p, subGroup: d.subgroup || p.subGroup, attrs, docs: docs.length ? docs : p.docs, functionTemplates };
+  const own = oecFieldsOf(p);
+  return {
+    ...p, attrs, docs: docs.length ? docs : p.docs, functionTemplates,
+    subGroup: d.subgroup || p.subGroup, productGroup: d.group || p.productGroup,
+    descriptions: { ...(p.descriptions ?? {}), en: d.description.trim() },
+    identifier: d.identifier.trim() || undefined, techData: d.tech_data.trim() || undefined, mounting: d.mounting.trim() || undefined,
+    note: own.note || undefined,
+    accessory: d.accessory || undefined, accessoryMount: d.accessory ? d.accessory_mount || undefined : undefined,
+    accessories: own.accessories.length ? own.accessories : undefined,
+  };
 }
 
 /**
@@ -467,14 +496,42 @@ export function rememberDraft(p: Part, d: OecDraft): Part {
  * traccia degli invii, così le scelte del responsabile arrivano tutte nella libreria.
  */
 export function ownItem(p: Part, d: OecDraft): Record<string, unknown> {
-  const acc = /^(sì|si|yes|true)$/i.test(clean(p.attrs?.['Accessorio']));
+  const own = oecFieldsOf(p);
   return draftItem({
     ...d,
-    description: clean(p.attrs?.['OpenECraft descrizione']) || clean(p.descr1),
-    group: clean(p.attrs?.['OpenECraft gruppo']), subgroup: clean(p.subGroup), identifier: clean(p.attrs?.['Lettera di sigla']),
-    functions: oecFunctions(p.functionTemplates, clean(p.subGroup)).filter(f => f.pins || TERMINAL_SUBGROUPS.test(clean(p.subGroup))),
-    tech_data: clean(p.attrs?.['Dati tecnici']), voltage: clean(p.voltage), current: clean(p.current), power: clean(p.power),
-    accessory: acc, accessory_mount: acc ? (clean(p.attrs?.['Montaggio accessorio']) as OecMount) : '',
-    accessories: d.accessories, mounting: clean(p.attrs?.['Montaggio']),
+    description: own.english || clean(p.descr1),
+    group: own.group, subgroup: clean(p.subGroup), identifier: own.identifier,
+    functions: oecFunctions(p.functionTemplates, clean(p.subGroup)).filter(f => f.pins || TERMINAL_SUBGROUPS.test(clean(p.subGroup)) || f.kind === 'Terminal'),
+    tech_data: own.techData, voltage: clean(p.voltage), current: clean(p.current), power: clean(p.power),
+    accessory: own.accessory, accessory_mount: own.accessory ? (own.accessoryMount as OecMount) : '',
+    accessories: d.accessories, mounting: own.mounting,
   });
+}
+
+/** L'articolo com'è, come bozza di OpenECraft (senza le proposte dell'app): per i controlli nella scheda articolo */
+export function partDraft(p: Part): OecDraft {
+  const it = oecItemFromPart(p, { lang: uiLang(), functions: run => guessFunctions(run, clean(p.subGroup)) });
+  const s = (k: string) => String(it[k] ?? '');
+  const n = (k: string) => Number(it[k] ?? 0) || 0;
+  return {
+    partNr: p.partNr, include: true, number: s('number'), type_number: s('type_number'), order_number: s('order_number'), manufacturer: s('manufacturer'),
+    description: s('description'), group: s('group'), subgroup: s('subgroup'), identifier: s('identifier'), voltage: s('voltage'), current: s('current'),
+    power: s('power'), tech_data: s('tech_data'), datasheet: s('datasheet'), width: n('width'), height: n('height'), depth: n('depth'), weight: n('weight'),
+    pack_quantity: n('pack_quantity') || 1, power_loss: num(p.powerLoss), mounting: s('mounting'), functions: (it.functions as OecFn[]) ?? [],
+    accessories: (it.accessories as string[]) ?? [], accessory: !!it.accessory, accessory_mount: (s('accessory_mount') as OecMount), licence: s('licence'), base: it,
+  };
+}
+
+/**
+ * Cosa manca all'articolo per entrare in OpenECraft così com'è, con le loro regole: prefisso e numero d'ordine,
+ * gruppo e sottogruppo dell'elenco, sigla, funzioni dei tipi noti, descrizione inglese, unità, scheda tecnica.
+ * known: codici della libreria (accessori e ponticelli).
+ */
+export function partProblems(p: Part, rules: OecRules, known: Set<string>): OecProblem[] {
+  const d = partDraft(p);
+  const prefix = oecMakerCode(d.manufacturer) || makerPrefix(d.manufacturer);
+  const target: OecTarget = { id: '', manufacturer: d.manufacturer, prefix, catalogJson: '', numbers: new Set() };
+  const out = checkDrafts([d], rules, target, { known });
+  if (!d.manufacturer) out.unshift({ partNr: p.partNr, field: 'manufacturer', text: tn('manca il costruttore'), error: true });
+  return out;
 }

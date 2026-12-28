@@ -2,11 +2,12 @@
 // gli aggiornamenti) e quelli inviati con una pull request (con l'articolo inviato, per vedere e riprendere le
 // correzioni del responsabile dopo l'unione). Gli invii si ricordano nel database dell'app (kv «oecSent»).
 import type { Part, PartDoc } from '../model/types';
-import { oecToPart, functionsOf, type OecPart } from './openecraftParts';
-import { looksItalian, type OecDraft, type OecTarget, draftItem, draftPath } from './openecraftContrib';
+import { oecToPart, type OecPart } from './openecraftParts';
+import { partFromOecItem, oecItemFromPart, oecFieldsOf, LEGACY_ATTRS } from './oecItem';
+import { type OecDraft, type OecTarget, draftItem, draftPath } from './openecraftContrib';
 import type { DownloadedCatalog } from './openecraftGithub';
 import { kvGet, kvSet } from './storage';
-import { tn } from '../i18n/ui';
+import { tn, uiLang } from '../i18n/ui';
 
 /** Provenienza degli articoli presi dai cataloghi su GitHub (inizia con «OpenECraft»: non si ricondividono) */
 export const OEC_GITHUB_SOURCE = 'OpenECraft · GitHub';
@@ -79,66 +80,55 @@ export const FIELD_LABEL: Record<string, string> = {
   description: tn('Descrizione'), group: tn('Gruppo prodotto'), subgroup: tn('Sottogruppo'), identifier: tn('Lettera di sigla'),
   voltage: tn('Tensione'), current: tn('Corrente'), power: tn('Potenza'), tech_data: tn('Dati tecnici'), datasheet: tn('Scheda tecnica (link)'),
   width: tn('Larghezza'), height: tn('Altezza'), depth: tn('Profondità'), weight: tn('Peso'), pack_quantity: tn('Pezzi per confezione'),
-  mounting: tn('Montaggio'), mounting_data: tn('Potenza dissipata'), functions: tn('Modello funzione'), accessories: tn('Accessori'),
+  mounting: tn('Montaggio'), mounting_data: tn('Dati di montaggio'), functions: tn('Modello funzione'), accessories: tn('Accessori'),
   accessory: tn('Accessorio'), accessory_mount: tn('Montaggio accessorio'),
+  note: tn('Nota'), descriptions: tn('Descrizioni in altre lingue'), notes: tn('Note in altre lingue'), top_group: tn('Gruppo principale'),
+  certificates: tn('Certificati'), fits: tn('Si monta su'), connection_points: tn('Punti di connessione'), licence: tn('Licenza'),
+  supplier: tn('Fornitore'), price: tn('Prezzo'), currency: tn('Valuta'), quantity_unit: tn('Unità di quantità'), links: tn('Collegamenti'),
+};
+
+/** Campi dell'articolo della libreria che vengono da ogni campo di OpenECraft */
+const PART_KEYS: Record<string, (keyof Part)[]> = {
+  description: ['descr1', 'descriptions'], descriptions: ['descr1', 'descriptions'], note: ['note'], notes: ['notes'],
+  type_number: ['typeNr'], order_number: ['orderNr'], supplier: ['supplier'], top_group: ['topGroup'], group: ['productGroup'], subgroup: ['subGroup'],
+  identifier: ['identifier'], price: ['price'], currency: ['currency'], price_unit: ['priceUnit'], pack_quantity: ['packQty'], quantity_unit: ['qtyUnit'],
+  voltage: ['voltage'], current: ['current'], power: ['power'], tech_data: ['techData', 'terminal'], certificates: ['certificates'],
+  width: ['width'], height: ['height'], depth: ['depth'], weight: ['weight'], mounting: ['mounting'], mounting_data: ['mountingData', 'powerLoss'],
+  functions: ['functionTemplates', 'terminal'], accessories: ['accessories'], accessory: ['accessory', 'accessoryMount'], accessory_mount: ['accessoryMount'],
+  fits: ['fits'], connection_points: ['connectionPoints'], licence: ['license'],
 };
 
 /**
- * Articolo proprio con le correzioni di OpenECraft: si prendono solo i campi cambiati rispetto all'invio.
- * La descrizione inglese va nell'attributo «OpenECraft descrizione» (e nella descrizione se quella propria è
- * già in inglese); i codici di OpenECraft negli accessori e nel ponticello tornano ai codici della libreria.
+ * Articolo proprio con le correzioni di OpenECraft: si prendono solo i campi cambiati rispetto all'invio, ognuno nel
+ * suo campo. La descrizione nella lingua dell'app resta (l'inglese va in descriptions.en); i codici di OpenECraft
+ * negli accessori, in fits e nel ponticello tornano ai codici della libreria.
  */
 export function applyChanges(own: Part, upstream: Record<string, unknown>, changes: FieldChange[], localNr: (n: string) => string): Part {
-  const p: Part = { ...own, attrs: { ...own.attrs } };
-  const s = (k: string) => (typeof upstream[k] === 'string' ? (upstream[k] as string).trim() : '');
-  const n = (k: string) => (typeof upstream[k] === 'number' && (upstream[k] as number) > 0 ? upstream[k] as number : undefined);
-  const attr = (k: string, v: string | undefined) => { p.attrs[k] = v ?? ''; };
+  const lang = uiLang();
+  const item = oecItemFromPart(own, { lang });
+  // Articolo senza descrizione inglese: la descrizione era quella nella lingua dell'app e lì resta
+  if (lang !== 'en' && own.descr1 && !oecFieldsOf(own).english && changes.some(c => c.field === 'description'))
+    item.descriptions = { ...((item.descriptions as Record<string, string> | undefined) ?? {}), [lang]: own.descr1.trim() };
   for (const { field } of changes) {
-    switch (field) {
-      case 'description':
-        attr('OpenECraft descrizione', s('description'));
-        if (!own.descr1 || !looksItalian(own.descr1)) p.descr1 = s('description');
-        break;
-      case 'type_number': p.typeNr = s('type_number') || p.typeNr; break;
-      case 'group': p.productGroup = s('group'); break;
-      case 'subgroup': p.subGroup = s('subgroup'); break;
-      case 'identifier': attr('Lettera di sigla', s('identifier')); break;
-      case 'voltage': p.voltage = s('voltage') || undefined; break;
-      case 'current': p.current = s('current') || undefined; break;
-      case 'power': p.power = s('power') || undefined; break;
-      case 'width': p.width = n('width'); break;
-      case 'height': p.height = n('height'); break;
-      case 'depth': p.depth = n('depth'); break;
-      case 'weight': p.weight = n('weight'); break;
-      case 'pack_quantity': p.packQty = n('pack_quantity'); break;
-      case 'mounting': attr('Montaggio', s('mounting')); break;
-      case 'mounting_data': p.powerLoss = (upstream.mounting_data as { power_loss?: number } | undefined)?.power_loss; break;
-      case 'tech_data': {
-        const t = s('tech_data');
-        attr('Dati tecnici', t);
-        const j = /^Jumper:\s*(\S+)/m.exec(t)?.[1];
-        attr('Ponticello', j ? localNr(j) : '');
-        break;
-      }
-      case 'accessory': attr('Accessorio', upstream.accessory ? 'sì' : ''); break;
-      case 'accessory_mount': attr('Montaggio accessorio', s('accessory_mount')); break;
-      case 'accessories': attr('Accessori', ((upstream.accessories as string[] | undefined) ?? []).map(localNr).join(', ')); break;
-      case 'functions': {
-        const fns = functionsOf((upstream.functions as { kind: string; pins?: string }[] | undefined) ?? []);
-        if (fns.length || !own.functionTemplates.length) p.functionTemplates = fns;
-        if (((upstream.functions as { kind: string }[] | undefined) ?? []).some(f => f.kind === 'Terminal')) p.terminal = p.terminal ?? { levels: 1 };
-        break;
-      }
-      case 'datasheet': {
-        const url = s('datasheet');
-        const docs: PartDoc[] = (own.docs ?? []).filter(d => d.kind !== 'datasheet' || !/^https?:/i.test(d.path));
-        if (url) docs.unshift({ name: tn('Scheda tecnica'), path: url, kind: 'datasheet' });
-        p.docs = docs;
-        break;
-      }
-      default: break;
-    }
+    const v = upstream[field];
+    if (field === 'accessories' || field === 'fits') item[field] = ((v as string[] | undefined) ?? []).map(localNr);
+    else if (field === 'tech_data') item[field] = String(v ?? '').replace(/^(Jumper:\s*)(\S+)/gm, (_m, a: string, n: string) => a + localNr(n));
+    else item[field] = v;
   }
+  const fresh = partFromOecItem(item, { lang });
+  const p: Part = { ...own, attrs: { ...own.attrs } };
+  const set = p as unknown as Record<string, unknown>, from = fresh as unknown as Record<string, unknown>;
+  for (const { field } of changes) {
+    if (field === 'datasheet') {
+      const sheet = (fresh.docs ?? []).find(d => d.oec === 'datasheet');
+      const docs: PartDoc[] = (own.docs ?? []).filter(d => d.oec !== 'datasheet' && (d.kind !== 'datasheet' || !/^https?:/i.test(d.path)));
+      p.docs = sheet ? [sheet, ...docs] : docs;
+      continue;
+    }
+    for (const k of PART_KEYS[field] ?? []) { if (from[k] === undefined) delete set[k]; else set[k] = from[k]; }
+  }
+  // Gli attributi delle versioni precedenti ora sono campi
+  for (const k of LEGACY_ATTRS) if (k in p.attrs || own.lite) p.attrs[k] = '';
   return p;
 }
 

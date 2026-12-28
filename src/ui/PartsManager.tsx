@@ -18,6 +18,7 @@ import { PartSearchDialog } from './PartSearchDialog';
 import { OecServerDialog } from './OecServerDialog';
 import { OecSendDialog } from './OecSendDialog';
 import { OecGithubDialog } from './OecGithubDialog';
+import { PartOecFields, PartOecFunctions } from './PartOecEditor';
 import { partBlock } from '../model/communityItems';
 import { PartCheckDialog } from './PartCheckDialog';
 import { tx, tn } from '../i18n/ui';
@@ -28,7 +29,6 @@ import { edzPrefs, setEdzPrefs } from './edzPrefs';
 const FIELDS: [keyof Part, string, 'text' | 'number'][] = [
   ['typeNr', tn('Numero tipo'), 'text'], ['orderNr', tn('Numero d\'ordine'), 'text'], ['manufacturer', tn('Costruttore'), 'text'],
   ['supplier', tn('Fornitore'), 'text'], ['descr1', tn('Descrizione 1'), 'text'], ['descr2', tn('Descrizione 2'), 'text'],
-  ['productGroup', tn('Gruppo prodotto'), 'text'], ['subGroup', tn('Sottogruppo'), 'text'],
   ['voltage', tn('Tensione (con unità)'), 'text'], ['current', tn('Corrente (con unità)'), 'text'], ['power', tn('Potenza (con unità)'), 'text'],
   ['width', tn('Larghezza (mm)'), 'number'], ['height', tn('Altezza (mm)'), 'number'],
   ['depth', tn('Profondità (mm)'), 'number'], ['weight', tn('Peso (kg)'), 'number'], ['price', tn('Prezzo'), 'number'],
@@ -247,15 +247,6 @@ function PartDetail({ part: shown, known }: { part: Part & { inLibrary: boolean 
     const v = type === 'number' ? (raw === '' ? undefined : parseFloat(raw.replace(',', '.'))) : raw || undefined;
     st().updatePart(part.partNr, { [k]: v });
   };
-  const [ftText, setFtText] = useState('');
-  useEffect(() => setFtText(part.functionTemplates.map(f => `${f.connections.join(' ')}${f.description ? ' ; ' + f.description : ''}`).join('\n')), [part]);
-  const saveFt = () => {
-    const fts = ftText.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => {
-      const [conn, descr] = l.split(';');
-      return { pos: i + 1, description: (descr ?? '').trim(), connections: conn.trim().split(/[\s,]+/).filter(Boolean) };
-    });
-    st().updatePart(part.partNr, { functionTemplates: fts });
-  };
   return (
     <div className="detail-scroll">
       <div className="detail-head">
@@ -285,6 +276,7 @@ function PartDetail({ part: shown, known }: { part: Part & { inLibrary: boolean 
           ))}
         </tbody>
       </table>
+      <PartOecFields part={part} />
       <PartDocsEditor part={part} />
       <h4>
         <label className="inline-check" title={tx('Gli articoli segnati come morsetto compaiono nelle scelte della vista Morsettiere')}>
@@ -314,9 +306,7 @@ function PartDetail({ part: shown, known }: { part: Part & { inLibrary: boolean 
       <ExtraPartsTable list={part.kit ?? []} parts={partsMap} onChange={list => st().updatePart(part.partNr, { kit: list.length ? list : undefined })}
         title={tx('Set di articoli')} hint={tx('Articolo fatto di più articoli (es. connettore = frutto maschio + custodia + pressacavo): dove usi questo articolo, in distinta materiali e lista d\'acquisto vanno i componenti con le quantità.')} />
       <PartCableEditor part={part} />
-      <h4>{tx('Modello funzione (punti di connessione)')}</h4>
-      <p className="muted small">{tx('Una funzione per riga: designazioni separate da spazio, poi «;» e descrizione. Es.')} <code>{tx('13 14 ; Contatto NA')}</code></p>
-      <textarea rows={6} value={ftText} onChange={e => setFtText(e.target.value)} onBlur={saveFt} />
+      <PartOecFunctions part={part} />
       <h4>{tx('Simbolo nello schema')}</h4>
       <SymbolPicker value={part.symbolId} onChange={id => st().updatePart(part.partNr, { symbolId: id })} />
       <div className="bb-preview"><SymbolPreview sym={(part.symbolId && getSymbol(part.symbolId)) || sym} size={160} /></div>

@@ -1,0 +1,239 @@
+{
+ "source": "nilres/OpenECraft d31c8bb726b0dcb2a5afbdd1f6035cf8481d28cb 2026-12-28",
+ "groups": {
+  "Relays, contactors": [
+   "Power contactor",
+   "Auxiliary contact block",
+   "Relay",
+   "Timer relay",
+   "Safety relay"
+  ],
+  "Safety devices": [
+   "Motor protection switch",
+   "Circuit breaker",
+   "Residual current device",
+   "Fuse",
+   "Overload relay",
+   "Auxiliary switch",
+   "Main switch",
+   "Surge protection"
+  ],
+  "Sensors, switches, pushbuttons": [
+   "Pushbutton",
+   "Emergency stop",
+   "Selector switch",
+   "Key switch",
+   "Proximity sensor",
+   "Position switch",
+   "Pressure switch",
+   "Temperature switch",
+   "Level switch",
+   "Transmitter",
+   "Contact block"
+  ],
+  "Signal devices": [
+   "Indicator lamp",
+   "Horn"
+  ],
+  "Measuring instruments": [
+   "Ammeter",
+   "Voltmeter",
+   "Current transformer",
+   "Battery monitor",
+   "System monitoring"
+  ],
+  "Motors": [
+   "Three-phase motor",
+   "Single-phase motor",
+   "Brake motor",
+   "DC motor"
+  ],
+  "Drives": [
+   "Frequency converter",
+   "Soft starter"
+  ],
+  "Power supplies, transformers": [
+   "Power supply",
+   "Control transformer",
+   "Battery",
+   "DC-DC converter",
+   "Inverter / charger",
+   "Solar charge controller",
+   "PV module"
+  ],
+  "Installation devices": [
+   "Socket outlet",
+   "Enclosure heater",
+   "KNX actuator",
+   "KNX sensor",
+   "KNX system device"
+  ],
+  "Terminals": [
+   "Feed-through terminal",
+   "PE terminal",
+   "N terminal",
+   "Disconnect terminal",
+   "Fuse terminal",
+   "End bracket",
+   "Jumper",
+   "Accessories"
+  ],
+  "Connectors": [
+   "Plug connector"
+  ],
+  "PLC": [
+   "Digital input module",
+   "Digital output module",
+   "Digital input/output module",
+   "Analog input module",
+   "Analog output module",
+   "CPU",
+   "Bus coupler"
+  ],
+  "Valves": [
+   "Solenoid valve",
+   "Directional valve"
+  ],
+  "Fluid power components": [
+   "Cylinder",
+   "Pump",
+   "Service unit"
+  ],
+  "Passive components": [
+   "Resistor",
+   "Capacitor",
+   "Varistor"
+  ],
+  "Semiconductors": [
+   "Diode"
+  ],
+  "Mounting": [
+   "Mounting rail",
+   "Cable duct",
+   "Enclosure",
+   "Busbar system",
+   "Busbar holder",
+   "PE busbar",
+   "Plinth",
+   "Side panel",
+   "Rear wall",
+   "Baying kit",
+   "Gland plate",
+   "Cable gland",
+   "Cable clamp rail",
+   "Rail standoff",
+   "Plate standoff",
+   "Filter fan",
+   "Outlet filter",
+   "Enclosure light",
+   "Door handle",
+   "Document holder",
+   "Screw",
+   "Nut",
+   "Washer",
+   "Rivet nut",
+   "Blind rivet",
+   "PV mounting rail",
+   "Roof hook",
+   "PV rail connector",
+   "PV end clamp",
+   "PV middle clamp",
+   "PV mounting base",
+   "Ballast",
+   "Wind deflector"
+  ],
+  "Cables": [
+   "Power cable",
+   "Control cable"
+  ],
+  "Wiring material": [
+   "Ferrule"
+  ],
+  "Marking": [
+   "Device marker",
+   "Legend plate",
+   "Terminal marker",
+   "Wire marker",
+   "Cable marker"
+  ]
+ },
+ "kinds": [
+  "Coil",
+  "MainContacts3",
+  "MainContacts4",
+  "MainContact",
+  "No",
+  "Nc",
+  "Changeover",
+  "NoOnDelay",
+  "NcOnDelay",
+  "NoOffDelay",
+  "NcOffDelay",
+  "PushbuttonNo",
+  "PushbuttonNc",
+  "SwitchNo",
+  "SwitchNc",
+  "Disconnector3",
+  "Disconnector4",
+  "Sensor",
+  "SensorNc",
+  "Transmitter",
+  "Thermistor",
+  "Breaker1",
+  "Breaker2",
+  "Breaker3",
+  "Breaker4",
+  "ResidualCurrent",
+  "MotorProtection",
+  "Overload",
+  "Fuse",
+  "Fuse3",
+  "SurgeProtection",
+  "Motor3",
+  "Motor1",
+  "MotorDc",
+  "Brake",
+  "FrequencyConverter",
+  "SoftStarter",
+  "Heater",
+  "SocketOutlet",
+  "Signal",
+  "Meter",
+  "PowerSupply",
+  "Transformer",
+  "CurrentTransformer",
+  "Battery",
+  "PvGenerator",
+  "Terminal",
+  "PlcInput",
+  "PlcOutput",
+  "PlcAnalogInput",
+  "PlcAnalogOutput",
+  "Valve",
+  "Actuator",
+  "DirectionalValve",
+  "Cylinder",
+  "Pump",
+  "FluidComponent",
+  "PlugPin",
+  "Generic"
+ ],
+ "mountings": [
+  "Mounting rail 35 mm",
+  "Wall",
+  "Busbar 40 mm",
+  "Junction box",
+  "Ceiling",
+  "Wall mounting",
+  "Roof",
+  "Mounting plate",
+  "Busbar 60 mm",
+  "Busbar 185 mm",
+  "Screw fixing",
+  "Mounting DIN rail",
+  "Floor",
+  "19-inch rack",
+  "Busbar 30 x 10",
+  "Front panel"
+ ]
+}

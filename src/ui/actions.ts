@@ -432,17 +432,19 @@ export async function deletePart(partNr: string): Promise<boolean> {
 }
 
 /**
- * Prefisso del produttore nei codici degli articoli elencati che non l'hanno (OT40F4 → ABB.OT40F4): si
- * sceglie quali cambiare; i riferimenti del progetto aperto seguono, i progetti salvati tengono la loro copia.
+ * Codici come in OpenECraft (OT40F4 → ABB.OT40F4, SCH.A9F79325 → SE.A9F79325, WEI.CD 100X40 → WEI.2588450000): si
+ * sceglie quali cambiare; i riferimenti della libreria e del progetto aperto seguono, i progetti salvati tengono la
+ * loro copia.
  */
 export async function addMakerPrefixes(partNrs: string[]): Promise<number> {
   const s = st();
   const listed = new Set(partNrs);
   const changes = prefixChanges(s.library.filter(p => listed.has(p.partNr)));
-  if (!changes.length) { s.logMsg(tx('Tutti gli articoli elencati hanno già il prefisso del produttore (o non hanno il produttore)')); return 0; }
+  if (!changes.length) { s.logMsg(tx('Tutti gli articoli elencati hanno già il codice come in OpenECraft (o non hanno il produttore)')); return 0; }
+  const why = { missing: tx('senza prefisso'), prefix: tx('prefisso di OpenECraft'), order: tx('numero d\'ordine dopo il prefisso') };
   const picked = await askChecks(tx('Prefisso del produttore'),
-    tx('{0} codici senza il prefisso del produttore. Il codice nuovo vale nella libreria e nel progetto aperto; i progetti salvati tengono la loro copia dell\'articolo con il codice vecchio. Tipo e numero d\'ordine non cambiano.', changes.length),
-    changes.map(c => ({ label: `${c.from}  →  ${c.to}`, checked: true, group: c.manufacturer })), tx('Cambia i codici'));
+    tx('{0} codici da scrivere come in OpenECraft: il prefisso del produttore, un punto e, per i produttori che OpenECraft conosce, il numero d\'ordine. Il codice nuovo vale nella libreria (anche negli accessori e nei ponticelli degli altri articoli) e nel progetto aperto; i progetti salvati tengono la loro copia dell\'articolo con il codice vecchio. Tipo e numero d\'ordine non cambiano.', changes.length),
+    changes.map(c => ({ label: `${c.from}  →  ${c.to}  (${why[c.why]})`, checked: c.why !== 'order', group: c.manufacturer })), tx('Cambia i codici'));
   if (!picked) return 0;
   const chosen = changes.filter((_, i) => picked[i]);
   if (!chosen.length) return 0;

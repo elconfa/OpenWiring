@@ -965,6 +965,15 @@ export interface FunctionTemplate {
   category?: string;
   /** Funzione del morsetto EPLAN: 1 sezionabile, 3 portacomponenti, 4 portafusibile */
   terminalFunction?: number;
+  /** Tipo di funzione di OpenECraft (FnKind: Coil, No, Breaker3…) */
+  kind?: string;
+  /**
+   * Indice della funzione di OpenECraft da cui viene il polo: i poli consecutivi con lo stesso indice tornano
+   * una funzione sola («1 3 5 2 4 6») nell'export
+   */
+  oecFn?: number;
+  /** Altri campi della funzione di OpenECraft (channel, signal_type, signal_range, data_type…), così come sono */
+  oec?: Record<string, string>;
 }
 
 export interface Part {
@@ -1018,6 +1027,32 @@ export interface Part {
   connectorType?: string;
   /** Articolo morsetto, con il numero di piani (1, 2 o 3): compare nelle scelte delle morsettiere */
   terminal?: { levels: number };
+  // --- Campi di OpenECraft (stessi nomi e significato dei loro file, vedi io/oecItem.ts) ---
+  /** Descrizioni in altre lingue per codice di lingua; «en» è la descrizione inglese («description» di OpenECraft) */
+  descriptions?: Record<string, string>;
+  /** Note in altre lingue (come «notes» di OpenECraft) */
+  notes?: Record<string, string>;
+  /** Gruppo principale: Electrical, Fluid, Mechanics, Process */
+  topGroup?: string;
+  /** Lettera di sigla dei dispositivi con questo articolo (IEC 81346-2: K, Q, F, XD…) */
+  identifier?: string;
+  /** Dati tecnici, una riga «Nome: valore» per dato (in inglese per OpenECraft; «Jumper: <codice>» nomina il ponticello) */
+  techData?: string;
+  certificates?: string;
+  /** Montaggio (es. «Mounting rail 35 mm», «Wall», «Ceiling») */
+  mounting?: string;
+  /** Dati di montaggio di OpenECraft (wall_mount, clearance_top, door_cutouts…), così come sono; power_loss è powerLoss */
+  mountingData?: Record<string, unknown>;
+  /** L'articolo è un accessorio (si monta su uno degli articoli di «fits») e il lato su cui va */
+  accessory?: boolean;
+  accessoryMount?: string;
+  /** Codici degli accessori dell'articolo e degli articoli a cui si adatta questo accessorio */
+  accessories?: string[];
+  fits?: string[];
+  /** Punti di connessione per il cablaggio nel quadro ({ pin, pos: [x, y, z], exit }), così come sono */
+  connectionPoints?: Record<string, unknown>[];
+  /** Campi di OpenECraft che l'app non usa ancora, conservati per riscriverli uguali */
+  oecExtra?: Record<string, unknown>;
   /** Tutti gli attributi originali dell'XML, per non perdere dati */
   attrs: Record<string, string>;
   source?: string;
@@ -1039,6 +1074,8 @@ export interface PartDoc {
   path: string;
   /** Tipo scelto a mano; se manca vale la sottocartella di Documenti o il nome del file (docKind) */
   kind?: DocKind;
+  /** Da dove viene in OpenECraft: «datasheet» dell'articolo, «links» dell'articolo, «part_links» del catalogo */
+  oec?: 'datasheet' | 'link' | 'catalog';
 }
 
 /** Tipo di documento di un articolo: scheda tecnica, dichiarazioni (CE, UL, altre), manuale, altro */

@@ -3315,10 +3315,14 @@ export const useStore = create<State>((set, get) => {
       const fullBy = new Map(full.map(p => [p.partNr, p]));
       const library = get().library.map(p => {
         const to = map.get(p.partNr);
-        if (to) { const f = structuredClone({ ...(fullBy.get(p.partNr) ?? p), partNr: to }); delete f.lite; renamePartRefs(f.kit, map); return f; }
-        if (!p.kit?.some(k => map.has(k.partNr))) return p;
-        const c = { ...p, kit: structuredClone(p.kit) };
-        renamePartRefs(c.kit, map);
+        // Riferimenti ad altri articoli: set, accessori, articoli a cui si adatta, ponticello nei dati tecnici
+        const refs = (x: Part) => { const r = { kit: x.kit, accessories: x.accessories, fits: x.fits, techData: x.techData }; renamePartRefs(r, map); Object.assign(x, r); };
+        if (to) { const f = structuredClone({ ...(fullBy.get(p.partNr) ?? p), partNr: to }); delete f.lite; refs(f); return f; }
+        const uses = p.kit?.some(k => map.has(k.partNr)) || [...(p.accessories ?? []), ...(p.fits ?? [])].some(x => map.has(x))
+          || [...(p.techData ?? '').matchAll(/^Jumper:\s*(\S+)/gm)].some(m => map.has(m[1]));
+        if (!uses) return p;
+        const c = structuredClone(p);
+        refs(c);
         return c;
       }).sort((a, b) => a.partNr.localeCompare(b.partNr));
       set({ library });

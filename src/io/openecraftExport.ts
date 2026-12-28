@@ -4,7 +4,8 @@
 // server (POST /catalogs/{id}/parts.zip) e come sono i cataloghi inclusi nel loro programma.
 // Ogni articolo porta la licenza e la scheda tecnica (fonte dei dati), come chiedono le loro regole.
 import type { FunctionTemplate, Part } from '../model/types';
-import { isWebDoc, docKind } from '../model/partDocs';
+import { oecItemFromPart } from './oecItem';
+import { uiLang } from '../i18n/ui';
 import { zipSync, strToU8 } from 'fflate';
 
 export interface OecExportOptions {
@@ -52,38 +53,13 @@ export function oecFunctionKind(f: FunctionTemplate): string {
 }
 
 const clean = (s: string | undefined) => (s ?? '').trim();
-const num = (v: number | undefined) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
 
-/** Articolo come «item» di OpenECraft */
+/** Articolo come «item» di OpenECraft (funzioni senza tipo: dal nome, vedi oecFunctionKind) */
 export function oecItem(p: Part, licence: string): Record<string, unknown> {
-  const web = (p.docs ?? []).filter(d => isWebDoc(d.path));
-  const sheet = web.find(d => docKind(d) === 'datasheet') ?? web[0];
-  const fns = p.functionTemplates.filter(f => f.connections.length).map(f => ({ kind: oecFunctionKind(f), pins: f.connections.join(' '), description: clean(f.description) }));
-  if (p.terminal && !fns.length) for (let i = 0; i < p.terminal.levels; i++) fns.push({ kind: 'Terminal', pins: p.terminal.levels > 1 ? `${2 * i + 1} ${2 * i + 2}` : '1 2', description: '' });
-  return {
-    number: p.partNr.trim(),
-    type_number: clean(p.typeNr),
-    order_number: clean(p.orderNr),
-    manufacturer: clean(p.manufacturer),
-    supplier: '',
-    description: clean(p.descr1) || clean(p.descr2) || clean(p.typeNr),
-    note: clean(p.descr1) && clean(p.descr2) ? clean(p.descr2) : '',
-    top_group: 'Electrical',
-    group: clean(p.productGroup),
-    subgroup: clean(p.subGroup),
-    identifier: '',
-    price: 0, currency: clean(p.currency) || 'EUR', price_unit: 1, pack_quantity: p.packQty && p.packQty > 0 ? Math.round(p.packQty) : 1, quantity_unit: clean(p.qtyUnit) || 'pcs',
-    voltage: clean(p.voltage), current: clean(p.current), power: clean(p.power), tech_data: '', certificates: '',
-    datasheet: sheet?.path ?? '',
-    ...(web.length > (sheet ? 1 : 0) ? { links: web.filter(d => d !== sheet).map(d => ({ kind: docKind(d) === 'manual' ? 'Manual' : 'ProductPage', url: d.path, title: d.name })) } : {}),
-    width: num(p.width), height: num(p.height), depth: num(p.depth), weight: num(p.weight),
-    mounting: '',
-    ...(p.powerLoss ? { mounting_data: { power_loss: p.powerLoss } } : {}),
-    functions: fns,
-    accessories: [],
-    ...(p.kit?.length ? { components: p.kit.map(k => ({ number: k.partNr, quantity: k.qty ?? 1 })) } : {}),
-    licence: clean(p.license) || licence,
-  };
+  return oecItemFromPart(p, {
+    lang: uiLang(), licence,
+    functions: run => run.filter(f => f.connections.length).map(f => ({ kind: oecFunctionKind(f), pins: f.connections.join(' '), description: clean(f.description) })),
+  });
 }
 
 /** Cartella e nome del file di un articolo: parts/<prefisso>/<resto>.json (senza prefisso: parts/_/<codice>.json) */

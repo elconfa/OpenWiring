@@ -3,6 +3,7 @@
 // (se si può condividere); i campi degli articoli sono solo quelli scritti dall'utente: niente prezzi,
 // fornitori, foto, file o attributi dei cataloghi. Dei documenti vanno solo gli indirizzi web (schede
 // tecniche e manuali pubblici del costruttore), la fonte dei dati dell'articolo.
+import { oecFieldsOf } from '../io/oecItem';
 import type { Part, SymbolDef, TitleBlockTemplate } from './types';
 import { BUILTIN_SYMBOLS } from './symbols';
 import {
@@ -28,13 +29,21 @@ export type ItemKind = keyof LibraryIndex;
  */
 export const IMPORTED_PART = /\.(xml|edz|zip|csv|xlsx?|html?)\b|EPLAN|Data Portal|\bEDZ\b|^Excel$/i;
 /** Campi degli articoli che si condividono */
-const PART_FIELDS = ['partNr', 'typeNr', 'orderNr', 'manufacturer', 'descr1', 'descr2', 'productGroup', 'subGroup', 'voltage', 'current', 'power', 'width', 'height', 'depth', 'weight', 'powerLoss', 'symbolId', 'functionTemplates', 'cable', 'kit', 'connectorType', 'terminal'] as const;
+const PART_FIELDS = ['partNr', 'typeNr', 'orderNr', 'manufacturer', 'descr1', 'descr2', 'productGroup', 'subGroup', 'voltage', 'current', 'power', 'width', 'height', 'depth', 'weight', 'powerLoss', 'symbolId', 'functionTemplates', 'cable', 'kit', 'connectorType', 'terminal',
+  // Campi di OpenECraft (come PART_FIELDS di scripts/lib.mjs nel repository OpenWiring-library)
+  'descriptions', 'topGroup', 'identifier', 'techData', 'certificates', 'mounting', 'mountingData', 'accessory', 'accessoryMount',
+  'accessories', 'fits', 'connectionPoints', 'oecExtra'] as const;
+/**
+ * Campi che arrivano solo con gli articoli presi da altri progetti (prezzo di listino, confezione, note e licenza del
+ * loro file): quelli dell'utente restano suoi e non si inviano
+ */
+const UPSTREAM_ONLY_FIELDS = ['price', 'currency', 'priceUnit', 'packQty', 'qtyUnit', 'note', 'notes', 'license'] as const;
 /** Documenti condivisi: al massimo 10 indirizzi web con nome e tipo */
 const MAX_DOCS = 10;
 export const sharedDocs = (docs: Part['docs']) => {
   // Come scripts/lib.mjs del repository: solo https, senza spazi
   const web = (docs ?? []).filter(d => /^https:\/\/[^\s"'<>]+$/i.test(d.path) && d.path.length <= 500).slice(0, MAX_DOCS)
-    .map(d => ({ name: d.name.slice(0, 120) || d.path, path: d.path, ...(d.kind ? { kind: d.kind } : {}) }));
+    .map(d => ({ name: d.name.slice(0, 120) || d.path, path: d.path, ...(d.kind ? { kind: d.kind } : {}), ...(d.oec ? { oec: d.oec } : {}) }));
   return web.length ? web : undefined;
 };
 /** Articoli presi dai cataloghi di OpenECraft: sono già nella libreria della comunità, con la loro licenza */
@@ -86,6 +95,11 @@ export function partBlock(p: Part): string | undefined {
 export function sharedPart(p: Part, author: string, symbolId?: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const k of PART_FIELDS) if (p[k] !== undefined && p[k] !== '') out[k] = p[k];
+  // Campi di OpenECraft ancora negli attributi delle versioni fino alla 2.2.12
+  const f = oecFieldsOf(p);
+  const legacy: Record<string, unknown> = { identifier: f.identifier, techData: f.techData, mounting: f.mounting, accessories: f.accessories.length ? f.accessories : undefined, accessory: f.accessory || undefined, accessoryMount: f.accessory ? f.accessoryMount || undefined : undefined };
+  for (const [k, v] of Object.entries(legacy)) if (out[k] === undefined && v) out[k] = v;
+  if (f.english && !p.descriptions?.en) out.descriptions = { ...(p.descriptions ?? {}), en: f.english };
   const docs = sharedDocs(p.docs);
   if (docs) out.docs = docs;
   if (symbolId) out.symbolId = symbolId; else delete out.symbolId;
@@ -100,12 +114,13 @@ export function installedPart(e: PartEntry, text: string): Part {
   const j = JSON.parse(text) as Record<string, unknown> & { format?: string; partNr?: string; community?: { author?: string } };
   if (j.format !== 'openwiring-articolo' || typeof j.partNr !== 'string') throw new Error(tx('{0}: non è un articolo OpenWiring', e.path));
   const p: Part = { partNr: j.partNr, functionTemplates: [], attrs: {}, source: COMMUNITY_SOURCE, community: { id: e.id, h: e.h, author: j.community?.author ?? e.author } };
-  for (const k of PART_FIELDS) if (j[k] !== undefined && k !== 'partNr') (p as unknown as Record<string, unknown>)[k] = j[k];
+  const upstream = !!(j.community as { upstream?: string } | undefined)?.upstream;
+  for (const k of [...PART_FIELDS, ...(upstream ? UPSTREAM_ONLY_FIELDS : [])]) if (j[k] !== undefined && k !== 'partNr') (p as unknown as Record<string, unknown>)[k] = j[k];
   const docs = Array.isArray(j.docs) ? sharedDocs((j.docs as Part['docs'])!.filter(d => d && typeof d.path === 'string' && typeof d.name === 'string')) : undefined;
   if (docs) p.docs = docs;
   // Dati presi da un altro progetto (es. OpenECraft, Apache-2.0): la licenza e la fonte restano scritte
   const c = j.community as { license?: string; upstream?: string } | undefined;
-  if (c?.license && c.license !== COMMUNITY_LICENSE) p.license = [c.license, c.upstream].filter(Boolean).join(' · ');
+  if (c?.license && c.license !== COMMUNITY_LICENSE && !p.license) p.license = [c.license, c.upstream].filter(Boolean).join(' · ');
   return p;
 }
 

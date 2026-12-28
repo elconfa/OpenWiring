@@ -15,7 +15,19 @@ const DS = 'https://new.abb.com/products/1SCA022718R7820';
 describe('prefisso del produttore', () => {
   it('prefissi come nei cataloghi di OpenECraft, poi il nome corto o le prime lettere', () => {
     expect(['ABB', 'SIEMENS', 'Schneider Electric', 'Weidmüller', 'Weidmuller', 'PIZZATO', 'FINDER', 'REVOLUTION PI', 'FF2', 'Mario Rossi Srl', ''].map(makerPrefix))
-      .toEqual(['ABB', 'SIE', 'SCH', 'WEI', 'WEI', 'PIZ', 'FIN', 'RPI', 'FF2', 'MAR', '']);
+      .toEqual(['ABB', 'SIE', 'SE', 'WEI', 'WEI', 'PIZ', 'FIN', 'RPI', 'FF2', 'MAR', '']);
+    // Codici EPLAN della tabella di OpenECraft, anche con «-» e «+»
+    expect(['Eaton', 'Mitsubishi Electric', 'Allen-Bradley', 'Pepperl+Fuchs', 'Weidmueller', 'Signify', 'Theben'].map(makerPrefix)).toEqual(['MOE', 'MIT', 'A-B', 'P+F', 'WEI', 'SIG', 'THEB']);
+    expect([hasPrefix('P+F.NBB2-8GM30'), hasPrefix('A-B.1756-L71'), hasPrefix('CD-100.5')]).toEqual([true, true, false]);
+  });
+  it('codici come in OpenECraft: prefisso giusto e numero d\'ordine dopo il prefisso', () => {
+    const ch = prefixChanges([
+      part({ partNr: 'SCH.A9F79325', manufacturer: 'Schneider Electric', orderNr: 'A9F79325' }),
+      part({ partNr: 'WEI.CD 100X40', manufacturer: 'Weidmüller', orderNr: '2588450000' }),
+      part({ partNr: 'HAG.MCN116', manufacturer: 'Hager', orderNr: 'MCN116E' }),
+      part({ partNr: 'SIE.3RV2011-1KA10', manufacturer: 'Siemens', orderNr: '3RV2011-1KA10' }),
+    ]);
+    expect(ch.map(c => `${c.from}>${c.to}:${c.why}`)).toEqual(['SCH.A9F79325>SE.A9F79325:prefix', 'WEI.CD 100X40>WEI.2588450000:order']);
   });
   it('codici già con il prefisso, codici che cominciano con cifre e codici che esisterebbero già', () => {
     expect(hasPrefix('SE.LXM32CD72N4')).toBe(true);

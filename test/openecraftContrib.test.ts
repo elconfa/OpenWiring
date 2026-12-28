@@ -194,8 +194,9 @@ describe('invio a OpenECraft: funzioni proposte per gli articoli senza modello f
   it('dopo l\'invio l\'articolo ricorda le scelte; il confronto con OpenECraft parte dall\'articolo com\'è', () => {
     const [d] = proposeDrafts([parts[0]], rules, target, 'x');
     const kept = rememberDraft(parts[0], d);
-    expect([kept.subGroup, kept.attrs['Lettera di sigla'], kept.functionTemplates.map(f => f.connections.join('-'))]).toEqual(['Circuit breaker', 'Q', ['1-2', '3-4']]);
-    expect(kept.productGroup).toBe('MAGNETOTERMICO');
+    expect([kept.subGroup, kept.identifier, kept.functionTemplates.map(f => f.connections.join('-'))]).toEqual(['Circuit breaker', 'Q', ['1-2', '3-4']]);
+    // Il gruppo diventa quello di OpenECraft
+    expect(kept.productGroup).toBe('Safety devices');
     const own = ownItem(parts[1], proposeDrafts([parts[1]], rules, target, 'x')[0]);
     expect([own.subgroup, own.identifier, own.accessory]).toEqual(['', '', undefined]);
   });

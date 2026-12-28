@@ -3,7 +3,7 @@
 // esistono, dati mancanti o fuori misura, doppioni. Lavora sulla libreria (anche sugli articoli leggeri del
 // database: i campi controllati sono tutti nella parte leggera) e sugli articoli del progetto.
 import type { Part, SymbolDef } from './types';
-import { hasPrefix } from './partPrefix';
+import { hasPrefix, prefixOf, oecMakerCode } from './partPrefix';
 import { connectorType } from './connectorTypes';
 import { tn, tx } from '../i18n/ui';
 
@@ -76,6 +76,13 @@ export function checkParts(parts: Part[], symbols?: SymbolDef[]): PartIssue[] {
     if (!p.descr1?.trim() && !p.descr2?.trim()) add(p, 'warn', 'data', tx('descrizione mancante'));
     if (!p.typeNr?.trim() && !p.orderNr?.trim()) add(p, 'info', 'data', tx('né numero tipo né numero d\'ordine'));
     if (p.manufacturer?.trim() && !hasPrefix(p.partNr)) add(p, 'info', 'data', tx('codice senza il prefisso del produttore (es. SIE., ABB.)'));
+    else {
+      // Regole di OpenECraft per i produttori che conoscono: prefisso = loro codice, poi il numero d'ordine
+      const code = oecMakerCode(p.manufacturer);
+      const pre = prefixOf(p.partNr), rest = p.partNr.trim().slice(pre.length + 1), order = (p.orderNr ?? '').replace(/\s+/g, '');
+      if (code && pre.toUpperCase() !== code.toUpperCase()) add(p, 'info', 'data', tx('in OpenECraft il prefisso di {0} è «{1}.»', p.manufacturer!.trim(), code));
+      else if (code && order && rest !== order) add(p, 'info', 'data', tx('in OpenECraft il codice è prefisso e numero d\'ordine: «{0}.{1}»', code, order));
+    }
     if (!p.cable && !p.kit?.length && !(p.width && p.height)) add(p, 'info', 'data', tx('misure mancanti: servono per il layout del quadro'));
     // Valori fuori misura
     for (const [k, v, max] of [[tn('larghezza'), p.width, MAX_MM], [tn('altezza'), p.height, MAX_MM], [tn('profondità'), p.depth, MAX_MM], [tn('peso'), p.weight, MAX_KG]] as const) {
