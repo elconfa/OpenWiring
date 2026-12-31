@@ -72,6 +72,21 @@ describe('simboli verso OpenECraft', () => {
       'il nome sembra in italiano: OpenECraft lo vuole in inglese', 'la condizione «usb» usa «usb», che non è una scelta del simbolo',
     ]);
   });
+  it('loro simbolo di serie modificato: categorie NFPA e nazionali valide, funzione mancante solo un avviso (OW-B07)', () => {
+    const s: SymbolDef = {
+      id: 'oec:nfpa:cb1', name: 'Circuit breaker', category: 'NFPA', letter: 'Q', role: 'single',
+      prims: [{ t: 'line', x1: 0, y1: -4, x2: 0, y2: 4 }],
+      pins: [{ id: '1', x: 0, y: -8, dir: 'up', label: '1' }, { id: '2', x: 0, y: 8, dir: 'down', label: '2' }],
+      oec: { standard: 'nfpa', key: 'cb1', item: { key: 'cb1', category: 'nfpa', class: 'circuit_breaker', letter: 'Q' }, h: 'x' },
+    };
+    const p = oecSymbolProblems(s, { standard: 'nfpa' });
+    expect(p.filter(x => x.error)).toEqual([]);
+    expect(p.map(x => x.text)).toEqual(['manca il tipo di funzione (function_kind): scegline uno di OpenECraft']);
+    for (const category of ['nfpa', 'gb', 'gost', 'jis', 'ch']) expect(oecSymbolProblems(s, { standard: 'nfpa', category }).filter(x => x.error)).toEqual([]);
+    expect(oecSymbolProblems(s, { standard: 'nfpa', category: 'user' }).filter(x => x.error).map(x => x.text)).toEqual(['scegli una categoria di OpenECraft']);
+    // Con una chiave nuova è un simbolo nuovo: la funzione torna obbligatoria
+    expect(oecSymbolProblems(s, { standard: 'nfpa', key: 'altro' }).find(x => x.text.startsWith('manca il tipo'))?.error).toBe(true);
+  });
   it('formattazione dei loro file', () => {
     expect(oecSymbolText({ a: [{ x: 1, y: -2 }], b: [[0, 1]], c: [] })).toBe('{\n  "a": [\n    {"x": 1, "y": -2}\n  ],\n  "b": [\n    [0, 1]\n  ],\n  "c": []\n}');
   });

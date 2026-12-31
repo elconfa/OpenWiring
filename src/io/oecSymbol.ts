@@ -28,9 +28,12 @@ const CATEGORY_BY_CLASS: Record<string, string> = {
   semiconductor_switch: 'semiconductors', sensor: 'switches', signal_lamp: 'loads', signal_outlet: 'installation', smoke_detector: 'installation',
   solenoid: 'loads', temperature_sensor: 'switches', terminal: 'terminals', transformer: 'power', valve: 'coils',
 };
-/** Categorie del loro Insert center */
+/**
+ * Categorie del loro Insert center (enum `Category` di crates/openecraft-model/src/symbols.rs, tranne `user`, che non
+ * accettano per un simbolo di serie): le ultime cinque sono gli insiemi NFPA e nazionali (GB, GOST, JIS, CH)
+ */
 export const OEC_SYMBOL_CATEGORIES = ['switches', 'loads', 'protection', 'installation', 'contacts', 'measuring', 'coils', 'fluid', 'power', 'sensors',
-  'single_line', 'process', 'potentials', 'semiconductors', 'passive', 'black_box', 'terminals', 'plc', 'plugs'];
+  'single_line', 'process', 'potentials', 'semiconductors', 'passive', 'black_box', 'terminals', 'plc', 'plugs', 'nfpa', 'gb', 'gost', 'jis', 'ch'];
 
 const firstKey = (m: Record<string, string>, v: string | undefined) => (v ? Object.keys(m).find(k => m[k] === v) : undefined);
 const r = (n: number) => Math.round(n * 1000) / 1000;
@@ -164,11 +167,15 @@ export function oecSymbolProblems(s: SymbolDef, o: OecSymbolOptions = {}, kinds?
   const out: OecSymbolProblem[] = [];
   const item = oecSymbolItem(s, o);
   const e = (text: string, error = true) => out.push({ text, error });
-  if (!s.pins.length && s.role !== 'potential') e(tn('il simbolo non ha punti di connessione'));
+  // Il tipo di funzione lo vogliono per un simbolo nuovo; molti dei loro simboli di serie non l'hanno (prese, sezionatori,
+  // morsetti svizzeri, disegni NFPA di chiavi IEC): chi ne modifica uno e ne tiene la chiave riceve solo un avviso.
+  // Lo stesso per i punti: la loro scatola del dispositivo (devbox) non ne ha, li riceve sulla pagina
+  const shipped = !!s.oec?.key && s.oec.key === String(item.key);
+  if (!s.pins.length && s.role !== 'potential') e(tn('il simbolo non ha punti di connessione'), !shipped);
   if (s.pins.some(p => Math.abs(p.x / 4 - Math.round(p.x / 4)) > 1e-6 || Math.abs(p.y / 4 - Math.round(p.y / 4)) > 1e-6)) e(tn('i punti di connessione devono stare sulla griglia di 4 mm'));
   const device = !['potential', 'link', 'terminal'].includes(s.role);
   if (device && !String(item.letter ?? '').trim()) e(tn('manca la lettera di sigla'));
-  if (device && !item.function_kind) e(tn('manca il tipo di funzione (function_kind): scegline uno di OpenECraft'));
+  if (device && !item.function_kind) e(tn('manca il tipo di funzione (function_kind): scegline uno di OpenECraft'), !shipped);
   if (item.function_kind && kinds?.size && !kinds.has(String(item.function_kind))) e(tx('tipo di funzione «{0}» sconosciuto a OpenECraft', String(item.function_kind)));
   if (!OEC_SYMBOL_CATEGORIES.includes(String(item.category))) e(tn('scegli una categoria di OpenECraft'));
   if (!/^[a-z][a-z0-9_]*$/.test(String(item.key))) e(tn('la chiave va scritta con minuscole, cifre e «_»'));
