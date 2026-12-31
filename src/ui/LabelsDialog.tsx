@@ -94,7 +94,7 @@ export function LabelsDialog() {
         </fieldset>
         <fieldset>
           <legend>{tx('Numeri filo da stampare (Testo; Quantità; Sezione; Fogli)')}</legend>
-          <span className="muted small">{tx('Un\'etichetta per ogni capo di filo su un simbolo o un morsetto, contate per quadro: un file CSV da stampare a parte.')}</span>
+          <span className="muted small">{tx('Due etichette per ogni filo da cablare, una per capo, anche dove lo schema disegna una giunzione a T (come OpenECraft), contate per quadro: un file CSV da stampare a parte.')}</span>
           <label>{tx('Quadro')}
             <select value={m.panel ?? ''} onChange={e => setM({ panel: e.target.value || undefined })}>
               <option value="">{tx('tutti (colonna Quadro)')}</option>

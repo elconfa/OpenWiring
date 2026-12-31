@@ -2856,7 +2856,7 @@
   "Quadro di ogni capo": "Шкаф каждого конца",
   "Scegli il file CAEdex esportato da Weidmüller Configurator (i file .iax servono solo per i nomi degli articoli)": "Выберите файл CAEdex, экспортированный из Weidmüller Configurator (файлы .iax нужны только для названий артикулов)",
   "Scrive le morsettiere del progetto in un file CAEdex da aprire in Weidmüller Configurator": "Записывает клеммники проекта в файл CAEdex для открытия в Weidmüller Configurator",
-  "Un'etichetta per ogni capo di filo su un simbolo o un morsetto, contate per quadro: un file CSV da stampare a parte.": "Одна этикетка на каждый конец провода у символа или клеммы, по шкафам: отдельный CSV-файл для печати.",
+  "Due etichette per ogni filo da cablare, una per capo, anche dove lo schema disegna una giunzione a T (come OpenECraft), contate per quadro: un file CSV da stampare a parte.": "Две этикетки на каждый провод для монтажа, по одной на конец, даже там, где на схеме нарисовано T-соединение (как в OpenECraft), по шкафам: отдельный CSV-файл для печати.",
   "Weidmüller: {0} morsettiere aggiornate, {1} nuove, {2} riserve aggiunte, {3} ponticelli, {4} articoli nuovi": "Weidmüller: обновлено клеммников: {0}, новых: {1}, добавлено резервных: {2}, перемычек: {3}, новых артикулов: {4}",
   "del dispositivo (+luogo)": "устройства (+место)",
   "del foglio dove è disegnato": "листа, на котором он нарисован",

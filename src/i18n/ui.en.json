@@ -2856,7 +2856,7 @@
   "Quadro di ogni capo": "Panel of each end",
   "Scegli il file CAEdex esportato da Weidmüller Configurator (i file .iax servono solo per i nomi degli articoli)": "Choose the CAEdex file exported from Weidmüller Configurator (the .iax files are only used for the article names)",
   "Scrive le morsettiere del progetto in un file CAEdex da aprire in Weidmüller Configurator": "Writes the project's terminal strips to a CAEdex file to open in Weidmüller Configurator",
-  "Un'etichetta per ogni capo di filo su un simbolo o un morsetto, contate per quadro: un file CSV da stampare a parte.": "One label for each wire end on a symbol or terminal, counted per panel: a CSV file to print separately.",
+  "Due etichette per ogni filo da cablare, una per capo, anche dove lo schema disegna una giunzione a T (come OpenECraft), contate per quadro: un file CSV da stampare a parte.": "Two labels for each wire to be wired, one per end, also where the schematic draws a T-junction (as in OpenECraft), counted per panel: a CSV file to print separately.",
   "Weidmüller: {0} morsettiere aggiornate, {1} nuove, {2} riserve aggiunte, {3} ponticelli, {4} articoli nuovi": "Weidmüller: {0} terminal strips updated, {1} new, {2} spares added, {3} jumpers, {4} new articles",
   "del dispositivo (+luogo)": "of the device (+location)",
   "del foglio dove è disegnato": "of the sheet where it is drawn",

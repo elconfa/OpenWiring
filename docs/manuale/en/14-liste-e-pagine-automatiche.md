@@ -83,5 +83,7 @@ Lists become **project pages** with a title block, to be printed and included in
   row, spares; wires with the number only or with the destination, one label per end; devices with
   =function +location; cables with type and cross-section.
 - **Format**: Excel (one sheet per type) or CSV.
+- **Wire numbers to print** (CSV with quantities): two labels for each wire to be wired, one per end, also where the
+  schematic draws a T-junction, because in the panel wires always run from point to point; counted per panel.
 
 Both programs import Excel and CSV with a wizard in which each column is assigned to a field.

@@ -2856,7 +2856,7 @@
   "Quadro di ogni capo": "Cuadro de cada extremo",
   "Scegli il file CAEdex esportato da Weidmüller Configurator (i file .iax servono solo per i nomi degli articoli)": "Elige el archivo CAEdex exportado por Weidmüller Configurator (los archivos .iax sirven solo para los nombres de los artículos)",
   "Scrive le morsettiere del progetto in un file CAEdex da aprire in Weidmüller Configurator": "Escribe las regletas del proyecto en un archivo CAEdex para abrir en Weidmüller Configurator",
-  "Un'etichetta per ogni capo di filo su un simbolo o un morsetto, contate per quadro: un file CSV da stampare a parte.": "Una etiqueta por cada extremo de hilo en un símbolo o un borne, contadas por cuadro: un archivo CSV para imprimir aparte.",
+  "Due etichette per ogni filo da cablare, una per capo, anche dove lo schema disegna una giunzione a T (come OpenECraft), contate per quadro: un file CSV da stampare a parte.": "Dos etiquetas por cada hilo a cablear, una por extremo, también donde el esquema dibuja una unión en T (como OpenECraft), contadas por cuadro: un archivo CSV para imprimir aparte.",
   "Weidmüller: {0} morsettiere aggiornate, {1} nuove, {2} riserve aggiunte, {3} ponticelli, {4} articoli nuovi": "Weidmüller: {0} regletas actualizadas, {1} nuevas, {2} reservas añadidas, {3} puentes, {4} artículos nuevos",
   "del dispositivo (+luogo)": "del dispositivo (+lugar)",
   "del foglio dove è disegnato": "de la hoja donde está dibujado",

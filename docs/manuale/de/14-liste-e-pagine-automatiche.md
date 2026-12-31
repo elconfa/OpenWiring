@@ -87,5 +87,7 @@ Beschriftungsdrucker vor.
   Reserven; Drähte nur mit Nummer oder mit Ziel, ein Etikett je Ende; Geräte mit =Funktion +Ort; Kabel mit
   Typ und Aufbau.
 - **Format**: Excel (ein Blatt je Typ) oder CSV.
+- **Zu druckende Drahtnummern** (CSV mit Mengen): zwei Etiketten je zu verdrahtendem Draht, eines je Ende, auch wo der
+  Schaltplan einen T-Abzweig zeichnet, denn im Schaltschrank laufen die Drähte immer von Punkt zu Punkt; pro Schaltschrank gezählt.
 
 Beide Programme importieren Excel und CSV mit einem Assistenten, in dem man jede Spalte einem Feld zuordnet.

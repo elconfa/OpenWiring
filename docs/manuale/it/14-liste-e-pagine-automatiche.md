@@ -81,5 +81,7 @@ Le liste diventano **pagine del progetto** con cartiglio, da stampare e da inclu
   riserve; fili con il solo numero o con la destinazione, una etichetta per estremità; dispositivi con
   =funzione +luogo; cavi con tipo e formazione.
 - **Formato**: Excel (un foglio per tipo) o CSV.
+- **Numeri filo da stampare** (CSV con le quantità): due etichette per ogni filo da cablare, una per capo, anche dove
+  lo schema disegna una giunzione a T, perché nel quadro i fili sono comunque tirati da un punto all'altro; contate per quadro.
 
 Entrambi i programmi importano Excel e CSV con una procedura guidata in cui si associa ogni colonna a un campo.

@@ -87,5 +87,7 @@ repérage.
   réserves ; fils avec le numéro seul ou avec la destination, une étiquette par extrémité ; appareils avec
   =fonction +emplacement ; câbles avec type et composition.
 - **Format** : Excel (une feuille par type) ou CSV.
+- **Numéros de fil à imprimer** (CSV avec les quantités) : deux étiquettes par fil à câbler, une par extrémité, même là où
+  le schéma dessine une jonction en T, car dans l'armoire les fils vont toujours d'un point à l'autre ; comptées par armoire.
 
 Les deux logiciels importent Excel et CSV avec un assistant dans lequel on associe chaque colonne à un champ.

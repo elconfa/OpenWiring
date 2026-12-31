@@ -27,4 +27,22 @@ describe('numeri filo da stampare', () => {
     expect(wireMarkerTable(rows, false)[0]).toEqual(['Testo', 'Quantità', 'Sezione', 'Fogli']);
     expect(wireMarkerTable(rows, true)[0][0]).toBe('Quadro');
   });
+  it('come OpenECraft: due etichette per collegamento, anche con una giunzione a T disegnata (voce 237)', () => {
+    const p = emptyProject();
+    p.settings.autoConnect = false;
+    const sym = getSymbol('terminal', p)!;
+    const a = T('X1:1', 40, 40), b = T('X1:2', 80, 100), c = T('X1:3', 120, 40);
+    const top = (ps: ReturnType<typeof pinsWorld>) => ps.reduce((m, q) => (q.y < m.y ? q : m));
+    const bottom = (ps: ReturnType<typeof pinsWorld>) => ps.reduce((m, q) => (q.y > m.y ? q : m));
+    const pa = bottom(pinsWorld(a, sym)), pb = top(pinsWorld(b, sym)), pc = bottom(pinsWorld(c, sym));
+    const y = pa.y + 20;
+    // X1:1 e X1:3 uniti da un filo che passa sotto; X1:2 sale e finisce a T su quel filo: tre capi disegnati, ma
+    // nel quadro sono due fili (X1:1–X1:2 e X1:2–X1:3, o simili) e quindi quattro etichette
+    p.pages[0].elements = [a, b, c,
+      W(pa, { x: pa.x, y }), W({ x: pa.x, y }, { x: pc.x, y }), W({ x: pc.x, y }, pc),
+      W(pb, { x: pb.x, y })];
+    const rows = wireMarkers(p);
+    expect(rows.reduce((s, r) => s + r.qty, 0)).toBe(4);
+    expect(new Set(rows.map(r => r.text)).size).toBe(1);
+  });
 });

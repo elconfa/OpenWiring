@@ -85,5 +85,7 @@ marcado.
   fila, reservas; hilos con solo el número o con el destino, una etiqueta por extremo; dispositivos con
   =función +ubicación; cables con tipo y formación.
 - **Formato**: Excel (una hoja por tipo) o CSV.
+- **Números de hilo para imprimir** (CSV con cantidades): dos etiquetas por cada hilo a cablear, una por extremo, también
+  donde el esquema dibuja una unión en T, porque en el cuadro los hilos van siempre de un punto a otro; contadas por cuadro.
 
 Ambos programas importan Excel y CSV con un asistente en el que se asocia cada columna a un campo.

@@ -2,13 +2,12 @@
 // per Weidmüller M-Print PRO e Cembre GeniusPRO (entrambi importano Excel e CSV con una
 // procedura guidata in cui si associa ogni colonna a un campo dell'etichetta).
 import type { Project, Part } from './types';
-import { computeNetlist, connections } from './netlist';
+import { computeNetlist, connections, type NetPin } from './netlist';
+import { sequenceContext, netSequence } from './wiringOrder';
 import { buildDevices, deviceInfo, designation, partsIndex } from './devices';
 import { allStrips, stripRows, stripPanel } from './terminals';
 import { cableInfos } from './cables';
 import { devicePanels, busCableRows, portText, panelOfElement } from './network';
-import { allPlaced } from './devices';
-import { pinsWorld } from './geometry';
 import { tn } from '../i18n/ui';
 import { settingsOf } from './numbering';
 import { wireShown } from './visibility';
@@ -131,73 +130,64 @@ export interface WireMarkOptions {
 /** Una riga della lista dei numeri filo da stampare: testo, quante etichette, sezione e fogli */
 export interface WireMarkRow { panel: string; text: string; qty: number; cross: string; pages: string[] }
 
-/** Ruoli dei simboli che non sono un capo di filo vero (rimandi, potenziali, nodi di rete, unifilare) */
-const NOT_AN_END = new Set(['link', 'potential', 'netnode', 'oneline']);
-
 /**
- * Numeri filo da stampare: un'etichetta per ogni capo di filo che arriva su un punto di
- * connessione di un simbolo o di un morsetto (due fili sullo stesso morsetto = due etichette; i
- * fili che finiscono su un altro filo, a T, non hanno etichetta a quel capo). Non contano i rimandi,
- * i punti di potenziale, i conduttori dei cavi con il numero filo nascosto sullo schema (hanno colore o
- * numero del cavo; quelli con il numero visibile hanno estremità libere da siglare) e i collegamenti di
- * rete. Ogni capo conta nel quadro del suo dispositivo (per i morsetti quello della morsettiera),
- * anche quando il conduttore va da un quadro all'altro.
+ * Numeri filo da stampare, contati come OpenECraft (crates/openecraft-core/src/marking.rs, `markers`): **due
+ * etichette per ogni collegamento da–a**, una per capo, cioè due per ogni filo che il cablatore tira davvero.
+ * I collegamenti sono quelli della lista collegamenti (sequenza di cablaggio: ordine scelto a mano, nodi a T con
+ * verso, ripartitori, posizione), quindi un filo disegnato che finisce a T su un altro non fa sparire etichette:
+ * A, B e C sullo stesso conduttore sono due fili e quattro etichette (decisione del 30/12/2026: meglio
+ * qualche etichetta in più che una che manca). Una linea di potenziale (L1, N, 0V…) conta due etichette per
+ * ogni dispositivo che vi è collegato. Non contano i rimandi e i punti di potenziale (non sono capi di filo),
+ * i conduttori dei cavi con il numero filo nascosto sullo schema (hanno colore o numero del cavo) e i
+ * collegamenti di rete. Ogni etichetta conta nel quadro del dispositivo del suo capo (per i morsetti quello
+ * della morsettiera), anche quando il conduttore va da un quadro all'altro.
  * Raggruppate per quadro, numero filo e sezione, con i fogli del quadro dove sono i capi.
  */
 export function wireMarkers(project: Project, o: WireMarkOptions = {}): WireMarkRow[] {
   const by = o.by ?? 'sheet';
   const settings = settingsOf(project);
   const nl = computeNetlist(project);
+  const ctx = sequenceContext(project);
   const inCable = new Set(!o.cables ? cableInfos(project, nl).flatMap(i => i.conductors.map(c => c.wire.id)) : []);
   const devPanel = devicePanels(project);
   const stripPanels = new Map(allStrips(project).map(s => [s, stripPanel(project, s)?.code ?? '']));
-  const panelOf = (el: ReturnType<typeof allPlaced>[number]) => (el.sym.role === 'terminal' && el.inst.tag.includes(':')
+  type El = NetPin['el'];
+  const panelOf = (el: El) => (el.sym.role === 'terminal' && el.inst.tag.includes(':')
     ? stripPanels.get(el.inst.tag.slice(0, el.inst.tag.indexOf(':'))) ?? ''
     : by === 'device' ? devPanel.get(el.inst.tag)?.code ?? panelOfElement(project, el)?.code ?? '' : panelOfElement(project, { ...el, inst: { ...el.inst, loc: undefined } })?.code ?? '');
   const pagePanel = new Map(project.pages.map(pg => [pg.id, (project.panels ?? []).find(x => x.id === pg.panelId)?.code ?? '']));
   const gCross = new Map<string, string>();
   for (const n of nl.nets) for (const { wire } of n.wires) if (wire.cross && !gCross.has(n.group)) gCross.set(n.group, wire.cross);
-  const key = (x: number, y: number) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
-  const pinsByPage = new Map<string, Map<string, ReturnType<typeof allPlaced>[number]>>();
-  for (const el of allPlaced(project)) {
-    if (el.page.type !== 'multiline' || NOT_AN_END.has(el.sym.role)) continue;
-    const m = pinsByPage.get(el.page.id) ?? new Map();
-    pinsByPage.set(el.page.id, m);
-    for (const p of pinsWorld(el.inst, el.sym)) if (!m.has(key(p.x, p.y))) m.set(key(p.x, p.y), el);
-  }
-  // Capi di ogni conduttore, con il quadro
-  const ends = new Map<string, { panel: string; page: string; cross: string; wireNo: string }[]>();
-  for (const pg of project.pages) {
-    const pins = pinsByPage.get(pg.id);
-    if (!pins) continue;
-    for (const w of pg.elements) {
-      // Conduttore di un cavo: l'etichetta solo se il suo numero è visibile sullo schema (estremità libere in
-      // morsettiera o nel connettore); con il numero nascosto il conduttore ha il colore o il numero del cavo
-      if (w.kind !== 'wire' || w.bus || (inCable.has(w.id) && !wireShown(w, 'number', settings)) || w.points.length < 2) continue;
-      const net = nl.wireNet.get(w.id);
-      if (!net?.wireNo) continue;
-      const cross = w.cross ?? gCross.get(net.group) ?? '';
-      for (const q of [w.points[0], w.points[w.points.length - 1]]) {
-        const el = pins.get(key(q.x, q.y));
-        if (el) ends.set(net.id, [...(ends.get(net.id) ?? []), { panel: panelOf(el), page: pg.id, cross, wireNo: net.wireNo }]);
-      }
-    }
-  }
   const agg = new Map<string, WireMarkRow>();
-  for (const list of ends.values()) {
-    for (const e of list) {
-      const k = `${e.panel}|${e.wireNo}|${e.cross}`;
-      const r = agg.get(k) ?? { panel: e.panel, text: e.wireNo, qty: 0, cross: e.cross, pages: [] };
-      r.qty++;
-      const name = project.pages.find(x => x.id === e.page)!.name;
-      if ((!pagePanel.get(e.page) || pagePanel.get(e.page) === e.panel) && !r.pages.includes(name)) r.pages.push(name);
-      agg.set(k, r);
-    }
+  const add = (el: El, wireNo: string, cross: string, qty = 1) => {
+    const panel = panelOf(el);
+    const k = `${panel}|${wireNo}|${cross}`;
+    const r = agg.get(k) ?? { panel, text: wireNo, qty: 0, cross, pages: [] };
+    r.qty += qty;
+    const pg = el.page;
+    if ((!pagePanel.get(pg.id) || pagePanel.get(pg.id) === panel) && !r.pages.includes(pg.name)) r.pages.push(pg.name);
+    agg.set(k, r);
+  };
+  for (const n of nl.nets) {
+    if (!n.wireNo || n.spare) continue;
+    // Collegamenti di rete, fili di bus e conduttori dei cavi con il numero nascosto: niente etichette
+    const real = n.wires.filter(({ wire: w }) => !w.bus && w.points.length >= 2 && !(inCable.has(w.id) && !wireShown(w, 'number', settings)));
+    if (!real.length) continue;
+    const pins = n.pins.filter(p => p.el.page.type === 'multiline' && !NOT_AN_END.has(p.el.sym.role))
+      .sort((a, b) => a.el.pageIndex - b.el.pageIndex || a.pos.y - b.pos.y || a.pos.x - b.pos.x);
+    if (!pins.length) continue;
+    const cross = real.find(x => x.wire.cross)?.wire.cross ?? gCross.get(n.group) ?? '';
+    if (n.named) { for (const p of pins) add(p.el, n.wireNo, cross, 2); continue; }
+    const pairs = netSequence(ctx, { ...n, pins }).pairs;
+    for (const [a, b] of pairs) { add(a.el, n.wireNo, cross); add(b.el, n.wireNo, cross); }
   }
   const num = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
   for (const r of agg.values()) r.pages.sort(num);
   return [...agg.values()].sort((a, b) => num(a.panel, b.panel) || num(a.text, b.text) || num(a.cross, b.cross));
 }
+
+/** Ruoli dei simboli che non sono un capo di filo vero (rimandi, potenziali, nodi di rete, unifilare) */
+const NOT_AN_END = new Set(['link', 'potential', 'netnode', 'oneline']);
 
 /** Righe del CSV come quello richiesto per la stampa (Testo; Quantità; Sezione; Fogli), con o senza la colonna del quadro */
 export function wireMarkerTable(rows: WireMarkRow[], withPanel: boolean): string[][] {

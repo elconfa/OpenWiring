@@ -3792,7 +3792,7 @@
   "un piano": "um nível",
   "Un profilo contiene una parte delle impostazioni (per esempio numerazione, testi e aspetto) con un nome. Si applica a un progetto con un clic, vedendo prima cosa cambia; il profilo con ★ vale per i progetti nuovi. I file .ecadprofile si scambiano tra colleghi e computer.": "Um perfil contém uma parte das configurações (por exemplo, numeração, textos e aparência) com um nome. É aplicado a um projeto com um clique, vendo primeiro o que muda; o perfil com ★ é válido para novos projetos. Os arquivos .ecadprofile são trocados entre colegas e computadores.",
   "Un valore di riserva si scrive dopo una barra:": "Um valor alternativo é escrito após uma barra:",
-  "Un'etichetta per ogni capo di filo su un simbolo o un morsetto, contate per quadro: un file CSV da stampare a parte.": "Uma etiqueta por extremidade do fio em um símbolo ou terminal, contada por quadro: um arquivo CSV separado para impressão.",
+  "Due etichette per ogni filo da cablare, una per capo, anche dove lo schema disegna una giunzione a T (come OpenECraft), contate per quadro: un file CSV da stampare a parte.": "Duas etiquetas por fio a ligar, uma por extremidade, também onde o esquema desenha uma junção em T (como no OpenECraft), contadas por quadro: um arquivo CSV separado para impressão.",
   "Un'etichetta per ogni estremità del filo": "Uma etiqueta para cada extremidade do fio",
   "Una funzione per riga: designazioni separate da spazio, poi «;» e descrizione. Es.": "Uma função por linha: designações separadas por espaços, depois \";\" e a descrição. Por exemplo",
   "una lettera (K, Q, S, F…)": "uma letra (K, Q, S, F…)",

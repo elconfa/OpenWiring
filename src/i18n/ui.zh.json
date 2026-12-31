@@ -2735,7 +2735,7 @@
   "Quadro di ogni capo": "首末两端的柜",
   "Scegli il file CAEdex esportato da Weidmüller Configurator (i file .iax servono solo per i nomi degli articoli)": "选择从 Weidmüller Configurator 导出的 CAEdex 文件（.iax 文件仅用于物料名称）",
   "Scrive le morsettiere del progetto in un file CAEdex da aprire in Weidmüller Configurator": "将项目的端子排写入可在 Weidmüller Configurator 中打开的 CAEdex 文件",
-  "Un'etichetta per ogni capo di filo su un simbolo o un morsetto, contate per quadro: un file CSV da stampare a parte.": "符号或端子上的每个导线端头一个标签，按柜体分别统计：一个可单独打印的 CSV 文件。",
+  "Due etichette per ogni filo da cablare, una per capo, anche dove lo schema disegna una giunzione a T (come OpenECraft), contate per quadro: un file CSV da stampare a parte.": "每根需接线的导线两个标签，每端一个，即使原理图画的是 T 形连接（与 OpenECraft 相同），按柜体分别统计：一个可单独打印的 CSV 文件。",
   "Weidmüller: {0} morsettiere aggiornate, {1} nuove, {2} riserve aggiunte, {3} ponticelli, {4} articoli nuovi": "Weidmüller：已更新 {0} 个端子排，新增 {1} 个，新增备用 {2} 个，{3} 个短接片，{4} 个新物料",
   "del dispositivo (+luogo)": "设备（+位置）",
   "del foglio dove è disegnato": "绘制所在的图纸页",

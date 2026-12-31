@@ -2856,7 +2856,7 @@
   "Quadro di ogni capo": "Schaltschrank jedes Endes",
   "Scegli il file CAEdex esportato da Weidmüller Configurator (i file .iax servono solo per i nomi degli articoli)": "Wähle die aus Weidmüller Configurator exportierte CAEdex-Datei (die .iax-Dateien dienen nur für die Artikelnamen)",
   "Scrive le morsettiere del progetto in un file CAEdex da aprire in Weidmüller Configurator": "Schreibt die Klemmleisten des Projekts in eine CAEdex-Datei zum Öffnen in Weidmüller Configurator",
-  "Un'etichetta per ogni capo di filo su un simbolo o un morsetto, contate per quadro: un file CSV da stampare a parte.": "Ein Etikett für jedes Drahtende an einem Symbol oder einer Klemme, pro Schaltschrank gezählt: eine CSV-Datei zum separaten Drucken.",
+  "Due etichette per ogni filo da cablare, una per capo, anche dove lo schema disegna una giunzione a T (come OpenECraft), contate per quadro: un file CSV da stampare a parte.": "Zwei Etiketten für jeden zu verdrahtenden Draht, eines je Ende, auch wo der Schaltplan einen T-Abzweig zeichnet (wie OpenECraft), pro Schaltschrank gezählt: eine CSV-Datei zum separaten Drucken.",
   "Weidmüller: {0} morsettiere aggiornate, {1} nuove, {2} riserve aggiunte, {3} ponticelli, {4} articoli nuovi": "Weidmüller: {0} Klemmleisten aktualisiert, {1} neu, {2} Reserven hinzugefügt, {3} Brücken, {4} neue Artikel",
   "del dispositivo (+luogo)": "des Betriebsmittels (+Ort)",
   "del foglio dove è disegnato": "des Blatts, auf dem es gezeichnet ist",
