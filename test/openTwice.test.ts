@@ -6,6 +6,9 @@ import { emptyProject, useStore, samePath } from '../src/model/store';
 import { makeUserData, parseUserData, mergeUserData } from '../src/model/userData';
 import { makeProfile, SETTINGS_PARTS } from '../src/model/settingsProfiles';
 import { serializeProject } from '../src/io/fileio';
+// Moduli grandi caricati fuori dal tempo dei test (OW-B03)
+import { profileFromProjectFile } from '../src/ui/ProfilesPanel';
+import { sameProjectPages } from '../src/ui/actions';
 
 const named = (name: string) => { const p = emptyProject(); p.info.name = name; return p; };
 
@@ -54,7 +57,6 @@ describe('profili nei dati utente', () => {
 
 describe('impostazioni da un progetto .ecad', () => {
   it('tutte le parti e il cartiglio del progetto', async () => {
-    const { profileFromProjectFile } = await import('../src/ui/ProfilesPanel');
     const p = named('DP138');
     const text = serializeProject(p);
     const prof = profileFromProjectFile(text, 'DP138_v8.ecad')!;
@@ -80,7 +82,6 @@ describe('salvataggio sul progetto giusto', () => {
     expect(st().others.find(o => o.project === b)?.filePath).toBe('/p/B.ecad');
   });
   it('un altro progetto sul disco si riconosce dalle pagine', async () => {
-    const { sameProjectPages } = await import('../src/ui/actions');
     const a = named('A');
     expect(sameProjectPages(a, a.pages)).toBe(true);
     expect(sameProjectPages(a, named('B').pages)).toBe(false);

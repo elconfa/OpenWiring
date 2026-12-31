@@ -20,13 +20,16 @@ const wait = () => new Promise(r => setTimeout(r, 30));
   onSymlibChanged: (cb: () => void) => { changed = cb; return () => {}; },
 };
 
+// Caricati qui, dopo la finta cartella e fuori dal tempo dei test: sotto carico il caricamento supera i 5 s, il primo
+// test si fermava prima di registrare «changed» e il secondo falliva con «changed is not a function» (OW-B03)
+const { useStore } = await import('../src/model/store');
+const { startSymbolFolder } = await import('../src/ui/symbolFolderSync');
+
 const sym = (id: string, name: string, category: string): SymbolDef =>
   ({ id, name, category, letter: 'Q', role: 'single', prims: [{ t: 'line', x1: 0, y1: 0, x2: 0, y2: 8 }], pins: [{ id: '1', x: 0, y: 0, dir: 'up', label: '1' }] });
 
 describe('sincronizzazione con la cartella dei simboli', () => {
   it('copia la libreria esistente, salva, sposta, elimina e ricarica le modifiche esterne', async () => {
-    const { useStore } = await import('../src/model/store');
-    const { startSymbolFolder } = await import('../src/ui/symbolFolderSync');
     const st = useStore.getState;
     // Primo avvio: la libreria già nell'app finisce nella cartella
     useStore.setState({ symbolLibrary: [sym('user:a', 'Sezionatore 4 poli', 'Simboli personali')] });
@@ -62,7 +65,6 @@ describe('sincronizzazione con la cartella dei simboli', () => {
   });
 
   it('un simbolo salvato mentre la cartella si ricarica non scompare e il file resta', async () => {
-    const { useStore } = await import('../src/model/store');
     const st = useStore.getState;
     duringRead = () => st().addSymbolsToLibrary([sym('user:e', 'Motore nuovo', 'Simboli personali')], '');
     changed!();
