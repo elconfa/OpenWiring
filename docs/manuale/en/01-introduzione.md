@@ -24,8 +24,6 @@ The program is downloaded from the **Releases** page of the project on GitHub
 |---|---|
 | macOS with Apple processor (M1, M2, M3, M4) | `OpenWiring-x.y.z-arm64.dmg` |
 | macOS with Intel processor | `OpenWiring-x.y.z.dmg` |
-| Windows 10 and 11, with installation | `OpenWiring.Setup.x.y.z.exe` |
-| Windows, without installation (a single file, also from a USB stick) | `OpenWiring-x.y.z-portable.exe` |
 | Windows, without installation (folder) | `OpenWiring-x.y.z-win.zip` |
 
 ### macOS
@@ -46,7 +44,7 @@ Extract the zip into a folder (for example *Documents\\OpenWiring-app*) and star
 ### Interface language
 
 On first start the program uses the language of the system if it is Italian, English, French, German,
-Spanish, Russian or Brazilian Portuguese. You can change it at any time with *View ▸ Language · Lingua*. The language of the schematics
+Spanish, Russian, Brazilian Portuguese or Simplified Chinese. You can change it at any time with *View ▸ Language · Lingua*. The language of the schematics
 (title blocks, lists, PDF) is a separate setting: see [chapter 16](16-lingue.md).
 
 ## First start

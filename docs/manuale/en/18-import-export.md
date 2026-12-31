@@ -40,8 +40,9 @@ To print the lists too, first create the list pages ([chapter 14](14-liste-e-pag
 | on the layout page | the drilling DXF of the plate ([chapter 12](12-layout-quadro.md#drilling)) |
 
 The DXF files have the layers CORNICE, CARTIGLIO, SIMBOLI, FILI, TESTI, SIGLE, NUMERI_FILO (plus CAVI and
-QUADRI where needed) and open in AutoCAD, DraftSight, LibreCAD and other CAD programs. The DWG format is not
-available: open the DXF and save it as DWG from the CAD.
+QUADRI where needed) and open in AutoCAD, DraftSight, LibreCAD and other CAD programs. **DWG** (AutoCAD 2018) is
+exported with *File ▸ Export ▸ DWG of the current page* or *DWG of the whole project* (one file per page in a folder),
+in the installed app and with ODA File Converter, free, installed separately (*Project ▸ Project settings… ▸ Program (all projects) ▸ DWG export*).
 
 ## Excel and CSV
 

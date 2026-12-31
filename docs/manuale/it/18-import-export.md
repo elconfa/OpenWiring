@@ -40,8 +40,9 @@ Per stampare anche le liste crea prima le pagine di lista ([capitolo 14](14-list
 | sulla pagina di layout | il DXF di foratura della piastra ([capitolo 12](12-layout-quadro.md#foratura)) |
 
 I DXF hanno i layer CORNICE, CARTIGLIO, SIMBOLI, FILI, TESTI, SIGLE, NUMERI_FILO (più CAVI e QUADRI dove
-servono) e si aprono in AutoCAD, DraftSight, LibreCAD e negli altri CAD. Il formato DWG non è disponibile:
-si apre il DXF e si salva in DWG dal CAD.
+servono) e si aprono in AutoCAD, DraftSight, LibreCAD e negli altri CAD. Il **DWG** (AutoCAD 2018) si esporta
+da *File ▸ Esporta ▸ DWG della pagina corrente* o *DWG di tutto il progetto* (un file per pagina in una cartella),
+nell'app installata e con ODA File Converter, gratuito, da installare a parte (*Progetto ▸ Impostazioni del progetto… ▸ Programma (tutti i progetti) ▸ Export DWG*).
 
 ## Excel e CSV
 

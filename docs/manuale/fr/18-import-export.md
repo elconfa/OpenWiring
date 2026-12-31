@@ -40,8 +40,9 @@ Pour imprimer aussi les listes, créez d'abord les pages de liste ([chapitre 14]
 | sur la page d'implantation | le DXF de perçage de la plaque ([chapitre 12](12-layout-quadro.md#perçage)) |
 
 Les DXF ont les calques CORNICE, CARTIGLIO, SIMBOLI, FILI, TESTI, SIGLE, NUMERI_FILO (plus CAVI et QUADRI là
-où il le faut) et s'ouvrent dans AutoCAD, DraftSight, LibreCAD et les autres CAO. Le format DWG n'est pas
-disponible : on ouvre le DXF et on l'enregistre en DWG depuis la CAO.
+où il le faut) et s'ouvrent dans AutoCAD, DraftSight, LibreCAD et les autres CAO. Le **DWG** (AutoCAD 2018)
+s'exporte avec *Fichier ▸ Exporter ▸ DWG de la page courante* ou *DWG de tout le projet* (un fichier par page dans un dossier),
+dans l'application installée et avec ODA File Converter, gratuit, à installer à part (*Projet ▸ Paramètres du projet… ▸ Programme (tous les projets) ▸ Export DWG*).
 
 ## Excel et CSV
 

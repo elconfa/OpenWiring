@@ -24,8 +24,6 @@ Das Programm wird von der Seite **Releases** des Projekts auf GitHub heruntergel
 |---|---|
 | macOS mit Apple-Prozessor (M1, M2, M3, M4) | `OpenWiring-x.y.z-arm64.dmg` |
 | macOS mit Intel-Prozessor | `OpenWiring-x.y.z.dmg` |
-| Windows 10 und 11, mit Installation | `OpenWiring.Setup.x.y.z.exe` |
-| Windows, ohne Installation (eine einzige Datei, auch vom USB-Stick) | `OpenWiring-x.y.z-portable.exe` |
 | Windows, ohne Installation (Ordner) | `OpenWiring-x.y.z-win.zip` |
 
 ### macOS
@@ -47,7 +45,7 @@ ausführen* wählen.
 ### Sprache der Oberfläche
 
 Beim ersten Start verwendet das Programm die Systemsprache, wenn es Italienisch, Englisch, Französisch,
-Deutsch, Spanisch, Russisch oder brasilianisches Portugiesisch ist. Sie lässt sich jederzeit unter *Ansicht ▸ Language · Lingua* ändern. Die Sprache
+Deutsch, Spanisch, Russisch, brasilianisches Portugiesisch oder vereinfachtes Chinesisch ist. Sie lässt sich jederzeit unter *Ansicht ▸ Language · Lingua* ändern. Die Sprache
 der Schaltpläne (Schriftfelder, Listen, PDF) ist eine eigene Einstellung: siehe [Kapitel 16](16-lingue.md).
 
 ## Erster Start

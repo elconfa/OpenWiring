@@ -26,8 +26,6 @@ Le logiciel se télécharge depuis la page **Releases** du projet sur GitHub
 |---|---|
 | macOS avec processeur Apple (M1, M2, M3, M4) | `OpenWiring-x.y.z-arm64.dmg` |
 | macOS avec processeur Intel | `OpenWiring-x.y.z.dmg` |
-| Windows 10 et 11, avec installation | `OpenWiring.Setup.x.y.z.exe` |
-| Windows, sans installation (un seul fichier, même depuis une clé USB) | `OpenWiring-x.y.z-portable.exe` |
 | Windows, sans installation (dossier) | `OpenWiring-x.y.z-win.zip` |
 
 ### macOS
@@ -49,7 +47,7 @@ complémentaires ▸ Exécuter quand même*.
 ### Langue de l'interface
 
 Au premier démarrage, le logiciel utilise la langue du système si c'est l'italien, l'anglais, le français,
-l'allemand, l'espagnol, le russe ou le portugais du Brésil. Elle se change à tout moment avec *Affichage ▸ Language · Lingua*. La langue des
+l'allemand, l'espagnol, le russe, le portugais du Brésil ou le chinois simplifié. Elle se change à tout moment avec *Affichage ▸ Language · Lingua*. La langue des
 schémas (cartouches, listes, PDF) est un réglage distinct : voir le [chapitre 16](16-lingue.md).
 
 ## Premier démarrage

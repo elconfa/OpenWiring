@@ -41,8 +41,9 @@ Um auch die Listen zu drucken, zuerst die Listenseiten anlegen ([Kapitel 14](14-
 | auf der Aufbauseite | das Bohr-DXF der Platte ([Kapitel 12](12-layout-quadro.md#bohrbild)) |
 
 Die DXF-Dateien haben die Layer CORNICE, CARTIGLIO, SIMBOLI, FILI, TESTI, SIGLE, NUMERI_FILO (plus CAVI und
-QUADRI, wo nötig) und öffnen sich in AutoCAD, DraftSight, LibreCAD und anderen CAD-Programmen. Das
-DWG-Format ist nicht verfügbar: man öffnet das DXF und speichert es im CAD als DWG.
+QUADRI, wo nötig) und öffnen sich in AutoCAD, DraftSight, LibreCAD und anderen CAD-Programmen. **DWG**
+(AutoCAD 2018) wird mit *Datei ▸ Exportieren ▸ DWG der aktuellen Seite* oder *DWG des gesamten Projekts* (eine Datei je Seite in einem Ordner)
+exportiert, in der installierten App und mit dem kostenlosen, separat zu installierenden ODA File Converter (*Projekt ▸ Projekteinstellungen… ▸ Programm (alle Projekte) ▸ DWG-Export*).
 
 ## Excel und CSV
 

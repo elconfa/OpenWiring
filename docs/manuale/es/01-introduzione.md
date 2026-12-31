@@ -24,8 +24,6 @@ El programa se descarga desde la página **Releases** del proyecto en GitHub
 |---|---|
 | macOS con procesador Apple (M1, M2, M3, M4) | `OpenWiring-x.y.z-arm64.dmg` |
 | macOS con procesador Intel | `OpenWiring-x.y.z.dmg` |
-| Windows 10 y 11, con instalación | `OpenWiring.Setup.x.y.z.exe` |
-| Windows, sin instalación (un solo archivo, también desde un pendrive) | `OpenWiring-x.y.z-portable.exe` |
 | Windows, sin instalación (carpeta) | `OpenWiring-x.y.z-win.zip` |
 
 ### macOS
@@ -47,7 +45,7 @@ formas*.
 ### Idioma de la interfaz
 
 En el primer arranque el programa usa el idioma del sistema si es italiano, inglés, francés, alemán,
-español, ruso o portugués de Brasil. Se cambia en cualquier momento con *Ver ▸ Language · Lingua*. El idioma de los esquemas (cajetines,
+español, ruso, portugués de Brasil o chino simplificado. Se cambia en cualquier momento con *Ver ▸ Language · Lingua*. El idioma de los esquemas (cajetines,
 listas, PDF) es un ajuste aparte: consulta el [capítulo 16](16-lingue.md).
 
 ## Primer arranque

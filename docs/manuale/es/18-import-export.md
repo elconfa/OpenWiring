@@ -41,8 +41,9 @@ Para imprimir también las listas, crea primero las páginas de lista ([capítul
 | en la página de disposición | el DXF de taladrado de la placa ([capítulo 12](12-layout-quadro.md#taladrado)) |
 
 Los DXF tienen las capas CORNICE, CARTIGLIO, SIMBOLI, FILI, TESTI, SIGLE, NUMERI_FILO (más CAVI y QUADRI
-donde hacen falta) y se abren en AutoCAD, DraftSight, LibreCAD y los demás CAD. El formato DWG no está
-disponible: se abre el DXF y se guarda como DWG desde el CAD.
+donde hacen falta) y se abren en AutoCAD, DraftSight, LibreCAD y los demás CAD. El **DWG** (AutoCAD 2018)
+se exporta con *Archivo ▸ Exportar ▸ DWG de la página actual* o *DWG de todo el proyecto* (un archivo por página en una carpeta),
+en la app instalada y con ODA File Converter, gratuito, que se instala aparte (*Proyecto ▸ Ajustes del proyecto… ▸ Programa (todos los proyectos) ▸ Exportación DWG*).
 
 ## Excel y CSV
 
