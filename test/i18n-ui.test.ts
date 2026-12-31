@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(__dirname, '..');
-execFileSync('node', [join(ROOT, 'scripts/i18n-extract.mjs')], { cwd: ROOT });
-const catalog: string[] = JSON.parse(readFileSync(join(ROOT, 'src/i18n/catalog.json'), 'utf8'));
+// I testi dai sorgenti, senza riscrivere src/i18n/catalog.json (che è sotto git: OW-B02)
+const extracted = execFileSync('node', [join(ROOT, 'scripts/i18n-extract.mjs'), '--print'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const catalog: string[] = JSON.parse(extracted);
 const ph = (s: string) => (s.match(/\{\d+\}/g) ?? []).sort().join();
 
 describe('lingue dell\'interfaccia', () => {
@@ -17,6 +18,9 @@ describe('lingue dell\'interfaccia', () => {
       expect(catalog.filter(k => dict[k] && ph(dict[k]) !== ph(k))).toEqual([]);
     });
   }
+  it('src/i18n/catalog.json è aggiornato (se no: node scripts/i18n-extract.mjs)', () => {
+    expect(readFileSync(join(ROOT, 'src/i18n/catalog.json'), 'utf8')).toBe(extracted);
+  });
   it('pt: un testo che manca ancora si mostra in inglese, non in italiano', async () => {
     const ui = await import('../src/i18n/ui');
     ui.setUiLang('pt');

@@ -2,6 +2,7 @@
 // simboli, delle categorie, dei tipi di scheda PLC e dei titoli e colonne delle liste (mostrati con
 // tx(valore)). Scrive src/i18n/catalog.json (elenco ordinato dei testi italiani).
 //   node scripts/i18n-extract.mjs [--missing en]   elenca i testi senza traduzione in quella lingua
+//   node scripts/i18n-extract.mjs --print           scrive l'elenco a schermo senza toccare catalog.json (per i test)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,9 +29,13 @@ for (const f of files) {
   }
 }
 const list = [...keys].filter(k => /\p{L}/u.test(k)).sort((a, b) => a.localeCompare(b, 'it'));
-fs.writeFileSync(path.join(ROOT, 'src/i18n/catalog.json'), JSON.stringify(list, null, 1) + '\n');
+const text = JSON.stringify(list, null, 1) + '\n';
+const print = process.argv.includes('--print');
+// Con --print solo a schermo (senza process.exit, che taglierebbe l'uscita in una pipe)
+if (print) process.stdout.write(text);
+else fs.writeFileSync(path.join(ROOT, 'src/i18n/catalog.json'), text);
 const i = process.argv.indexOf('--missing');
-if (i > 0) {
+if (print) { /* niente altro */ } else if (i > 0) {
   const lang = process.argv[i + 1];
   const cat = JSON.parse(fs.readFileSync(path.join(ROOT, `src/i18n/ui.${lang}.json`), 'utf8'));
   const miss = list.filter(k => !cat[k]);
