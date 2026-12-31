@@ -4638,5 +4638,8 @@
   "valori: 1, 2, 3": "values: 1, 2, 3",
   "Vedi con {0}": "Show with {0}",
   "Vedi una variante": "Show one variant",
-  "Simbolo di OpenECraft non modificato: il file torna com'era.": "OpenECraft symbol not modified: the file goes back as it was."
+  "Simbolo di OpenECraft non modificato: il file torna com'era.": "OpenECraft symbol not modified: the file goes back as it was.",
+  "il gruppo non è nell'elenco suggerito da OpenECraft (va bene anche un testo libero)": "the group is not in the list suggested by OpenECraft (free text is fine as well)",
+  "il sottogruppo non è nell'elenco suggerito da OpenECraft (va bene anche un testo libero)": "the subgroup is not in the list suggested by OpenECraft (free text is fine as well)",
+  "la scheda tecnica dev'essere un indirizzo web (http, https)": "the datasheet must be a web address (http, https)"
 }

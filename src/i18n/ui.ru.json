@@ -4638,5 +4638,8 @@
   "valori: 1, 2, 3": "значения: 1, 2, 3",
   "Vedi con {0}": "Показать с {0}",
   "Vedi una variante": "Показать вариант",
-  "Simbolo di OpenECraft non modificato: il file torna com'era.": "Символ OpenECraft не изменён: файл остаётся прежним."
+  "Simbolo di OpenECraft non modificato: il file torna com'era.": "Символ OpenECraft не изменён: файл остаётся прежним.",
+  "il gruppo non è nell'elenco suggerito da OpenECraft (va bene anche un testo libero)": "группы нет в списке, предложенном OpenECraft (можно и свободный текст)",
+  "il sottogruppo non è nell'elenco suggerito da OpenECraft (va bene anche un testo libero)": "подгруппы нет в списке, предложенном OpenECraft (можно и свободный текст)",
+  "la scheda tecnica dev'essere un indirizzo web (http, https)": "техническое описание должно быть веб-адресом (http, https)"
 }

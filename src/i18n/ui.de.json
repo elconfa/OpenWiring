@@ -4638,5 +4638,8 @@
   "valori: 1, 2, 3": "Werte: 1, 2, 3",
   "Vedi con {0}": "Anzeigen mit {0}",
   "Vedi una variante": "Eine Variante anzeigen",
-  "Simbolo di OpenECraft non modificato: il file torna com'era.": "Symbol von OpenECraft nicht geändert: die Datei bleibt, wie sie war."
+  "Simbolo di OpenECraft non modificato: il file torna com'era.": "Symbol von OpenECraft nicht geändert: die Datei bleibt, wie sie war.",
+  "il gruppo non è nell'elenco suggerito da OpenECraft (va bene anche un testo libero)": "die Gruppe steht nicht in der von OpenECraft vorgeschlagenen Liste (freier Text ist auch erlaubt)",
+  "il sottogruppo non è nell'elenco suggerito da OpenECraft (va bene anche un testo libero)": "die Untergruppe steht nicht in der von OpenECraft vorgeschlagenen Liste (freier Text ist auch erlaubt)",
+  "la scheda tecnica dev'essere un indirizzo web (http, https)": "das Datenblatt muss eine Webadresse sein (http, https)"
 }

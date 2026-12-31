@@ -333,8 +333,13 @@ export function proposeDrafts(parts: Part[], rules: OecRules, target: OecTarget,
 
 // --- Controllo ---
 
-const VOLT = ['V', 'kV', 'mV'], CUR = ['A', 'mA', 'kA'], POW = ['W', 'kW', 'mW', 'VA', 'kVA'];
-const hasUnit = (v: string, units: string[]) => !/\d/.test(v) || v.split(/[^A-Za-z]+/).some(w => units.includes(w));
+// Le unità ammesse da OpenECraft (VOLTAGE, CURRENT, POWER in crates/openecraft-parts/src/quality.rs): anche la corrente
+// per carichi induttivi (10 AX), la potenza di picco del fotovoltaico (405 Wp) e l'energia di un accumulo (4.8 kWh)
+const VOLT = ['V', 'mV', 'kV', 'VAC', 'VDC', 'Vac', 'Vdc'];
+const CUR = ['A', 'mA', 'µA', 'kA', 'AAC', 'ADC', 'AX'];
+const POW = ['W', 'mW', 'kW', 'MW', 'VA', 'kVA', 'MVA', 'var', 'kvar', 'Mvar', 'hp', 'HP', 'PS', 'Wp', 'kWp', 'Wh', 'kWh', 'MWh'];
+/** Come il loro names_unit: una delle parole (lettere, anche µ) è un'unità ammessa; senza cifre non si controlla */
+const hasUnit = (v: string, units: string[]) => !/\d/.test(v) || v.split(/[^\p{L}]+/u).some(w => units.includes(w));
 
 export interface OecProblem { partNr: string; field: string; text: string; error: boolean }
 
@@ -357,8 +362,9 @@ export function checkDrafts(drafts: OecDraft[], rules: OecRules, target: OecTarg
     if (seen.has(d.number.toLowerCase())) e('number', tn('codice doppio fra gli articoli da inviare'));
     seen.add(d.number.toLowerCase());
     if (d.manufacturer !== target.manufacturer) e('manufacturer', tx('il costruttore deve essere «{0}»', target.manufacturer));
-    if (!rules.groups[d.group]) e('group', tn('scegli un gruppo dell\'elenco di OpenECraft'));
-    else if (!rules.groups[d.group].includes(d.subgroup)) e('subgroup', tn('scegli un sottogruppo dell\'elenco di OpenECraft'));
+    // L'elenco dei gruppi di OpenECraft è un suggerimento («free text is allowed as well», part.rs): fuori elenco è un avviso
+    if (!rules.groups[d.group]) e('group', tn('il gruppo non è nell\'elenco suggerito da OpenECraft (va bene anche un testo libero)'), false);
+    else if (!rules.groups[d.group].includes(d.subgroup)) e('subgroup', tn('il sottogruppo non è nell\'elenco suggerito da OpenECraft (va bene anche un testo libero)'), false);
     const mounting = d.group === 'Mounting';
     if (!d.description.trim()) e('description', tn('manca la descrizione'));
     else if (looksItalian(d.description)) e('description', tn('la descrizione sembra in italiano: OpenECraft la vuole in inglese'), false);
@@ -374,8 +380,10 @@ export function checkDrafts(drafts: OecDraft[], rules: OecRules, target: OecTarg
       if (!hasUnit(v, u)) e(f, tx('«{0}» senza unità ({1})', v, u.join(', ')));
     const texts = `${d.description} ${d.tech_data}`;
     if (/ mm2\b|\d\.0 mm²/.test(texts)) e('tech_data', tn('sezioni da scrivere come «2.5 mm²»'));
-    if (!/^https?:\/\//i.test(d.datasheet)) e('datasheet', tn('manca il link della scheda tecnica pubblica del costruttore (la fonte dei dati)'));
-    if (!(d.weight >= 0 && d.weight <= 10000)) e('weight', tn('peso fuori misura (in kg)'));
+    // Come OpenECraft: la scheda tecnica non è obbligatoria, ma se c'è dev'essere un indirizzo web
+    if (!d.datasheet.trim()) e('datasheet', tn('manca il link della scheda tecnica pubblica del costruttore (la fonte dei dati)'), false);
+    else if (!/^https?:\/\//i.test(d.datasheet.trim())) e('datasheet', tn('la scheda tecnica dev\'essere un indirizzo web (http, https)'));
+    if (!(d.weight >= 0 && d.weight <= 20000)) e('weight', tn('peso fuori misura (in kg)'));
     if (!d.width || !d.height || !d.depth) e('width', tn('senza le tre misure OpenECraft non disegna il modello 3D'), false);
     if (!d.licence.trim() && !local) e('licence', tn('manca la licenza'));
     for (const a of d.accessories) if (!known.has(a.toLowerCase()) && !a.startsWith('GEN.')) e('accessories', tx('l\'accessorio «{0}» {1}', a, tx(where)), !local);

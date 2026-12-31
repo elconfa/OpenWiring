@@ -131,8 +131,19 @@ describe('invio a OpenECraft: controllo', () => {
     const bad = drafts.map(d => ({ ...d }));
     bad[0] = { ...bad[0], number: 'SCH.A9F75206', subgroup: 'Magnetotermici', voltage: '400', datasheet: '', identifier: '' };
     bad[1] = { ...bad[1], include: false };
-    const fields = checkDrafts(bad, rules, target).filter(p => p.error).map(p => p.field);
-    expect(fields).toEqual(expect.arrayContaining(['number', 'subgroup', 'voltage', 'datasheet', 'identifier', 'accessories']));
+    const found = checkDrafts(bad, rules, target);
+    const fields = found.filter(p => p.error).map(p => p.field);
+    expect(fields).toEqual(expect.arrayContaining(['number', 'voltage', 'identifier', 'accessories']));
+    // Come OpenECraft (OW-B04, OW-B05): sottogruppo fuori elenco e scheda tecnica mancante sono avvisi
+    expect(found.filter(p => p.field === 'subgroup' || p.field === 'datasheet').map(p => p.error)).toEqual([false, false]);
+    expect(checkDrafts([{ ...drafts[0], datasheet: 'scheda.pdf' }], rules, target).filter(p => p.field === 'datasheet').map(p => p.error)).toEqual([true]);
+  });
+  it('unità ammesse come OpenECraft (OW-B06)', () => {
+    const [d] = proposeDrafts([parts[0]], rules, target, 'x');
+    d.description = 'Miniature circuit breaker iC60N 2P C6';
+    for (const [voltage, current, power] of [['230 VAC', '10 AX', '405 Wp'], ['24 VDC', '50 µA', '4.8 kWh'], ['400 V', '16 A', '3 kvar']])
+      expect(checkDrafts([{ ...d, voltage, current, power }], rules, target).filter(p => ['voltage', 'current', 'power'].includes(p.field))).toEqual([]);
+    expect(checkDrafts([{ ...d, voltage: '230', current: '10 X', power: '5 kg' }], rules, target).filter(p => p.error && ['voltage', 'current', 'power'].includes(p.field)).map(p => p.field)).toEqual(['voltage', 'current', 'power']);
   });
   it('funzioni negli accessori e funzioni sconosciute', () => {
     const [d] = proposeDrafts([parts[0]], rules, target, 'x');
