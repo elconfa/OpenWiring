@@ -58,6 +58,7 @@ title block at the bottom. The columns are used for references: `/2.4` means pag
 |---|---|---|
 | New page | *+ Page* below the tree, *Insert ▸ Schematic page* | empty page after the current one, with the next number |
 | Duplicate | *⧉*, *Insert ▸ Duplicate the current page*, right click | copy with new tags and wire numbers |
+| Column texts | *Insert ▸ Column texts…*, right click on an empty spot of the page, page properties | a function text per column (e.g. “Emergency stop”) in a band at the top or bottom; it is the description of the column's devices that have none |
 | Move | *↑ ↓* below the tree | changes the order |
 | Delete | *✕* below the tree | asks for confirmation; undo with ⌘Z |
 | Change page | click in the tree, **PgUp/PgDn** | |

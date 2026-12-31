@@ -199,6 +199,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         { label: tx('Aggiorna le pagine di lista'), run: () => st().syncReportPages() },
         { label: tx('Pagine proiettate dei riquadri di altri quadri'), run: () => { st().createProjectionPages(); st().setView('schema'); }, title: tx('Per ogni riquadro di luogo di un altro quadro (es. +Q1.2 in una pagina del +Q1.1) una pagina nel suo quadro che lo mostra: chi cabla quel quadro lo trova tra le sue pagine') },
         { label: tx('Duplica la pagina corrente…'), run: () => void A.duplicatePageAsk(s.pageId), disabled: page?.type !== 'multiline' },
+        { label: tx('Testi delle colonne…'), run: () => void A.editColumnTexts(s.pageId), disabled: page?.type !== 'multiline' && page?.type !== 'singleline', title: tx('Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella') },
         { label: tx('Ordina le pagine per numero'), run: () => st().sortPages(), title: tx('12, 12A, 12B, 13…; copertina e pagine senza numero restano dove sono') },
         { label: tx('Elimina la pagina corrente…'), run: () => void A.deletePageAsk(s.pageId), disabled: s.project.pages.length <= 1 },
       ],

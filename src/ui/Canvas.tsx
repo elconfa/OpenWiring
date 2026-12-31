@@ -25,7 +25,7 @@ import { editRichText } from './RichTextEditor';
 import { openTextEditor } from './PropertyPanel';
 import { openPropsDialog } from './PropsDialog';
 import { TB_AREA } from '../model/titleBlocks';
-import { saveMacroFromSelection, duplicatePageAsk } from './actions';
+import { saveMacroFromSelection, duplicatePageAsk, editColumnTexts } from './actions';
 import { potentialOf } from '../model/netlist';
 import { chooseLinkPartner } from './linkChooser';
 import { chooseConnectorForPin, chooseConnectorForPlacement } from './connectorChooser';
@@ -103,6 +103,7 @@ function ContextMenu({ menu, derived, onClose }: { menu: Menu; derived: Derived;
   return (
     <div className="ctx-menu" ref={fitMenu} style={{ left, top }} onMouseDown={e => e.stopPropagation()} onContextMenu={e => e.preventDefault()}>
       {page && isListPage(page) && <>{item(tx('Personalizza la lista…'), () => st.openListStyleOf(page))}<hr /></>}
+      {page && !sel.length && (page.type === 'multiline' || page.type === 'singleline') && <>{item(tx('Testi delle colonne…'), () => void editColumnTexts(page.id))}<hr /></>}
       {page && one?.kind === 'zone' && one.panelId !== page.panelId && (() => {
         // Riquadro di un altro quadro: la sua pagina proiettata (si crea o si apre)
         const pj = projectionOfZone(st.project, page.id, one.id);

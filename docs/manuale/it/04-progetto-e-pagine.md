@@ -58,6 +58,7 @@ cartiglio in basso. Le colonne servono per i riferimenti: `/2.4` significa pagin
 |---|---|---|
 | Nuova pagina | *+ Pagina* sotto l'albero, *Inserisci ▸ Pagina di schema* | pagina vuota dopo la corrente, con il numero successivo |
 | Duplica | *⧉*, *Inserisci ▸ Duplica la pagina corrente*, tasto destro | copia con sigle e numeri filo nuovi |
+| Testi delle colonne | *Inserisci ▸ Testi delle colonne…*, tasto destro su una zona vuota della pagina, proprietà della pagina | testo di funzione per colonna (es. «Arresto di emergenza») in una fascia in alto o in basso; fa da descrizione ai dispositivi della colonna che non ne hanno |
 | Sposta | *↑ ↓* sotto l'albero | cambia l'ordine |
 | Elimina | *✕* sotto l'albero | chiede conferma; si annulla con ⌘Z |
 | Cambia pagina | clic nell'albero, **PagSu/PagGiù** | |

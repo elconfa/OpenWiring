@@ -166,6 +166,7 @@ export function ribbonTabs(s: State): RTab[] {
         ] },
         { name: tn('Organizza'), items: [
           { icon: 'duplicate', label: tx('Duplica'), big: true, run: () => void A.duplicatePageAsk(s.pageId), disabled: !multi, title: tx('Duplica la pagina corrente…') },
+          { icon: 'text', label: tx('Testi delle colonne…'), run: () => void A.editColumnTexts(s.pageId), disabled: page?.type !== 'multiline' && page?.type !== 'singleline', title: tx('Una fascia con il testo di funzione di ogni colonna (es. «Arresto di emergenza»), in alto o in basso; colonne vicine con lo stesso testo diventano una cella') },
           { icon: 'sort', label: tx('Ordina le pagine per numero'), run: () => st().sortPages(), title: tx('12, 12A, 12B, 13…; copertina e pagine senza numero restano dove sono') },
           { icon: 'number', label: tx('Rinumera pagine…'), run: () => void A.renumberPages(), title: tx('Pagine di progetto 1, 2, 3… nell\'ordine attuale: chiude i buchi lasciati dalle pagine tolte') },
           { icon: 'delete', label: tx('Elimina la pagina corrente…'), run: () => void A.deletePageAsk(s.pageId), disabled: s.project.pages.length <= 1 },

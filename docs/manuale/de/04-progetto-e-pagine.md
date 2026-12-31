@@ -59,6 +59,7 @@ Schriftfeld unten. Die Spalten dienen den Verweisen: `/2.4` bedeutet Seite 2, Sp
 |---|---|---|
 | Neue Seite | *+ Seite* unter dem Baum, *Einfügen ▸ Schaltplanseite* | leere Seite nach der aktuellen, mit der nächsten Nummer |
 | Duplizieren | *⧉*, *Einfügen ▸ Aktuelle Seite duplizieren*, Rechtsklick | Kopie mit neuen BMK und Drahtnummern |
+| Spaltentexte | *Einfügen ▸ Spaltentexte…*, Rechtsklick auf eine leere Stelle der Seite, Seiteneigenschaften | Funktionstext je Spalte (z. B. „Not-Halt“) in einem Band oben oder unten; er gilt als Beschreibung der Geräte der Spalte ohne eigene |
 | Verschieben | *↑ ↓* unter dem Baum | ändert die Reihenfolge |
 | Löschen | *✕* unter dem Baum | fragt nach; rückgängig mit ⌘Z |
 | Seite wechseln | Klick im Baum, **Bild↑/Bild↓** | |

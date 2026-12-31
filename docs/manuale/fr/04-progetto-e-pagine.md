@@ -59,6 +59,7 @@ cartouche en bas. Les colonnes servent aux renvois : `/2.4` signifie page 2, col
 |---|---|---|
 | Nouvelle page | *+ Page* sous l'arborescence, *Insertion ▸ Page de schéma* | page vide après la page courante, avec le numéro suivant |
 | Dupliquer | *⧉*, *Insertion ▸ Dupliquer la page courante*, clic droit | copie avec de nouveaux repères et numéros de fil |
+| Textes des colonnes | *Insertion ▸ Textes des colonnes…*, clic droit sur un endroit vide de la page, propriétés de la page | un texte de fonction par colonne (p. ex. « Arrêt d'urgence ») dans une bande en haut ou en bas ; il sert de description aux appareils de la colonne qui n'en ont pas |
 | Déplacer | *↑ ↓* sous l'arborescence | change l'ordre |
 | Supprimer | *✕* sous l'arborescence | demande confirmation ; s'annule avec ⌘Z |
 | Changer de page | clic dans l'arborescence, **PgPréc/PgSuiv** | |

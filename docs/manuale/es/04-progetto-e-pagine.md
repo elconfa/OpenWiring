@@ -59,6 +59,7 @@ abajo. Las columnas sirven para las referencias: `/2.4` significa página 2, col
 |---|---|---|
 | Nueva página | *+ Página* bajo el árbol, *Insertar ▸ Página de esquema* | página vacía después de la actual, con el número siguiente |
 | Duplicar | *⧉*, *Insertar ▸ Duplicar la página actual*, clic derecho | copia con siglas y números de hilo nuevos |
+| Textos de las columnas | *Insertar ▸ Textos de las columnas…*, clic derecho en un punto vacío de la página, propiedades de la página | un texto de función por columna (p. ej. «Parada de emergencia») en una franja arriba o abajo; sirve de descripción a los dispositivos de la columna que no tienen una |
 | Mover | *↑ ↓* bajo el árbol | cambia el orden |
 | Eliminar | *✕* bajo el árbol | pide confirmación; se deshace con ⌘Z |
 | Cambiar de página | clic en el árbol, **RePág/AvPág** | |
